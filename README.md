@@ -133,8 +133,9 @@ flowchart LR
 
 | 你用的电脑类型 | 请下载这个文件 | 文件大小 | 适用范围说明 |
 | :--- | :--- | :---: | :--- |
-| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.0-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
-| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.0-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统）。 |
+| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.0-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库、内置 **Claude 区域环境插件** 与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
+| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.0-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统，同样内置 **Claude 区域环境插件**）。 |
+| 🧩 **浏览器区域环境插件（可选单独下载）**<br>（适合想单独装进外部 Chrome / Edge / Brave 的用户） | [**`Claude-Region-Plugin-v2.0.0.zip`**](https://github.com/2014-y/Guardline-Status/releases/latest/download/Claude-Region-Plugin-v2.0.0.zip)<br>（解压后为 `Claude-区域环境插件`） | 约 `40 KB` | **Windows / macOS 通用**（客户端「工作空间」内也已自带并支持一键自动装好）。兼容全部 **206 个 Claude 官方支持国家/地区**，自动跟随出口 IP 同步网页时区、语言请求头、防 WebRTC 泄漏，并自动校准电脑时间误差。 |
 
 > [!TIP]
 > **给新手的小提示**：如果你在 GitHub Releases 页面看到 `Source code (zip)` 和 `Source code (tar.gz)`，那是 GitHub 自动生成的说明文档压缩包，里面**没有软件安装程序**，请勿下载那两个文件，一定要下载上面表格里以 **`.exe`** 或 **`.dmg`** 结尾的安装包。
