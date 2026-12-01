@@ -10,9 +10,9 @@
 
 <br />
 
-[![Release](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v3.4.0-ff5a1f?style=for-the-badge)](https://github.com/2014-y/Guardline-Status/releases/latest)
+[![Release](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v3.4.1-ff5a1f?style=for-the-badge)](https://github.com/2014-y/Guardline-Status/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d7?style=for-the-badge&logo=windows&logoColor=white)](#32-%E7%AC%AC%E4%BA%8C%E6%AD%A5windows-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E5%8D%87%E7%BA%A7%E6%95%99%E7%A8%8B)
-[![macOS](https://img.shields.io/badge/macOS-v3.4.0%20Universal2-18181b?style=for-the-badge&logo=apple&logoColor=white)](#33-%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%8B%B9%E6%9E%9C-mac-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E6%94%BE%E8%A1%8C%E6%95%99%E7%A8%8B)
+[![macOS](https://img.shields.io/badge/macOS-v3.4.1%20Universal2-18181b?style=for-the-badge&logo=apple&logoColor=white)](#33-%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%8B%B9%E6%9E%9C-mac-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E6%94%BE%E8%A1%8C%E6%95%99%E7%A8%8B)
 [![Device](https://img.shields.io/badge/%E4%B8%93%E7%94%A8%E8%AE%BE%E5%A4%87-Cudy%20TR3000-00b5e2?style=for-the-badge)](#-%E7%AC%AC%E5%85%AB%E7%AB%A0%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E5%A5%BD%E4%B9%A0%E6%83%AF%E5%8D%87%E7%BA%A7%E5%8D%B8%E8%BD%BD%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%A6%81%E6%B1%82)
 [![Security](https://img.shields.io/badge/%E5%AE%89%E5%85%A8%E5%AE%88%E6%8A%A4-Kill--Switch_%C2%B7_DPAPI-2ea043?style=for-the-badge)](#-%E7%AC%AC%E5%85%AD%E7%AB%A0%E5%BA%95%E5%B1%82%E5%AE%89%E5%85%A8%E5%AE%88%E6%8A%A4%E6%9C%BA%E5%88%B6%E5%A4%A7%E7%99%BD%E8%AF%9D%E7%A7%91%E6%99%AE)
 [![License](https://img.shields.io/badge/License-MIT-1f1f1f?style=for-the-badge)](LICENSE)
@@ -104,6 +104,9 @@
 
 ## 🆕 第二章：v3.4.0 里程碑版本升级全景
 
+> [!NOTE]
+> **v3.4.1 修复更新（2026-12-01）**：修复了把「信息面板」以外的页面拖到侧边栏第一位后，重启软件会停在「信息面板」、点击左侧菜单完全没反应的问题。Windows 与 macOS 安装包同步更新，**直接覆盖安装即可，原有配置与数据全部保留**。
+
 相比早期的 `v3.3.x` 版本，**Guardline Status v3.4.0** 完成了一次从底层引擎到桌面体验的全面跨代升级：
 
 | 升级维度 | v3.4.0 全新特性说明 |
@@ -129,12 +132,12 @@ flowchart LR
 
 ### 3.1 第一步：确认电脑系统并下载对应的安装包
 
-请点击前往本仓库的 [**Releases 最新版发布页 (v3.4.0)**](https://github.com/2014-y/Guardline-Status/releases/latest)，在页面下方的 **Assets（资源文件）** 列表中，根据你手头的电脑选择下载（**只需要下载你对应系统的那 1 个文件即可**）：
+请点击前往本仓库的 [**Releases 最新版发布页 (v3.4.1)**](https://github.com/2014-y/Guardline-Status/releases/latest)，在页面下方的 **Assets（资源文件）** 列表中，根据你手头的电脑选择下载（**只需要下载你对应系统的那 1 个文件即可**）：
 
 | 你用的电脑类型 | 请下载这个文件 | 文件大小 | 适用范围说明 |
 | :--- | :--- | :---: | :--- |
-| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.0-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库、内置 **Claude 区域环境插件** 与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
-| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.0-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统，同样内置 **Claude 区域环境插件**）。 |
+| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.1-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库、内置 **Claude 区域环境插件** 与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
+| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.1-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统，同样内置 **Claude 区域环境插件**）。 |
 | 🧩 **浏览器区域环境插件（可选单独下载）**<br>（适合想单独装进外部 Chrome / Edge / Brave 的用户） | [**`Claude-Region-Plugin-v2.0.0.zip`**](https://github.com/2014-y/Guardline-Status/releases/latest/download/Claude-Region-Plugin-v2.0.0.zip)<br>（解压后为 `Claude-区域环境插件`） | 约 `40 KB` | **Windows / macOS 通用**（客户端「工作空间」内也已自带并支持一键自动装好）。兼容全部 **206 个 Claude 官方支持国家/地区**，自动跟随出口 IP 同步网页时区、语言请求头、防 WebRTC 泄漏，并自动校准电脑时间误差。 |
 
 > [!TIP]
@@ -144,7 +147,7 @@ flowchart LR
 
 ### 3.2 第二步（Windows 电脑）：保姆级安装与升级教程
 
-1. **双击打开安装包**：在电脑的「下载」文件夹里找到刚下好的 **`Guardline-Status-v3.4.0-Setup.exe`**，鼠标左键双击它。
+1. **双击打开安装包**：在电脑的「下载」文件夹里找到刚下好的 **`Guardline-Status-v3.4.1-Setup.exe`**，鼠标左键双击它。
 2. **如果弹出蓝色窗口「Windows 已保护你的电脑」怎么点？（非常关键）**：
    - 这是微软 Windows 自带的 SmartScreen 筛选器对未购买商业机构数字证书的新安装包弹出的常规提醒，并非病毒或故障。
    - **放行步骤**：先用鼠标点击窗口偏左中间带下划线的小字 **「更多信息」** → 此时窗口右下角会出现一个按钮 **「仍要运行」**，点击 **「仍要运行」** 即可（同一台电脑只需要点这一次，以后打开桌面图标不会再弹）。
@@ -152,7 +155,7 @@ flowchart LR
    - 安装向导打开后，勾选同意软件使用条款，直接点击 **「立即安装」**（默认安装在当前用户的 `%LOCALAPPDATA%\Programs\RouterPanel` 目录下，全程无需复杂的管理员配置，你也可以自定义安装文件夹）。
    - 如果你的电脑是未装 Edge 浏览器的精简版系统，向导会自动在后台静默安装内置的微软官方 WebView2 组件，稍等片刻即可在桌面生成橙色图标的 **「Guardline Status」** 快捷方式。
 4. **老用户如何升级新版本？**：
-   - **完全不需要先卸载旧版！** 直接双击新版 `Guardline-Status-v3.4.0-Setup.exe` 安装即可。向导会自动平顺关闭正在运行的旧窗口并替换程序文件，**你以前保存过的设备连接记录、Wi‑Fi 热点记忆库、内网设备中文备注名以及历史流量统计数据库都会 100% 原封不动保留**。
+   - **完全不需要先卸载旧版！** 直接双击新版 `Guardline-Status-v3.4.1-Setup.exe` 安装即可。向导会自动平顺关闭正在运行的旧窗口并替换程序文件，**你以前保存过的设备连接记录、Wi‑Fi 热点记忆库、内网设备中文备注名以及历史流量统计数据库都会 100% 原封不动保留**。
 
 <details>
 <summary>🛠️ 进阶技巧：Windows 命令行无人值守静默安装（适合工作室多台电脑批量部署）</summary>
@@ -160,7 +163,7 @@ flowchart LR
 如果你需要在多台工作电脑上快速部署升级、不想手动点向导界面，可以在 PowerShell 或命令提示符中加 `--silent` 参数运行：
 
 ```powershell
-.\Guardline-Status-v3.4.0-Setup.exe --silent
+.\Guardline-Status-v3.4.1-Setup.exe --silent
 ```
 
 程序会在后台自动补齐依赖、完成程序安装或覆盖升级、创建桌面与开始菜单快捷方式，执行完毕后自动退出。
@@ -172,7 +175,7 @@ flowchart LR
 ### 3.3 第二步（苹果 Mac 电脑）：保姆级安装与首次放行教程
 
 1. **拖入应用程序文件夹**：
-   - 双击下载好的 **`Guardline-Status-macOS-v3.4.0-Universal2.dmg`** 镜像文件。
+   - 双击下载好的 **`Guardline-Status-macOS-v3.4.1-Universal2.dmg`** 镜像文件。
    - 在弹出的安装窗口中，用鼠标按住左侧的 **`Guardline Status`** 应用图标，把它**拖拽到右侧的 `Applications`（应用程序）文件夹图标上松手**，等待几秒钟复制完成。
 2. **首次打开必看：解决苹果「无法验证开发者」或「已损坏」拦截提示**：
    - 因为苹果 macOS 系统默认会拦截未缴纳苹果开发者年费公证的独立分发应用，**仅仅在安装后第一次打开时**需要手动放行一次（放行后以后每次在启动台或访达直接双击就能秒开）：
@@ -276,7 +279,7 @@ flowchart TD
 
 ### 场景四：临时外出喝咖啡没带 TR3000 路由器怎么办？
 
-万一你只背了笔记本电脑出门、没带 TR3000 硬件，Guardline Status `v3.4.0` 也为你准备了独立的应急方案：
+万一你只背了笔记本电脑出门、没带 TR3000 硬件，Guardline Status `v3.4.1` 也为你准备了独立的应急方案：
 
 1. 直接打开电脑上的 `Guardline Status`，在弹出的登录框底部点击免路由独立功能入口进入 **「⚡ 本机代理」** 页面。
 2. 程序已经内置了双端原生的 Mihomo 代理引擎，导入你的备用配置后即可在电脑本地测速并开启代理。
@@ -457,7 +460,7 @@ flowchart TD
 ### 5.13 🖥️ 远程协助 & 5.14 ℹ️ 关于系统与顶部快捷工具栏
 
 - **🖥️ 远程协助**：页面自动检测你电脑上是否安装了国内常用的 **ToDesk** 或 **向日葵（Sunlogin）** 远程桌面软件。已安装时点击按钮即可一键唤起客户端窗口，未安装时可一键打开官方下载页。需要请管理员或朋友远程帮你看问题时，先点右上角「小眼睛」开启隐私脱敏，再打开远程协助，既高效又保护隐私。
-- **ℹ️ 关于系统**：查看当前客户端版本号（`v3.4.0`）、连接架构、本机数据存放位置与服务协议说明。
+- **ℹ️ 关于系统**：查看当前客户端版本号（`v3.4.1`）、连接架构、本机数据存放位置与服务协议说明。
 - **顶部右侧一排贴心小图标（从左到右）**：
   - **🙈 小眼睛图标（全局隐私脱敏）**：点亮后全界面所有公网 IP、内网 IP、网关地址、MAC 地址全部自动打码遮蔽，再点一下恢复正常显示。
   - **🌙 / ☀️ 月亮太阳图标**：一键在「暖曜暗黑模式」与「清爽浅色模式」之间无缝切换。
@@ -577,7 +580,7 @@ xattr -dr com.apple.quarantine "/Applications/Guardline Status.app"
 <details>
 <summary><b>Q8：点击「恢复自动择优」时，提示「这台路由器是旧版，暂不支持恢复自动择优」怎么办？</b></summary>
 
-说明你电脑上的 Guardline Status 已经是最新的 `v3.4.0`，但你手里的 TR3000 路由器固件还是早期版本。你只需要运行配套的 **「Guardline 一键升级」** 工具（约 1 分钟自动无损升级完路由器，密码和 Wi‑Fi 都不变），升级后路由器就完整支持节点持久化保存与一键恢复自动择优了（升级前临时重启一次路由器也能恢复自动择优）。
+说明你电脑上的 Guardline Status 已经是最新的 `v3.4.1`，但你手里的 TR3000 路由器固件还是早期版本。你只需要运行配套的 **「Guardline 一键升级」** 工具（约 1 分钟自动无损升级完路由器，密码和 Wi‑Fi 都不变），升级后路由器就完整支持节点持久化保存与一键恢复自动择优了（升级前临时重启一次路由器也能恢复自动择优）。
 </details>
 
 <details>
@@ -613,7 +616,7 @@ xattr -dr com.apple.quarantine "/Applications/Guardline Status.app"
 <details>
 <summary><b>Q14：怎么看我的苹果电脑是 M 系列芯片（Apple Silicon）还是 Intel 芯片？</b></summary>
 
-在 `v3.4.0` 里你**不需要区分也能直接装**！因为我们提供的 `Guardline-Status-macOS-v3.4.0-Universal2.dmg` 已经是双架构通用版（Universal2），装进任何一台 Mac 都会自动以对应芯片的原生最高性能运行。
+在 `v3.4.1` 里你**不需要区分也能直接装**！因为我们提供的 `Guardline-Status-macOS-v3.4.1-Universal2.dmg` 已经是双架构通用版（Universal2），装进任何一台 Mac 都会自动以对应芯片的原生最高性能运行。
 </details>
 
 <details>
