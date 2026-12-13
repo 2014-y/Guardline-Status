@@ -22,11 +22,11 @@
 
 
 
-[![Release](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v3.4.3-ff5a1f?style=for-the-badge)](https://github.com/2014-y/Guardline-Status/releases/latest)
+[![Release](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v3.4.4-ff5a1f?style=for-the-badge)](https://github.com/2014-y/Guardline-Status/releases/latest)
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d7?style=for-the-badge&logo=windows&logoColor=white)](#32-%E7%AC%AC%E4%BA%8C%E6%AD%A5windows-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E5%8D%87%E7%BA%A7%E6%95%99%E7%A8%8B)
 
-[![macOS](https://img.shields.io/badge/macOS-v3.4.3%20Universal2-18181b?style=for-the-badge&logo=apple&logoColor=white)](#33-%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%8B%B9%E6%9E%9C-mac-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E6%94%BE%E8%A1%8C%E6%95%99%E7%A8%8B)
+[![macOS](https://img.shields.io/badge/macOS-v3.4.4%20Universal2-18181b?style=for-the-badge&logo=apple&logoColor=white)](#33-%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%8B%B9%E6%9E%9C-mac-%E7%94%B5%E8%84%91%E4%BF%9D%E5%A7%86%E7%BA%A7%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E6%94%BE%E8%A1%8C%E6%95%99%E7%A8%8B)
 
 [![Device](https://img.shields.io/badge/%E4%B8%93%E7%94%A8%E8%AE%BE%E5%A4%87-Cudy%20TR3000-00b5e2?style=for-the-badge)](#-%E7%AC%AC%E5%85%AB%E7%AB%A0%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E5%A5%BD%E4%B9%A0%E6%83%AF%E5%8D%87%E7%BA%A7%E5%8D%B8%E8%BD%BD%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%A6%81%E6%B1%82)
 
@@ -212,6 +212,8 @@
 
 > [!NOTE]
 
+> **v3.4.4 权限更新**：「代理节点 → 更新订阅」改为仅限管理员操作，普通用户界面不再显示该按钮，如需更换节点请联系管理员。**直接覆盖安装即可，原有配置与数据全部保留。**
+>
 > **v3.4.3 紧急修复更新**：修复部分电脑（装有 360、火绒、电脑管家等安全软件）首次打开时，勾选并输入「同意」后点击「确定」没有反应、无法完成协议签署的问题；现在本地通信受阻时会自动切换备用通道完成签署，确实无法保存时也会明确提示原因。**旧版本用户直接覆盖安装即可，原有配置与数据全部保留。**
 >
 > **v3.4.2 修复与优化更新**：
@@ -273,7 +275,7 @@ flowchart LR
 
 
 
-请点击前往本仓库的 [**Releases 最新版发布页 (v3.4.3)**](https://github.com/2014-y/Guardline-Status/releases/latest)，在页面下方的 **Assets（资源文件）** 列表中，根据你手头的电脑选择下载（**只需要下载你对应系统的那 1 个文件即可**）：
+请点击前往本仓库的 [**Releases 最新版发布页 (v3.4.4)**](https://github.com/2014-y/Guardline-Status/releases/latest)，在页面下方的 **Assets（资源文件）** 列表中，根据你手头的电脑选择下载（**只需要下载你对应系统的那 1 个文件即可**）：
 
 
 
@@ -281,9 +283,9 @@ flowchart LR
 
 | :--- | :--- | :---: | :--- |
 
-| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.3-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库、内置 **Claude 区域环境插件** 与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
+| 🪟 **Windows 电脑**<br>（台式机 / 华为、联想、戴尔、华硕等笔记本） | **`Guardline-Status-v3.4.4-Setup.exe`** | 约 `339 MB` | 支持主流 64 位 **Windows 10 / Windows 11**。之所以体积约 339 MB，是因为里面完整内置了微软官方离线界面运行库、内置 **Claude 区域环境插件** 与全部组件，确保在任何新电脑上**不联网也能装上即用**。 |
 
-| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.3-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统，同样内置 **Claude 区域环境插件**）。 |
+| 🍎 **苹果 Mac 电脑**<br>（MacBook Air / Pro、Mac mini、iMac、Mac Studio） | **`Guardline-Status-macOS-v3.4.4-Universal2.dmg`** | 约 `70 MB` | **Universal2 通用版**：无论是苹果自研 **M1 / M2 / M3 / M4 芯片**还是老款 **Intel 芯片**的 Mac，全都下载这同一个 `.dmg` 文件即可（支持 macOS 10.15 及以上系统，同样内置 **Claude 区域环境插件**）。 |
 
 | 🧩 **浏览器区域环境插件（可选单独下载）**<br>（适合想单独装进外部 Chrome / Edge / Brave 的用户） | [**`Claude-Region-Plugin-v2.0.0.zip`**](https://github.com/2014-y/Guardline-Status/releases/latest/download/Claude-Region-Plugin-v2.0.0.zip)<br>（解压后为 `Claude-区域环境插件`） | 约 `40 KB` | **Windows / macOS 通用**（客户端「工作空间」内也已自带并支持一键自动装好）。兼容全部 **206 个 Claude 官方支持国家/地区**，自动跟随出口 IP 同步网页时区、语言请求头、防 WebRTC 泄漏，并自动校准电脑时间误差。 |
 
@@ -303,7 +305,7 @@ flowchart LR
 
 
 
-1. **双击打开安装包**：在电脑的「下载」文件夹里找到刚下好的 **`Guardline-Status-v3.4.3-Setup.exe`**，鼠标左键双击它。
+1. **双击打开安装包**：在电脑的「下载」文件夹里找到刚下好的 **`Guardline-Status-v3.4.4-Setup.exe`**，鼠标左键双击它。
 
 2. **如果弹出蓝色窗口「Windows 已保护你的电脑」怎么点？（非常关键）**：
 
@@ -319,7 +321,7 @@ flowchart LR
 
 4. **老用户如何升级新版本？**：
 
-   - **完全不需要先卸载旧版！** 直接双击新版 `Guardline-Status-v3.4.3-Setup.exe` 安装即可。向导会自动平顺关闭正在运行的旧窗口并替换程序文件，**你以前保存过的设备连接记录、Wi‑Fi 热点记忆库、内网设备中文备注名以及历史流量统计数据库都会 100% 原封不动保留**。
+   - **完全不需要先卸载旧版！** 直接双击新版 `Guardline-Status-v3.4.4-Setup.exe` 安装即可。向导会自动平顺关闭正在运行的旧窗口并替换程序文件，**你以前保存过的设备连接记录、Wi‑Fi 热点记忆库、内网设备中文备注名以及历史流量统计数据库都会 100% 原封不动保留**。
 
 
 
@@ -335,7 +337,7 @@ flowchart LR
 
 ```powershell
 
-.\Guardline-Status-v3.4.3-Setup.exe --silent
+.\Guardline-Status-v3.4.4-Setup.exe --silent
 
 ```
 
@@ -359,7 +361,7 @@ flowchart LR
 
 1. **拖入应用程序文件夹**：
 
-   - 双击下载好的 **`Guardline-Status-macOS-v3.4.3-Universal2.dmg`** 镜像文件。
+   - 双击下载好的 **`Guardline-Status-macOS-v3.4.4-Universal2.dmg`** 镜像文件。
 
    - 在弹出的安装窗口中，用鼠标按住左侧的 **`Guardline Status`** 应用图标，把它**拖拽到右侧的 `Applications`（应用程序）文件夹图标上松手**，等待几秒钟复制完成。
 
@@ -567,7 +569,7 @@ flowchart TD
 
 
 
-万一你只背了笔记本电脑出门、没带 TR3000 硬件，Guardline Status `v3.4.3` 也为你准备了独立的应急方案：
+万一你只背了笔记本电脑出门、没带 TR3000 硬件，Guardline Status `v3.4.4` 也为你准备了独立的应急方案：
 
 
 
@@ -929,7 +931,7 @@ flowchart TD
 
 - **🖥️ 远程协助**：页面自动检测你电脑上是否安装了国内常用的 **ToDesk** 或 **向日葵（Sunlogin）** 远程桌面软件。已安装时点击按钮即可一键唤起客户端窗口，未安装时可一键打开官方下载页。需要请管理员或朋友远程帮你看问题时，先点右上角「小眼睛」开启隐私脱敏，再打开远程协助，既高效又保护隐私。
 
-- **ℹ️ 关于系统**：查看当前客户端版本号（`v3.4.3`）、连接架构、本机数据存放位置与服务协议说明。
+- **ℹ️ 关于系统**：查看当前客户端版本号（`v3.4.4`）、连接架构、本机数据存放位置与服务协议说明。
 
 - **顶部右侧一排贴心小图标（从左到右）**：
 
@@ -1169,7 +1171,7 @@ xattr -dr com.apple.quarantine "/Applications/Guardline Status.app"
 
 
 
-说明你电脑上的 Guardline Status 已经是最新的 `v3.4.3`，但你手里的 TR3000 路由器固件还是早期版本。你只需要运行配套的 **「Guardline 一键升级」** 工具（约 1 分钟自动无损升级完路由器，密码和 Wi‑Fi 都不变），升级后路由器就完整支持节点持久化保存与一键恢复自动择优了（升级前临时重启一次路由器也能恢复自动择优）。
+说明你电脑上的 Guardline Status 已经是最新的 `v3.4.4`，但你手里的 TR3000 路由器固件还是早期版本。你只需要运行配套的 **「Guardline 一键升级」** 工具（约 1 分钟自动无损升级完路由器，密码和 Wi‑Fi 都不变），升级后路由器就完整支持节点持久化保存与一键恢复自动择优了（升级前临时重启一次路由器也能恢复自动择优）。
 
 </details>
 
@@ -1241,7 +1243,7 @@ xattr -dr com.apple.quarantine "/Applications/Guardline Status.app"
 
 
 
-在 `v3.4.3` 里你**不需要区分也能直接装**！因为我们提供的 `Guardline-Status-macOS-v3.4.3-Universal2.dmg` 已经是双架构通用版（Universal2），装进任何一台 Mac 都会自动以对应芯片的原生最高性能运行。
+在 `v3.4.4` 里你**不需要区分也能直接装**！因为我们提供的 `Guardline-Status-macOS-v3.4.4-Universal2.dmg` 已经是双架构通用版（Universal2），装进任何一台 Mac 都会自动以对应芯片的原生最高性能运行。
 
 </details>
 
