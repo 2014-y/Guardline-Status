@@ -1317,6 +1317,10 @@ xattr -dr com.apple.quarantine "/Applications/Guardline Status.app"
 
 | 🍎 **macOS 客户端** | macOS 10.15 Catalina、11 Big Sur、12 Monterey、13 Ventura、14 Sonoma、15 Sequoia 及更新版本（`Universal2` 原生支持 Apple M1/M2/M3/M4 全系芯片与 Intel 芯片） |
 
+| 📦 **Cage 虚拟机沙箱（单独要求）** | **Windows**：Windows 10 22H2（build 19045）或 Windows 11，CPU 已在 BIOS 开启硬件虚拟化，并启用「Windows 虚拟机监控程序平台」（面板会自动检测并给出一键启用命令）；**macOS**：macOS 14 Sonoma 或更新版本。系统版本不满足时 Cage 页会明确提示，**面板其它功能不受影响** |
+
+| 🌐 **内置浏览器内核** | 火狐 Firefox：Windows 10+ / macOS 10.15+；指纹 Chromium：Windows 10+ / **macOS 13+**（macOS 10.15～12 上自动改用内置火狐内核，无需任何操作） |
+
 | 📡 **配套路由硬件** | **Cudy TR3000 专用设备**（搭载 Guardline 安全系统） |
 
 | 🔌 **连接方式** | 千兆 LAN 口有线连接，或 2.4G / 5G Wi‑Fi 6 局域网无线连接 |
