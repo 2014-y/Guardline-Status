@@ -555,6 +555,8 @@ def main():
                 ("guardline_vm_float", HERE / "guardline_vm_float.py"),
                 ("guardline_vm_view", HERE / "guardline_vm_view.py"),
                 ("guardline_vm_skin", HERE / "guardline_vm_skin.py"),
+                ("repair_sys", HERE / "repair_sys.py"),
+                ("repair_center", HERE / "repair_center.py"),
                 ("guardline_vm_ctl", HERE / "guardline_vm_ctl.py"),
                 ("float_hud", HERE / "float_hud.py"),
                 ("mihomo_core", HERE / "mihomo_core.py"),
@@ -592,6 +594,9 @@ def main():
             f"{HERE / 'InterVariable-Latin.woff2'}:.",
             f"{HERE / 'JetBrainsMono-Latin.woff2'}:.",
             f"{HERE / 'JetBrainsMono-Medium.woff2'}:.",
+            f"{HERE.parent / 'THIRD-PARTY-NOTICES.md'}:.",
+            f"{HERE / 'mihomo-LICENSE.txt'}:.",
+            f"{HERE.parent / 'licenses'}:licenses",
         ]
         if (HERE / "claude_tools" / "icon-256.png").is_file():
             datas.append(f"{HERE / 'claude_tools' / 'icon-256.png'}:claude_tools")
@@ -634,7 +639,7 @@ def main():
                 pass
         for hi in (
             "webview", "paramiko", "yaml", "sqlite3", "gzip", "tarfile", "zipfile", "csv",
-            "http.cookiejar", "uuid", "guardline_vm", "guardline_vm_common", "guardline_vm_theme", "guardline_vm_net", "guardline_vm_host", "guardline_vm_view", "guardline_vm_clip", "guardline_vm_float", "guardline_vm_skin", "guardline_vm_ctl", "float_hud",
+            "http.cookiejar", "uuid", "guardline_vm", "guardline_vm_common", "guardline_vm_theme", "guardline_vm_net", "guardline_vm_host", "guardline_vm_view", "guardline_vm_clip", "guardline_vm_float", "guardline_vm_skin", "guardline_vm_ctl", "float_hud", "repair_sys", "repair_center", "plistlib", "http.client", "zoneinfo",
             "AppKit", "Foundation", "WebKit", "PyObjCTools.AppHelper",
             "cryptography.hazmat.primitives.ciphers",
             "cryptography.hazmat.primitives.ciphers.aead",

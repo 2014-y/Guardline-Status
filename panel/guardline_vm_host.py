@@ -580,11 +580,11 @@ class VMHostMixin:
         sh.ShellExecuteExW.argtypes = [ctypes.POINTER(INFO)]
         sei = INFO()
         sei.cbSize = ctypes.sizeof(sei)
-        sei.fMask = 0x00000040 | 0x00008000
+        sei.fMask = 0x00000040 | 0x00008000 | 0x00000400
         sei.lpVerb, sei.lpFile, sei.lpParameters, sei.nShow = "runas", exe, params, 0
         if not sh.ShellExecuteExW(ctypes.byref(sei)):
             err = ctypes.get_last_error()
-            if err == 1223:
+            if err in (1223, 1260, 5):
                 raise PermissionError("cancelled")
             raise OSError(f"错误码 {err}")
         try:

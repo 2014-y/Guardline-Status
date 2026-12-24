@@ -20,6 +20,8 @@ FAIL_WINDOW = 120.0                               # 只统计最近这段时间�
 NOTICE_AFTER = 4.0                                # 这么久还没显示出界面，就先显示文字
 STALL_AFTER = (40.0, 60.0, 90.0)                  # 既不成功也不报错，等这么久按失败处理
 
+STATS = {"fails": 0, "last": ""}                    # 本次运行里界面组件出过几次问题，给修复中心看
+
 TEXT_WAIT = "界面正在加载，请稍候"
 TEXT_RETRY = "界面正在恢复，请稍候"
 TEXT_STUCK = ("界面组件暂时无法启动，正在自动重试\n\n"
@@ -152,6 +154,8 @@ def _fail(browser, why):
     st, now = _state(browser), time.monotonic()
     st["fails"] = [t for t in st["fails"] if now - t < FAIL_WINDOW] + [now]
     n = len(st["fails"])
+    STATS["fails"] += 1
+    STATS["last"] = str(why)[:200]
     delay = RETRY_DELAYS[min(n, len(RETRY_DELAYS)) - 1]
     _log(f"{why}；{delay} 秒后重建界面（第 {n} 次）")
     _show_note(browser, TEXT_STUCK if n >= 4 else TEXT_RETRY)

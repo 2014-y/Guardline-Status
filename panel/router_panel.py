@@ -54,6 +54,7 @@ if IS_MAC and "SSL_CERT_FILE" not in os.environ:
 
 from claude_tools_bridge import ClaudeToolsBridge
 from guardline_vm import GuardlineVM
+from repair_center import RepairCenter
 from float_hud import FloatHudController
 from guardline_vm_theme import _derive_single_variant_theme
 from isolation_data import QuietServer, plain_err
@@ -223,6 +224,7 @@ def unprotect(s: str) -> str:
 
 
 CFG_BAK = APP_DIR / "config.bak.json"
+CFG_RECOVERED: list = []   # 本次启动时设置文件是坏的
 _CFG_LOCK = threading.RLock()
 _CFG_LAST = b""
 
@@ -310,6 +312,7 @@ def load_cfg() -> dict:
         d = _read_cfg_file(CFG_PATH)
         if d is None and CFG_PATH.exists():
             d = _read_cfg_file(CFG_BAK)
+            CFG_RECOVERED.append(1)
             print(f"[cfg] {time.strftime('%Y-%m-%d %H:%M:%S')} 配置文件损坏，{'已用备份恢复' if d else '已恢复默认设置'}")
         return _clean_cfg(d or {})
 
@@ -344,7 +347,7 @@ def save_cfg(cfg: dict):
 DEFAULT_NAV_ORDER = (
     "config", "overview", "bridge", "wlan", "proxy", "traffic",
     "conns", "devices", "cage", "isolation",
-    "coreproxy", "remote", "about", "tools",
+    "coreproxy", "remote", "about", "repair", "tools",
 )
 
 
@@ -369,6 +372,8 @@ def norm_nav_order(raw) -> list[str]:
         if d not in out:
             if d == "cage" and "isolation" in out:
                 out.insert(out.index("isolation"), "cage")
+            elif d == "repair" and "tools" in out:
+                out.insert(out.index("tools"), "repair")   # 旧配置里没有这一项：放在“设置中心”上面
             else:
                 out.append(d)
     return out
@@ -2594,7 +2599,17 @@ class TrafficStore:
                 )
 
     def _init_db(self):
+        mark = Path(str(self.db_path) + ".reset")   # 修复中心要求重建：趁还没打开，把旧文件挪开
         with self._lock:
+            if mark.exists():
+                try:
+                    for suf in ("", "-wal", "-shm"):
+                        p = Path(str(self.db_path) + suf)
+                        if p.exists():
+                            os.replace(p, str(p) + ".bad")
+                    mark.unlink()
+                except OSError as e:
+                    print("traffic db reset:", e)
             try:
                 self._create_tables()
             except Exception as e:
@@ -4784,6 +4799,8 @@ fi
                 "privacy_mode": bool(self._cfg.get("privacy_mode", False)),
             }
 
+    repair_alert_fn = None   # 修复中心发现的问题，由界面层填入
+
     def snapshot(self):
         return self.snapshot_delta(0, 0, "", True)
 
@@ -4837,6 +4854,7 @@ fi
             "privacy_accepted_at": str(self._cfg.get("privacy_consent_at") or ""),
             "logged_in": self._router is not None,
             "slow_seq": self._slow_seq,
+            "repair_alert": self.repair_alert_fn() if self.repair_alert_fn else None,
         }
         with self._lock:
             if not (self._slow and self._fast):
@@ -7458,6 +7476,11 @@ class Api:
             theme_provider=self._build_cage_theme_state,
         )
         self._cage._panel_front = self.restore_from_tray
+        self._repair = RepairCenter(self, APP_DIR, HERE)
+        self._repair.on_alert = lambda t, d: self.cage_notice(t, d + "可在“修复中心”处理。", True)
+        self._b.repair_alert_fn = self._repair.alert
+        self.cfg_recovered = bool(CFG_RECOVERED)
+        self.version_text = "v3.4.8"
         self._hud = FloatHudController(
             gui_invoke=self._gui_call,
             get_state=self._build_hud_snapshot,
@@ -8756,6 +8779,74 @@ class Api:
         nav = norm_nav_order(self._b._cfg.get("nav_order"))
         return nav[0] if nav else "config"
 
+    # ---- 修复中心 ----
+    def repair_items(self):
+        return self._repair.items()
+
+    def repair_check(self, item=""):
+        return self._repair.check(str(item or ""))
+
+    def repair_fix(self, item="", action="", arg=None):
+        blk = self._require_privacy()
+        if blk:
+            return blk
+        return self._repair.fix(str(item or ""), str(action or ""), arg)
+
+    def repair_undo(self, hid=""):
+        return self._repair.undo(str(hid or ""))
+
+    def repair_report(self):
+        return self._repair.report()
+
+    def repair_reveal(self, name=""):
+        """在文件夹里显示刚生成的诊断报告。"""
+        n = os.path.basename(str(name or ""))
+        for d in (self._repair._desktop(), Path.home() / "Desktop", APP_DIR):
+            p = d / n if d and n.startswith("Guardline-诊断报告-") else None
+            if p and p.is_file():
+                if IS_WIN:
+                    subprocess.Popen(f'explorer.exe /select,"{p}"')
+                else:
+                    subprocess.Popen(["open", "-R", str(p)])
+                return {"ok": True}
+        return {"ok": False, "error": "报告文件已移动或删除"}
+
+    def repair_alert_dismiss(self, aid=""):
+        return self._repair.alert_dismiss(aid)
+
+    def repair_speed(self, op="status"):
+        sp = self._repair.speed
+        return dict((sp.start() if op == "start" else sp.stop() if op == "stop" else {"ok": True}), st=sp.status())
+
+    def repair_ui_reset(self):
+        cfg = self._b._cfg
+        for k in ("nav_order", "custom_theme", "font_scale", "glass_flow", "glass_rim", "glass_clear"):
+            cfg.pop(k, None)
+        cfg["accent"] = "blue"
+        self._save_cfg()
+        self._b.set_theme("auto")
+        return {"ok": True}
+
+    def _save_cfg(self, force=False):
+        global _CFG_LAST
+        if force:
+            _CFG_LAST = b""
+        save_cfg(self._b._cfg)
+
+    def restart_panel(self):
+        """重新启动面板：另起一个守候进程，等这个退出后再打开。"""
+        _detached_popen(_panel_launch_cmd() + ["--watchdog", str(os.getpid()), "--relaunch"])
+        t = threading.Timer(0.9, self.quit_app)
+        t.daemon = True
+        t.start()
+        return "面板正在重新启动"
+
+    def open_repair(self):
+        """从托盘直接打开修复中心：界面被挡住时也能进来。"""
+        self.restore_from_tray()
+        if self._win:
+            self._win.evaluate_js("typeof goPage==='function'&&(manualLoginOpen=false,showModal('dlgLogin',false),goPage('repair'))")
+
     def recheck_account_guard(self):
         return self._b.recheck_account_guard()
 
@@ -9433,6 +9524,8 @@ def _setup_tray(win, api):
             menu = ContextMenuStrip()
             mi_show = menu.Items.Add("显示主界面")
             mi_admin = menu.Items.Add("打开设备后台")
+            mi_repair = menu.Items.Add("修复中心")
+            mi_soft = menu.Items.Add("兼容显示模式")
             menu.Items.Add(ToolStripSeparator())
             mi_autowifi = menu.Items.Add("自动连接已保存的 Wi‑Fi")
             mi_autostart = menu.Items.Add("开机自动启动")
@@ -9445,6 +9538,7 @@ def _setup_tray(win, api):
 
             def on_opening(sender, e):
                 try:
+                    mi_soft.Checked = bool(api._b._cfg.get("ui_soft", False))
                     mi_autowifi.Checked = bool(api._b._cfg.get("auto_connect_wifi", False))
                     mi_autostart.Checked = bool(api._b._cfg.get("auto_start", False))
                     mi_alerts.Checked = bool(api._b._cfg.get("alerts_enabled", True))
@@ -9459,6 +9553,13 @@ def _setup_tray(win, api):
 
             def on_admin(sender, e):
                 threading.Thread(target=api.open_admin, daemon=True).start()
+
+            def on_repair(sender, e):
+                threading.Thread(target=api.open_repair, daemon=True).start()
+
+            def on_soft(sender, e):   # 面板黑屏时点不到界面，这里也能切换
+                nxt = not bool(api._b._cfg.get("ui_soft", False))
+                threading.Thread(target=api.repair_fix, args=("panel", "ui_soft", nxt), daemon=True).start()
 
             def on_autowifi(sender, e):
                 nxt = not bool(api._b._cfg.get("auto_connect_wifi", False))
@@ -9506,6 +9607,8 @@ def _setup_tray(win, api):
             menu.Opening += on_opening
             mi_show.Click += on_show
             mi_admin.Click += on_admin
+            mi_repair.Click += on_repair
+            mi_soft.Click += on_soft
             mi_autowifi.Click += on_autowifi
             mi_autostart.Click += on_autostart
             mi_alerts.Click += on_alerts
@@ -9522,7 +9625,7 @@ def _setup_tray(win, api):
             api._tray_refs = (
                 tray, menu, mi_show, mi_admin, mi_autowifi, mi_autostart, mi_alerts, mi_quit,
                 on_opening, on_show, on_admin, on_autowifi, on_autostart, on_alerts, on_quit, on_click, on_closing,
-                base_ico, badged_icons,
+                base_ico, badged_icons, mi_repair, mi_soft, on_repair, on_soft,
             )
 
             def _tray_watch():
@@ -10354,6 +10457,30 @@ def _system_shutting_down() -> bool:
     return False
 
 
+def _open_panel():
+    try:
+        app_bundle = None
+        if IS_MAC and getattr(sys, "frozen", False):
+            for p in Path(sys.executable).resolve().parents:
+                if p.suffix == ".app":
+                    app_bundle = p
+                    break
+        if app_bundle is not None:
+            subprocess.run(["open", str(app_bundle)], capture_output=True, timeout=15)
+        else:
+            _detached_popen(_panel_launch_cmd())
+    except Exception as e:
+        print("[watchdog] relaunch failed:", e)
+
+
+def relaunch_panel(parent_pid: int):
+    """修复中心里点了“重新启动”：等旧的完全退出，再打开新的。"""
+    _wait_pid_exit(parent_pid)
+    time.sleep(0.6)
+    print(f"[watchdog] {time.strftime('%Y-%m-%d %H:%M:%S')} 按用户要求重新启动面板")
+    _open_panel()
+
+
 def run_panel_watchdog(parent_pid: int):
     print(f"[watchdog] {time.strftime('%Y-%m-%d %H:%M:%S')} 守护中，监视面板 pid {parent_pid}")
     _wait_pid_exit(parent_pid)
@@ -10389,19 +10516,7 @@ def run_panel_watchdog(parent_pid: int):
     except Exception:
         pass
     print(f"[watchdog] {time.strftime('%Y-%m-%d %H:%M:%S')} 面板意外退出（pid {parent_pid}），正在重新打开")
-    try:
-        app_bundle = None
-        if IS_MAC and getattr(sys, "frozen", False):
-            for p in Path(sys.executable).resolve().parents:
-                if p.suffix == ".app":
-                    app_bundle = p
-                    break
-        if app_bundle is not None:
-            subprocess.run(["open", str(app_bundle)], capture_output=True, timeout=15)
-        else:
-            _detached_popen(_panel_launch_cmd())
-    except Exception as e:
-        print("[watchdog] relaunch failed:", e)
+    _open_panel()
 
 
 def run_gui(start_hidden: bool = False):
@@ -10525,6 +10640,14 @@ def run_gui(start_hidden: bool = False):
     core, core_err = start_mihomo_core() if is_single else (None, "内置代理内核仅在主窗口中运行")
     api._core, api._core_err = core, core_err
     backend.bind_account_guard(None, lambda: api._core)
+    if is_single:
+        api._repair.start_watch()
+    if IS_WIN:   # 兼容显示模式：界面不用显卡绘制。重新启动的面板会继承旧参数，所以关掉时也要清一次
+        _wa = [x for x in os.environ.pop("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "").split() if x != "--disable-gpu"]
+        if backend._cfg.get("ui_soft"):
+            _wa.append("--disable-gpu")
+        if _wa:
+            os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(_wa)
     html, bg = build_ui_html(backend._cfg, fast_url=fast_url, fast_token=fast_token)
     init_w, init_h = 1380, 868
     win_x, win_y = None, None
@@ -10720,7 +10843,10 @@ def entry():
         except Exception:
             pass
         try:
-            run_panel_watchdog(int(sys.argv[2]))
+            if "--relaunch" in sys.argv:
+                relaunch_panel(int(sys.argv[2]))
+            else:
+                run_panel_watchdog(int(sys.argv[2]))
         except Exception as e:
             print("[watchdog]", repr(e))
         return

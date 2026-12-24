@@ -20,6 +20,7 @@
 | `local_monitor.py` | 本机网络环境检测 |
 | `isolation_hub.py`、`isolation_data.py` | 本机环境与独立浏览器 |
 | `guardline_vm*.py` | Guardline 虚拟机的启动、显示、网络与剪贴板 |
+| `repair_center.py`、`repair_sys.py` | 修复中心：检测、修复、备份与还原 |
 | `webview_guard.py` | 界面组件异常后的自动重建 |
 | `installer_main.py`、`installer_ui.html` | Windows 安装向导 |
 
