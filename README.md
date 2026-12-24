@@ -6,13 +6,15 @@
 
 [![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.8-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
-[**下载**](#下载)　·　[功能](#功能)　·　[快速开始](#快速开始)　·　[系统要求](#系统要求)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
+[**下载**](#下载)　·　[适用场景](#适用场景)　·　[工作原理](#工作原理)　·　[功能](#功能)　·　[快速开始](#快速开始)　·　[使用指南](#使用指南)　·　[隐私与安全](#隐私与安全)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
 
 </div>
 
 <br>
 
 **Guardline Status** 是一款面向 Windows 与 macOS 的桌面面板。它将 Guardline 设备管理、代理与流量分析，以及 Claude 的运行环境整合于同一界面，让网络状态清晰可见，让每个环境各自独立。
+
+在同一个窗口中，可以查看当前由哪条线路联网、出口位于何处、每台终端使用了多少流量；也可以在隔离的虚拟机中运行 Claude，或为每个账号保留独立的浏览器与时区设置。
 
 浏览器、代理程序与虚拟机组件均已内置，安装后即可使用，无需另行下载或配置。
 
@@ -22,7 +24,26 @@
 
 <br>
 
-## 两种使用方式
+## 适用场景
+
+| 场景 | 使用方式 |
+| :--- | :--- |
+| **家⁠庭⁠与⁠办⁠公⁠室** | 以有线宽带为主线路，同时保持一个上级 Wi‑Fi 作为备用；宽带中断后自动切换，全部终端无需重新设置 |
+| **酒⁠店⁠与⁠临⁠时⁠办⁠公** | 在“无线接入”中连接场所 Wi‑Fi，电脑、手机与平板继续连接 Guardline 自身的 Wi‑Fi |
+| **户⁠外⁠与⁠无⁠宽⁠带⁠环⁠境** | 为设备接入 4G / 5G 上网卡，或通过数据线使用手机共享网络 |
+| **未⁠携⁠带⁠设⁠备** | 启用“本机代理”，导入订阅后由电脑直接联网，独立环境与本机环境均可正常使用 |
+| **隔⁠离⁠运⁠行⁠ ⁠C⁠l⁠a⁠u⁠d⁠e** | 在“独立环境”中运行 Claude 桌面版与命令行工具，仅开放所需的项目文件夹 |
+| **多⁠账⁠号⁠与⁠多⁠项⁠目** | 在“本机环境”中为每个账号保留独立的登录信息与浏览资料，按需切换 |
+
+<br>
+
+## 工作原理
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/flow-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/flow-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp"><img src="docs/images/flow-light.webp" width="100%" alt="连接 Guardline 设备时，终端经由设备的智能分流、出口保护与线路切换接入上级线路；独立使用时，由本机代理联网"></picture>
+
+<br>
+
+### 两种使用方式
 
 | | 连接 Guardline 设备 | 独立使用 |
 | :--- | :--- | :--- |
@@ -31,6 +52,12 @@
 | **开⁠始** | 将电脑接入设备网络，输入管理密码登录 | 在登录窗口下方选择所需功能，直接进入 |
 
 连接设备后，独立环境与本机环境自动沿用设备的出口；未连接设备时，可使用本机代理或电脑上已运行的代理程序。
+
+### 出口保护
+
+更换节点、切换线路或网络波动时，出口 IP 可能在短时间内发生变化。出口保护在设备端完成核对，电脑、手机与其他终端同时受到保护，无需逐台设置。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/guard-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/guard-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/guard-dark.webp"><img src="docs/images/guard-light.webp" width="100%" alt="出口保护流程：发现变化、暂停转发、多点核对、恢复联网"></picture>
 
 <br>
 
@@ -46,13 +73,22 @@
 </p>
 <p align="center"><sub><b>运行监控</b>　·　<b>终端管理</b></sub></p>
 
-- **出口保护**　切换网络或节点波动时，设备先暂停转发，由多个独立检测点核对出口 IP，结果一致后恢复联网，避免真实 IP 泄露。
-- **双线路接入**　以有线宽带为主线路，同时保持一个上级 Wi‑Fi 作为备用，主线路中断后自动切换。
-- **中继自动回退**　切换前自动备份无线配置，约 45 秒内未连接成功即恢复原网络，设备不会失联。
-- **无线热点**　管理 2.4G 与 5G 的名称、密码、信道与信号强度，支持双频合一与扫码连接。
-- **终端管理**　查看各终端的实时网速、信号与累计流量，支持备注名称与一键禁网。
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wifi-dark.webp"><img src="docs/screenshots/wifi-light.webp" width="49%" alt="无线接入"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hotspot-dark.webp"><img src="docs/screenshots/hotspot-light.webp" width="49%" alt="无线热点"></picture>
+</p>
+<p align="center"><sub><b>无线接入</b>　·　<b>无线热点</b></sub></p>
+
+- **面板总览**　以拓扑图展示网络来源、设备、出口与终端，同时显示处理器、内存、芯片温度与各条线路的状态。
+- **运行监控**　实时显示出口 IP、归属地、当前节点与上下行网速；可在 Guardline 与本机两个视角之间切换。
+- **双线路接入**　以有线宽带为主线路，同时保持一个上级 Wi‑Fi 作为备用，主线路中断后自动切换；也可使用 4G / 5G 移动网络。
+- **无线接入**　扫描附近的 Wi‑Fi 并连接，已连接过的网络自动保存，可开启自动重连。切换前自动备份无线配置，约 45 秒内未连接成功即恢复原网络。
+- **无线热点**　管理 2.4G 与 5G 的名称、密码、信道与信号强度，支持双频合一、隐藏名称，以及手机扫码连接。
+- **终端管理**　查看各终端的实时网速、信号与累计流量，支持备注名称与一键禁网；出现新设备时发出提醒。
 
 ### 代理与流量
+
+节点、连接与用量分别呈现，便于判断访问缓慢的原因。
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/traffic-dark.webp"><img src="docs/screenshots/traffic-light.webp" width="49%" alt="流量分析"></picture>
@@ -60,9 +96,16 @@
 </p>
 <p align="center"><sub><b>流量分析</b>　·　<b>节点管理</b></sub></p>
 
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/connections-dark.webp"><img src="docs/screenshots/connections-light.webp" width="49%" alt="连接监控"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/local-proxy-dark.webp"><img src="docs/screenshots/local-proxy-light.webp" width="49%" alt="本机代理"></picture>
+</p>
+<p align="center"><sub><b>连接监控</b>　·　<b>本机代理</b></sub></p>
+
 - **节点管理**　并发测速、按延迟排序，可指定固定出口节点或交由系统自动择优。固定出口保存在设备中，断电重启后依然有效。
-- **流量分析**　区分代理与直连流量，提供今日、近 7 天、近 30 天、本月与本年度视图，支持导出 CSV。
-- **连接监控**　查看每条实时连接的来源、目标与出口，支持一键断开。
+- **流量分析**　区分代理与直连流量，提供今日、近 7 天、近 30 天、本月与本年度视图；统计粒度从 5 分钟至按年可选，支持自定义时段与导出 CSV。
+- **连接监控**　查看每条实时连接的来源、目标、命中规则与出口，可按终端或节点筛选，支持一键断开。
+- **本机代理**　导入订阅链接或粘贴配置后即可通过本机联网，支持规则、全局、直连三种模式，以及系统代理与全局接管。
 
 ### 独立环境
 
@@ -74,32 +117,101 @@
 
 - **系统级隔离**　虚拟机仅可访问已共享的项目文件夹，无法读取本机的其他文件。
 - **完整工作台**　预装 Claude 桌面版、命令终端、浏览器与开发工具，在面板内统一管理账号、插件与项目。
-- **高刷新率**　自动识别屏幕刷新率，按硬件性能匹配最佳帧率，并实时显示当前帧率。
+- **高刷新率**　自动识别屏幕刷新率，按硬件性能匹配最佳帧率，并实时显示当前帧率；性能不足时自动降低，稳定后恢复。
 - **顺畅协作**　支持与本机互相复制粘贴文字、图片与文件；画面可分离为独立窗口，移至其他屏幕使用。
-- **按需运行**　启动前自动检测本机配置，并合理分配内存与处理器；仅在手动启动后运行。
+- **按需运行**　启动前自动检测虚拟化、内存、处理器与硬盘空间，并合理分配资源；仅在手动启动后运行。
+- **远程开发**　可连接自有服务器，或通过异地组网访问其他网络中的设备。
 
-### 本机环境与本机代理
+### 本机环境
 
-在本机直接使用 Claude 时，为每个账号保留独立、一致的使用环境；未连接设备时，由本机代理提供网络出口。
+在本机直接使用 Claude 时，为每个账号保留独立、一致的使用环境。
 
 <p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/environment-dark.webp"><img src="docs/screenshots/environment-light.webp" width="49%" alt="快捷设置"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/browser-dark.webp"><img src="docs/screenshots/browser-light.webp" width="49%" alt="独立浏览器"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/local-proxy-dark.webp"><img src="docs/screenshots/local-proxy-light.webp" width="49%" alt="本机代理"></picture>
 </p>
-<p align="center"><sub><b>独立浏览器</b>　·　<b>本机代理</b></sub></p>
+<p align="center"><sub><b>快捷设置</b>　·　<b>独立浏览器</b></sub></p>
 
-- **跟随出口**　识别当前出口所在的国家与城市，使浏览器、Claude 与常用开发工具的时区、语言和位置保持一致，覆盖 206 个国家和地区。
+- **跟随出口**　识别当前出口所在的国家与城市，使浏览器、Claude 与常用开发工具的时区、语言和位置保持一致，覆盖 206 个国家和地区。退出面板后恢复本机原有设置。
 - **独立浏览器**　内置 Firefox 与 Chromium，也可选用本机已安装的浏览器；浏览资料与日常使用相互分离。
-- **账号备份**　登录信息与浏览资料按账号独立保存，可随时切换，并支持导出加密备份迁移至其他电脑。
+- **账号备份**　登录信息与浏览资料按账号独立保存，可随时切换；切换前校验完整性，意外中断后可恢复原账号。
+- **跨设备迁移**　设置密码后导出为 `.glid` 加密包，在其他电脑上导入即可继续使用。
 - **环境检测**　检查出口 IP、DNS 与 WebRTC，对比本机与网站实际读取到的信息。
-- **本机代理**　导入订阅后即可通过本机联网，支持规则、全局、直连三种模式，以及系统代理与全局接管。
+- **桌面悬浮窗**　常驻显示当前时区、时间与出口位置，可展开与拖动。
+
+**独立环境与本机环境的选择**
+
+| | 独立环境 | 本机环境 |
+| :--- | :--- | :--- |
+| **运⁠行⁠位⁠置** | Guardline 虚拟机 | 本机系统 |
+| **隔⁠离⁠范⁠围** | 系统与文件均与本机分离，仅可访问已共享的文件夹 | 账号、浏览资料、时区与语言相互分离 |
+| **资⁠源⁠占⁠用** | 内存至少 8 GB，预留 20 GB 以上硬盘空间 | 无额外要求 |
+| **适⁠用⁠情⁠况** | 长时间运行任务，或不希望 Claude 接触本机文件 | 日常使用，或电脑配置不满足虚拟机要求 |
+
+### 诊断与维护
+
+网络异常时，面板按顺序检查各个环节，指出问题所在并提供对应的处理入口。
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/diagnose-dark.webp"><img src="docs/screenshots/diagnose-light.webp" width="49%" alt="网络诊断"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.webp"><img src="docs/screenshots/search-light.webp" width="49%" alt="功能搜索"></picture>
+</p>
+<p align="center"><sub><b>网络诊断</b>　·　<b>功能搜索</b></sub></p>
+
+- **网络诊断**　依次检查设备连接、设备联网、代理运行、可用节点、出口核对与常用网站，在首个异常处停止并给出处理方法。
+- **健康检查**　核对多个检测点的出口 IP、DNS、IPv6 与 WebRTC，生成可复制的检查报告。
+- **异常提醒**　新设备接入、订阅即将到期、流量不足或设备温度过高时发出提醒。
+- **自动恢复**　面板意外退出后自动重新打开；设备重新上线后自动恢复连接。
+- **远程协助**　可快速打开 ToDesk、向日葵或 UU 远程，获取远程支持。
 
 ### 界面与体验
 
-- **暗夜与浅色**　暗夜模式纯黑，浅色模式纯白，可跟随系统切换；玻璃透明度、光影反光与边缘光晕均可调节。
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/themes-dark.webp"><img src="docs/screenshots/themes-light.webp" width="88%" alt="暗夜模式与浅色模式"></picture>
+</p>
+
+- **暗夜与浅色**　暗夜模式纯黑，浅色模式纯白，可跟随系统切换。
+- **主题与质感**　提供 8 种主题配色与自定义颜色；玻璃透明度、光影反光与边缘光晕均可调节，文字大小可缩放。
 - **功能搜索**　按 <kbd>Ctrl</kbd> + <kbd>K</kbd>（Mac 为 <kbd>⌘</kbd> + <kbd>K</kbd>）输入关键词，直达所需功能。
 - **隐私模式**　一键隐藏 IP、MAC 与订阅地址，便于截图与屏幕共享。
-- **远程协助**　可快速打开 ToDesk、向日葵等工具，获取远程支持。
+- **菜单排序**　左侧菜单可拖动调整顺序，常用页面置于前列。
+
+### 即将推出：修复中心
+
+**修复中心正在开发，尚未包含在当前版本中。** 它将集中检测并处理常见的使用故障：
+
+- 代理端口被其他程序占用，或程序退出后遗留代理设置；
+- 网络中断、网页无法访问、网速缓慢；
+- 设备连接失败、订阅与节点异常；
+- Claude、ChatGPT 等客户端无法打开或显示异常；
+- 面板显示异常、设置文件损坏。
+
+修复前会说明影响并由用户确认，更改设置前自动备份，可随时还原。
+
+<br>
+
+<details>
+<summary><b>全部页面一览</b></summary>
+<br>
+
+| 分组 | 页面 | 用途 | 需要设备 |
+| :--- | :--- | :--- | :---: |
+| 网络管理 | 面板总览 | 联网路径与设备状态总览 | 是 |
+| | 运行监控 | 出口 IP、实时网速与当前节点；可切换至本机视角 | 本机视角无需 |
+| | 无线接入 | 通过上级 Wi‑Fi 接入互联网 | 是 |
+| | 无线热点 | Wi‑Fi 名称、密码与信号设置 | 是 |
+| | 终端管理 | 已连接终端与访问控制 | 是 |
+| 代理与流量 | 节点管理 | 节点切换、测速与订阅更新 | 是 |
+| | 流量分析 | 代理与直连流量统计 | 是 |
+| | 连接监控 | 全部终端的实时连接 | 是 |
+| | 本机代理 | 未连接设备时，使用本机代理联网 | 否 |
+| 环境管理 | 独立环境 | 与本机隔离的虚拟运行环境 | 否 |
+| | 本机环境 | 账号、浏览器与时区管理 | 否 |
+| 系统服务 | 远程协助 | 获取远程技术支持 | 否 |
+| | 关于系统 | 功能说明与版本信息 | 否 |
+| | 设置中心 | 设备登录、外观与启动选项 | 否 |
+
+</details>
 
 <br>
 
@@ -114,11 +226,9 @@
 安装包已内置全部组件，体积较大属正常现象。面板已包含浏览器插件，通常无需单独安装。
 
 > [!NOTE]
-> 各版本的 SHA‑256 校验值见对应的 [版本说明](https://github.com/2014-y/Guardline-Status/releases/latest)。页面中的 `Source code` 由 GitHub 自动生成，仅包含本文档，并非安装程序。
+> 各版本的 SHA‑256 校验值见对应的 [版本说明](https://github.com/2014-y/Guardline-Status/releases/latest)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
 
-<br>
-
-## 系统要求
+### 系统要求
 
 | | Windows | macOS |
 | :--- | :--- | :--- |
@@ -160,7 +270,113 @@
 
 <br>
 
+## 使用指南
+
+<details>
+<summary><b>连接酒店或办公室的 Wi‑Fi</b></summary>
+<br>
+
+1. 打开“无线接入”，点“扫描附近热点”。
+2. 选择场所的 Wi‑Fi，输入密码并连接，等待约半分钟。
+3. 部分场所需要网页认证：连接后打开浏览器，按页面提示完成登录。
+4. 如 5G 信号无法连接，可改选 2.4G，速率较低但覆盖更广。
+
+45 秒内未连接成功时，设备会自动恢复原网络。
+
+</details>
+
+<details>
+<summary><b>更换出口节点</b></summary>
+<br>
+
+1. 打开“节点管理”，点“测速”，等待各节点显示延迟。
+2. 点选延迟较低的节点。100 ms 以内为优，超过 300 ms 时体验较差。
+3. 出口保护会重新核对出口 IP，一致后自动恢复联网。
+
+如节点缺失或全部超时，需更新订阅。连接设备时，更新订阅仅限管理员操作。
+
+</details>
+
+<details>
+<summary><b>首次启动独立环境</b></summary>
+<br>
+
+1. 打开“独立环境”，面板自动检测本机配置。
+2. 如提示未启用虚拟化，点“启用虚拟化”，在系统授权窗口中点“是”，然后重启电脑。
+3. 点“启动”，选择一个空文件夹存储数据，至少预留 20 GB，建议避开系统盘。
+4. 首次启动需要数分钟，完成后登录 Claude 即可使用。
+
+处理本机项目时，在“项目文件夹”中点“添加”，将所需文件夹共享给虚拟机。关闭面板前，建议先停止虚拟机。
+
+</details>
+
+<details>
+<summary><b>使用本机代理联网</b></summary>
+<br>
+
+1. 打开“本机代理”，粘贴订阅链接并点“更新订阅”；也可点“粘贴配置”，直接填写服务商提供的内容。
+2. 点右上角的启动按钮。
+3. 开启“系统代理”，浏览器与多数软件即可联网；需要接管全部程序时，开启“全局接管”，此功能需管理员权限。
+
+退出面板时会自动停止代理并还原系统设置。
+
+</details>
+
+<details>
+<summary><b>备份账号并迁移至其他电脑</b></summary>
+<br>
+
+1. 打开“本机环境 → 账号备份”，备份当前账号。
+2. 选择已备份的账号并导出，设置独立密码，得到 `.glid` 加密包。
+3. 在另一台电脑的同一页面点“导入 (.glid)”，输入密码完成迁移。
+
+请妥善保管导出密码，遗失后无法恢复。
+
+</details>
+
+<details>
+<summary><b>导出流量记录</b></summary>
+<br>
+
+打开“流量分析”，选择时间范围；如需更细的统计，在“高级筛选”中设置粒度与起止时间，然后点“导出 CSV”，文件可用 Excel 或 WPS 打开。
+
+</details>
+
+<details>
+<summary><b>将虚拟机画面移至其他屏幕</b></summary>
+<br>
+
+在“独立环境”中点“分离窗口”，画面会移至独立窗口，可拖动到任意屏幕。关闭该窗口或点“收回面板”即可还原，运行中的任务不受影响。
+
+窗口较大且滚动不够流畅时，可在虚拟机设置中开启“流畅优先”，文字清晰度会略有降低。
+
+</details>
+
+### 快捷操作
+
+| 操作 | Windows | macOS |
+| :--- | :--- | :--- |
+| 搜索功能 | <kbd>Ctrl</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> |
+| 粘贴到虚拟机 | <kbd>Ctrl</kbd> + <kbd>V</kbd> | <kbd>⌘</kbd> + <kbd>V</kbd> |
+| 退出虚拟机全屏 | <kbd>F11</kbd> | 点画面上方的“退出全屏” |
+| 隐藏敏感信息 | 点窗口右上角的眼睛图标 | 点窗口右上角的眼睛图标 |
+| 关闭窗口后继续运行 | 最小化到托盘，右键托盘图标可打开常用功能 | 关闭窗口后点程序坞图标重新打开 |
+
+<br>
+
+## 隐私与安全
+
+- **本地保存**　设置、账号备份、浏览资料与流量统计均保存在本机。
+- **加密存储**　登录密码与 Wi‑Fi 密码加密保存，仅当前系统账户可解密；账号迁移包采用 AES‑256‑GCM 加密，密钥由导出密码派生。
+- **加密连接**　面板通过 SSH 与设备通信，流量统计仅计数，不读取传输内容。
+- **两级权限**　管理密码用于日常操作；修改核心设置需使用管理员密钥登录。
+- **运维日志**　安装版在用户签署协议后，会按设备码加密上报运维日志，例如设备通断、线路切换、出口核对与代理冲突记录，用于故障排查；不采集网页内容、聊天内容与明文密码。完整条款见首次启动时的用户协议，或“关于系统 → 隐私政策”。从源码运行时默认不上传任何日志。
+
+<br>
+
 ## 常见问题
+
+**使用前**
 
 <details>
 <summary><b>没有 Guardline 设备，可以使用吗？</b></summary>
@@ -171,18 +387,38 @@
 </details>
 
 <details>
-<summary><b>更换节点后，时区与语言会随之变化吗？</b></summary>
+<summary><b>安装包为什么接近 1 GB？</b></summary>
 <br>
 
-开启“时区和语言自动跟随出口”后，面板会识别新的出口位置并自动调整。退出面板后恢复本机原有设置，不影响系统的日常时间。
+安装包已内置两款独立浏览器、代理程序与虚拟机组件，安装时无需再下载，在网络受限的环境中也能完成安装。
 
 </details>
 
 <details>
-<summary><b>独立环境提示无法启动，如何处理？</b></summary>
+<summary><b>升级会丢失设置或虚拟机数据吗？</b></summary>
 <br>
 
-面板会显示具体原因。如提示未启用虚拟化，点“启用虚拟化”，在系统授权窗口中点“是”，然后重启电脑；如仍未生效，请在 BIOS 中开启 Intel VT‑x 或 AMD‑V。系统版本或内存不满足要求时，其他功能仍可正常使用。
+不会。直接运行新版安装包即可，登录信息、设置、流量记录与虚拟机数据均会保留。虚拟机正在运行时，安装程序会先将其正常关机，请提前保存进行中的任务。
+
+</details>
+
+**设备与网络**
+
+<details>
+<summary><b>登录设备时提示连接超时，如何处理？</b></summary>
+<br>
+
+1. 确认电脑已接入设备的 LAN 口或其 Wi‑Fi。
+2. 退出电脑上的其他代理程序后重试。
+3. 设备默认地址为 `192.168.88.1`，如已修改，请填写修改后的地址，或点“查找设备”。
+
+</details>
+
+<details>
+<summary><b>忘记管理密码，如何处理？</b></summary>
+<br>
+
+请联系设备提供方，以管理员身份登录后，在“设置中心 → 设备维护”中重置。
 
 </details>
 
@@ -203,14 +439,56 @@
 </details>
 
 <details>
-<summary><b>登录设备时提示连接超时，如何处理？</b></summary>
+<summary><b>为什么没有“更新订阅”按钮？</b></summary>
 <br>
 
-1. 确认电脑已接入设备的 LAN 口或其 Wi‑Fi。
-2. 退出电脑上的其他代理程序后重试。
-3. 设备默认地址为 `192.168.88.1`，如已修改，请填写修改后的地址，或点“查找设备”。
+连接设备时，更新订阅仅限管理员操作，以普通模式登录时不显示该按钮。如需更换节点，请联系设备管理员。使用“本机代理”时不受此限制。
 
 </details>
+
+**独立环境与本机环境**
+
+<details>
+<summary><b>独立环境提示无法启动，如何处理？</b></summary>
+<br>
+
+面板会显示具体原因。如提示未启用虚拟化，点“启用虚拟化”，在系统授权窗口中点“是”，然后重启电脑；如仍未生效，请在 BIOS 中开启 Intel VT‑x 或 AMD‑V。系统版本或内存不满足要求时，其他功能仍可正常使用。
+
+</details>
+
+<details>
+<summary><b>虚拟机显示“无法联网”，如何处理？</b></summary>
+<br>
+
+通常半分钟内自动恢复。如未恢复，点“更多 → 重新连接网络”，约十余秒后恢复。
+
+</details>
+
+<details>
+<summary><b>虚拟机能读取手机或 U 盘吗？</b></summary>
+<br>
+
+不能。虚拟机不读取本机连接的外接设备。如需使用其中的文件，请先保存到本机，再复制到虚拟机，或放入已共享的项目文件夹。
+
+</details>
+
+<details>
+<summary><b>更换节点后，时区与语言会随之变化吗？</b></summary>
+<br>
+
+开启“时区和语言自动跟随出口”后，面板会识别新的出口位置并自动调整。退出面板后恢复本机原有设置，不影响系统的日常时间。
+
+</details>
+
+<details>
+<summary><b>独立浏览器首次打开较慢，正常吗？</b></summary>
+<br>
+
+正常。系统需对浏览器完成安全检查，约半分钟，之后恢复正常速度。
+
+</details>
+
+**数据与卸载**
 
 <details>
 <summary><b>数据保存在哪里？如何卸载？</b></summary>
@@ -244,9 +522,13 @@
 
 | 版本 | 主要变化 |
 | :--- | :--- |
-| v3.4.4 ～ v3.4.7 | 优化账号页面的显示与刷新，调整更新订阅的权限 |
-| v3.4.1 ～ v3.4.3 | 修复菜单排序、订阅更换预检与首次签署协议的问题 |
-| v3.4.0 | 支持 Apple 芯片与 Intel 芯片通用安装包，固定出口节点断电后依然有效 |
+| v3.4.5 ～ v3.4.7 | 账号页面不再闪动，账号状态识别更准确 |
+| v3.4.4 | 更新订阅调整为仅限管理员操作 |
+| v3.4.3 | 修复部分电脑签署协议时点“确定”无响应的问题 |
+| v3.4.2 | 修复跨系列更换订阅时预检误报的问题，优化设备维护栏的排版 |
+| v3.4.1 | 修复调整菜单顺序后，重新启动时菜单无响应的问题 |
+| v3.4.0 | 提供 Apple 芯片与 Intel 芯片通用的 macOS 安装包，固定出口节点断电后依然有效 |
+| v3.3.2 | 修复连接中文名称的 Wi‑Fi 后被误判为失败的问题 |
 
 完整记录见 [版本发布页](https://github.com/2014-y/Guardline-Status/releases)。
 
@@ -262,14 +544,32 @@
 | :--- | :--- |
 | [`panel/`](panel) | 面板主程序、界面、浏览器插件与打包脚本 |
 | [`mihomo-core/`](mihomo-core) | 本机代理的管理模块 |
+| [`docs/`](docs) | 编译说明与界面截图 |
+
+| 部分 | 技术 |
+| :--- | :--- |
+| **主⁠程⁠序** | Python 3.12，安装包中的模块经 Cython 编译 |
+| **界⁠面** | 单文件网页界面，Windows 使用 WebView2，macOS 使用系统 WebKit |
+| **设⁠备⁠通⁠信** | SSH |
+| **本⁠机⁠代⁠理** | [mihomo](https://github.com/MetaCubeX/mihomo)，以独立进程运行 |
+| **数⁠据⁠存⁠储** | 流量统计使用 SQLite，设置使用 JSON，敏感内容加密保存 |
 
 运行与编译步骤见 [从源码运行与编译](docs/BUILD.md)。部署密钥、日志服务器地址以及体积较大的第三方引擎不包含在源码中。
+
+<br>
+
+## 反馈与支持
+
+- 问题与建议请提交至 [Issues](https://github.com/2014-y/Guardline-Status/issues)，并注明系统版本、面板版本与操作步骤。
+- 提交截图前请开启隐私模式，切勿公开管理密码、订阅链接或密钥。
 
 <br>
 
 ## 许可证
 
 源码与文档以 [MIT License](LICENSE) 授权。第三方组件的来源与许可见 [第三方组件声明](THIRD-PARTY-NOTICES.md)。
+
+Claude 与 Claude Code 是 Anthropic 的产品，Guardline Status 与 Anthropic 没有隶属关系。使用时请遵守所在地区的法律法规与相关服务条款。
 
 <div align="center">
 <br>
