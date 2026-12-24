@@ -1,10 +1,10 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp"><img src="docs/images/hero-light.webp" width="100%" alt="Guardline Status：网络、代理与 Claude 环境，集中于一个桌面面板"></picture>
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/hero-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/hero-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp"><img src="docs/images/hero-light.webp" width="100%" alt="Guardline Status：网络、代理与 Claude 环境，集中于一个桌面面板"></picture>
 
 <br>
 
-[![最新版本](https://img.shields.io/github/v/release/2014-y/Guardline-Status?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2563eb&labelColor=1f2a3d&style=flat-square)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
+[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.8-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
 [**下载**](#下载)　·　[功能](#功能)　·　[快速开始](#快速开始)　·　[系统要求](#系统要求)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)
 
@@ -18,7 +18,7 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.webp"><img src="docs/images/features-light.webp" width="100%" alt="出口保护、双线路接入、流量分析、独立环境、本机环境、本机代理"></picture>
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/features-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/features-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.webp"><img src="docs/images/features-light.webp" width="100%" alt="出口保护、双线路接入、流量分析、独立环境、本机环境、本机代理"></picture>
 
 <br>
 
@@ -26,9 +26,9 @@
 
 | | 连接 Guardline 设备 | 独立使用 |
 | :--- | :--- | :--- |
-| **场景** | 在家庭、办公室或酒店部署了 Guardline 设备（Cudy TR3000） | 未配备设备，或外出时未携带设备 |
-| **功能** | 全部功能：线路与热点管理、节点与流量分析、出口保护、独立环境与本机环境 | 独立环境、本机环境、本机代理与远程协助 |
-| **开始** | 将电脑接入设备网络，输入管理密码登录 | 在登录窗口下方选择所需功能，直接进入 |
+| **场⁠景** | 在家庭、办公室或酒店部署了 Guardline 设备（Cudy TR3000） | 未配备设备，或外出时未携带设备 |
+| **功⁠能** | 全部功能：线路与热点管理、节点与流量分析、出口保护、独立环境与本机环境 | 独立环境、本机环境、本机代理与远程协助 |
+| **开⁠始** | 将电脑接入设备网络，输入管理密码登录 | 在登录窗口下方选择所需功能，直接进入 |
 
 连接设备后，独立环境与本机环境自动沿用设备的出口；未连接设备时，可使用本机代理或电脑上已运行的代理程序。
 
@@ -122,10 +122,10 @@
 
 | | Windows | macOS |
 | :--- | :--- | :--- |
-| **面板** | Windows 10 / 11，64 位 | macOS 10.15 或更高版本 |
-| **浏览器** | Firefox 与 Chromium | Firefox；使用 Chromium 需 macOS 13 或更高版本 |
-| **虚拟机** | Windows 10 22H2 或 Windows 11，内存至少 8 GB，建议 16 GB | macOS 14 或更高版本，内存至少 8 GB，建议 16 GB |
-| **设备** | Cudy TR3000（可选） | Cudy TR3000（可选） |
+| **面⁠板** | Windows 10 / 11，64 位 | macOS 10.15 或更高版本 |
+| **浏⁠览⁠器** | Firefox 与 Chromium | Firefox；使用 Chromium 需 macOS 13 或更高版本 |
+| **虚⁠拟⁠机** | Windows 10 22H2 或 Windows 11，内存至少 8 GB，建议 16 GB | macOS 14 或更高版本，内存至少 8 GB，建议 16 GB |
+| **设⁠备** | Cudy TR3000（可选） | Cudy TR3000（可选） |
 
 不满足虚拟机要求时，面板会说明原因，其他功能不受影响。
 
