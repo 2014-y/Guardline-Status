@@ -20,3 +20,16 @@ venv/
 *.lnk
 Thumbs.db
 desktop.ini
+
+# 部署者自备的私有文件与第三方引擎（见 docs/BUILD.md）
+.admin_key.dat
+.rpc_capsule.dat
+admin_key.dat
+rpc_capsule.dat
+*.key
+*.dll
+*.pdb
+*.lib
+panel/vendor/
+panel/.native_pyd_cache/
+tools/

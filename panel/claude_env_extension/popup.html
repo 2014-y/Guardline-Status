@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 344px;
+      margin: 0;
+      padding: 13px 15px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #000000;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #1f1f22;
+    }
+    .title { font-weight: 700; font-size: 14px; }
+    .badge {
+      background: #16a34a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.warn { background: #dc2626; }
+    .badge.off { background: #48484d; color: #e2e8f0; }
+    .sw-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; margin-bottom: 8px; border-radius: 8px;
+      background: #141416; border: 1px solid #2c2c30;
+    }
+    .sw-btn {
+      border: none; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: #343439; color: #d4d4d8;
+    }
+    .sw-btn.on { background: #16a34a; color: #fff; }
+    .body-dim { opacity: 0.48; pointer-events: none; }
+    .mode-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: #1f1f22;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #9a9aa3;
+      padding: 5px 0;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #2f7cf6;
+      color: #fff;
+    }
+    .picker {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 9px;
+      padding: 8px;
+      background: #141416;
+      border: 1px solid #2c2c30;
+      border-radius: 8px;
+    }
+    .picker.show { display: flex; }
+    .inp, .sel {
+      width: 100%;
+      background: #000000;
+      color: #f1f5f9;
+      border: 1px solid #343439;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .inp:focus, .sel:focus { border-color: #2f7cf6; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5.5px 0;
+      border-bottom: 1px solid #1f1f22;
+    }
+    .label { color: #9a9aa3; flex-shrink: 0; }
+    .val {
+      color: #4ade80;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .val.bad { color: #f87171; }
+    .alert-box {
+      display: none;
+      margin-top: 9px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid #dc2626;
+      color: #fca5a5;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .btn {
+      margin-top: 9px;
+      width: 100%;
+      padding: 6px 0;
+      background: #1f1f22;
+      color: #e2e8f0;
+      border: 1px solid #343439;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn:hover { background: #343439; }
+    .tip {
+      margin-top: 7px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.42;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="title">Claude 区域环境插件</span>
+    <span class="badge off" id="topBadge">默认关闭</span>
+  </div>
+
+  <div class="sw-bar">
+    <div>
+      <div style="font-weight:600;font-size:12px;color:#f1f5f9">海外时区与时间跟随 IP</div>
+      <div style="font-size:12px;color:#9a9aa3;margin-top:1px" id="swSub">默认关闭 · 开启后自动跳过大陆网站</div>
+    </div>
+    <button class="sw-btn" type="button" id="btnToggleEnable">已关闭</button>
+  </div>
+
+  <div id="mainControls">
+  <div class="mode-seg">
+    <button class="mode-btn active" type="button" id="btnModeAuto">自动跟随出口 IP</button>
+    <button class="mode-btn" type="button" id="btnModeManual">手动选择地区</button>
+  </div>
+
+  <div class="picker" id="manualPicker">
+    <input class="inp" id="regSearch" placeholder="搜索国家 / 城市 / 代码（如 美国、日本、KR、TW）">
+    <select class="sel" id="regSelect"></select>
+  </div>
+
+  <div class="row"><span class="label">当前生效地区</span><span class="val" id="regionLabel">检测中...</span></div>
+  <div class="row"><span class="label">锁定时区</span><span class="val" id="tzVal">—</span></div>
+  <div class="row"><span class="label">位置保护</span><span class="val" id="geoVal">跟随出口 IP...</span></div>
+  <div class="row"><span class="label">Intl 区域 / 语言</span><span class="val" id="locVal">—</span></div>
+  <div class="row"><span class="label">HTTP 请求头</span><span class="val" id="hdrVal">—</span></div>
+  <div class="row"><span class="label">系统指纹对齐</span><span class="val" id="osVal">检测中...</span></div>
+  <div class="row"><span class="label">大陆网站分流</span><span class="val" id="splitVal">自动跳过 · 保持本机</span></div>
+  <div class="row"><span class="label">Guardline 联动</span><span class="val" id="panelVal">检测中...</span></div>
+  <div class="row"><span class="label">WebRTC 防护</span><span class="val" id="rtc">检测中...</span></div>
+  <div class="row"><span class="label">网页时间准确度</span><span class="val" id="clock">校准中...</span></div>
+
+  <div class="alert-box" id="exitAlert"></div>
+  <button class="btn" id="recheckBtn">重新检测出口并校准时间</button>
+  </div>
+  <div class="tip">大陆网站（.cn / 百度 / 淘宝 / 腾讯 / B站等）保持直连与本机环境；海外网站与 AI 应用自动跟随出口 IP 统一时区、时间与语言，不改本机系统。</div>
+
+  <script src="regions.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

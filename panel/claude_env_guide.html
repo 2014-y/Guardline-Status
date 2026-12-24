@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Claude 区域环境插件 · 安装向导</title>
+  <style>
+    :root {
+  --acc-rgb: 47,124,246; --on-acc: #fff; --err: #f87171; --field: #0c0c0e;
+      --bg: #000000; --card: #141416; --block: #1f1f22; --border: rgba(255,255,255,0.08);
+      --text: #f3f3f5; --text2: #b0b0b8; --text3: #8e8e96;
+      --pri: #2f7cf6; --green: #22c55e; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 36px 20px 60px; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(var(--acc-rgb),0.18), var(--card) 70%);
+      border: 1px solid rgba(var(--acc-rgb),0.32); border-radius: 16px; padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+    .hero p { margin: 0; font-size: 13px; color: var(--text2); line-height: 1.55; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.35);
+    }
+    .pill.ok { background: rgba(34,197,94,0.18); color: var(--green); border-color: rgba(34,197,94,0.4); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .step {
+      background: var(--block); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .num {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--pri); color: var(--on-acc);
+      font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title { font-size: 14px; font-weight: 650; margin-bottom: 5px; }
+    .step-desc { font-size: 13px; color: var(--text3); line-height: 1.6; }
+    .code-row {
+      margin-top: 9px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    code.box {
+      background: var(--field); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; color: var(--pri);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+    }
+    .btn {
+      height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--block); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .btn:hover { background: var(--card); }
+    .btn.pri { background: var(--pri); border-color: var(--pri); color: var(--on-acc); }
+    .btn.pri:hover { filter: brightness(1.08); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .chk { background: var(--block); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+    .chk-k { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+    .chk-v { font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 650; }
+    .ok-banner {
+      display: none; padding: 14px 16px; border-radius: 12px;
+      background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.42); color: var(--green);
+      font-size: 14px; font-weight: 600; line-height: 1.55;
+    }
+    kbd {
+      background: var(--field); border: 1px solid var(--border); border-radius: 5px;
+      padding: 1px 6px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div style="flex:1;min-width:240px">
+        <h1>Claude 区域环境插件 · <span id="brName">外部浏览器</span> 安装向导</h1>
+        <p>按以下 3 步完成安装，仅需操作一次。</p>
+      </div>
+      <span class="pill" id="topStatus">未安装</span>
+    </div>
+
+    <div class="ok-banner" id="okBanner">
+      安装完成，已在当前浏览器中生效。
+    </div>
+
+    <div class="card">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="step-body">
+          <div class="step-title">打开浏览器的扩展页面</div>
+          <div class="step-desc">
+            地址已复制。按 <kbd id="kbdNewTab">Ctrl + T</kbd> 新建标签页，再按 <kbd id="kbdPaste">Ctrl + V</kbd> 粘贴并按回车：
+          </div>
+          <div class="code-row">
+            <code class="box" id="extUrlBox">__EXT_URL__</code>
+            <button class="btn pri" type="button" onclick="copyText('__EXT_URL__', this)">复制地址</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">2</div>
+        <div class="step-body">
+          <div class="step-title">打开<span id="devSwitchPos">右上角的“开发者模式”</span></div>
+          <div class="step-desc" id="devSwitchDesc">
+            仅需启用一次。
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">3</div>
+        <div class="step-body">
+          <div class="step-title">安装插件文件夹</div>
+          <div class="step-desc">
+            文件夹已打开，请将 <b>Claude-区域环境插件</b> 文件夹拖入扩展页面空白处即可完成安装。如无法拖入，请点扩展页面的“加载已解压的扩展程序”，并选择以下位置：
+          </div>
+          <div class="code-row">
+            <code class="box" id="extDirBox" title="__STAGE_DIR__">__STAGE_DIR__</code>
+            <button class="btn pri" type="button" onclick="revealFolder(this)">打开插件文件夹</button>
+            <button class="btn" type="button" onclick="copyText(STAGE_DIR, this)">复制位置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:14px;font-weight:650">验证安装结果</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">安装完成后点右侧按钮</div>
+        </div>
+        <button class="btn pri" type="button" onclick="location.reload()">开始检查</button>
+      </div>
+      <div class="grid3">
+        <div class="chk">
+          <div class="chk-k">当前网页时区</div>
+          <div class="chk-v" id="chkTz">检测中…</div>
+        </div>
+        <div class="chk">
+          <div class="chk-k">当前网页语言</div>
+          <div class="chk-v" id="chkLang">检测中…</div>
+        </div>
+        <div class="chk">
+          <div class="chk-k">时间准确度</div>
+          <div class="chk-v" id="chkClock">检测中…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGE_DIR = __STAGE_DIR_JSON__;
+    const BROWSER_ID = __BROWSER_ID_JSON__;
+    const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+    if (IS_MAC) {
+      document.getElementById('kbdNewTab').textContent = '⌘ + T';
+      document.getElementById('kbdPaste').textContent = '⌘ + V';
+    }
+    if (BROWSER_ID === 'edge') {
+      document.getElementById('brName').textContent = 'Microsoft Edge';
+      document.getElementById('devSwitchPos').textContent = '左侧的“开发人员模式”';
+      document.getElementById('devSwitchDesc').textContent = '仅需启用一次。';
+    } else if (BROWSER_ID === 'brave') {
+      document.getElementById('brName').textContent = 'Brave 浏览器';
+    } else if (BROWSER_ID === 'chrome') {
+      document.getElementById('brName').textContent = 'Google Chrome';
+    }
+
+    async function copyText(txt, btn) {
+      try { await navigator.clipboard.writeText(txt); } catch (_) {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = '✓ 已复制';
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    }
+
+    async function revealFolder(btn) {
+      const old = btn.textContent;
+      try {
+        await fetch('./reveal', { method: 'POST' });
+        btn.textContent = '✓ 已打开';
+      } catch (_) {
+        btn.textContent = '无法打开，请点“复制位置”';
+      }
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    }
+
+    (async () => {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const off = new Date().getTimezoneOffset();
+      const lang = navigator.language;
+      const langs = (navigator.languages || []).join(', ');
+      const blockedTz = /^(Asia\/(Shanghai|Chongqing|Harbin|Urumqi|Hong_Kong|Macau|Pyongyang|Tehran|Damascus|Kabul)|Europe\/(Moscow|Minsk)|America\/(Havana|Caracas))$/i;
+      const tzOk = !!tz && !blockedTz.test(tz);
+      const langOk = !!lang && !/^zh-(CN|Hans|HK|MO)/i.test(lang) && !/zh-(CN|Hans)/i.test(langs);
+
+      const tzEl = document.getElementById('chkTz');
+      tzEl.textContent = `${tz} (${off})`;
+      tzEl.style.color = tzOk ? 'var(--green)' : 'var(--amber)';
+
+      const langEl = document.getElementById('chkLang');
+      langEl.textContent = lang;
+      langEl.style.color = langOk ? 'var(--green)' : 'var(--amber)';
+
+      const clkEl = document.getElementById('chkClock');
+      try {
+        const t0 = Date.now();
+        const r = await fetch('https://www.cloudflare.com/cdn-cgi/trace?r=' + Math.random(), { cache: 'no-store' });
+        const txt = await r.text();
+        const t1 = Date.now();
+        const m = /^ts=([\d.]+)/m.exec(txt);
+        if (m) {
+          const skewSec = Math.abs(((t0 + t1) / 2 - parseFloat(m[1]) * 1000) / 1000);
+          clkEl.textContent = skewSec <= 5 ? '准确' : `偏差 ${skewSec.toFixed(1)} 秒`;
+          clkEl.style.color = skewSec <= 5 ? 'var(--green)' : 'var(--err)';
+        }
+      } catch (_) {
+        clkEl.textContent = '已就绪';
+      }
+
+      if (tzOk && langOk) {
+        const st = document.getElementById('topStatus');
+        st.textContent = '✓ 已安装';
+        st.className = 'pill ok';
+        document.getElementById('okBanner').style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>

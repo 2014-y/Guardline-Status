@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Accept-Language",
+          "operation": "set",
+          "value": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*",
+      "excludedInitiatorDomains": [
+        "cn", "xn--fiqs8s", "xn--55qx5d", "xn--io0a7i", "localhost", "127.0.0.1",
+        "baidu.com", "bdstatic.com", "bdimg.com", "baidubce.com", "bcebos.com",
+        "qq.com", "gtimg.com", "myqcloud.com", "tencent.com", "tencent-cloud.com", "qcloud.com", "servicewechat.com", "weiyun.com", "weixinbridge.com",
+        "taobao.com", "tmall.com", "alicdn.com", "alibaba.com", "1688.com", "alipay.com", "alipayobjects.com", "aliyun.com", "aliyuncs.com", "dingtalk.com", "fliggy.com", "amap.com", "ele.me", "yuque.com",
+        "jd.com", "360buyimg.com", "jdpay.com", "jcloudcs.com",
+        "pinduoduo.com", "yangkeduo.com", "pddugc.com",
+        "meituan.com", "dianping.com", "dpfile.com", "sankuai.com",
+        "bilibili.com", "hdslb.com", "bilivideo.com", "b23.tv", "biliapi.net",
+        "douyin.com", "iesdouyin.com", "toutiao.com", "bytedance.com", "byteimg.com", "snssdk.com", "volcengine.com", "volces.com", "feishu.net",
+        "xiaohongshu.com", "xhscdn.com",
+        "zhihu.com", "zhimg.com", "douban.com", "doubanio.com",
+        "weibo.com", "weibocdn.com", "sina.com", "sinaimg.cn", "sohu.com", "sogou.com", "so.com", "360.com", "ifeng.com",
+        "163.com", "126.com", "126.net", "127.net", "yeah.net", "netease.com", "ydstatic.com", "youdao.com",
+        "kuaishou.com", "yximgs.com", "iqiyi.com", "qiyipic.com", "youku.com", "tudou.com", "mgtv.com", "huya.com", "douyu.com", "yy.com", "kugou.com",
+        "ctrip.com", "c-ctrip.com", "qunar.com", "didiglobal.com", "xiaojukeji.com", "vip.com", "suning.com", "sf-express.com", "kuaidi100.com",
+        "csdn.net", "cnblogs.com", "oschina.net", "gitee.com", "segmentfault.com", "51cto.com", "nowcoder.com",
+        "wps.com", "shimo.im", "processon.com", "lanhuapp.com", "mastergo.com",
+        "huawei.com", "huaweicloud.com", "vmall.com", "xiaomi.com", "mi.com", "miui.com", "oppo.com", "vivo.com", "honor.com", "lenovo.com",
+        "qiniu.com", "qiniudn.com", "upyun.com", "todesk.com", "oray.com",
+        "deepseek.com", "kimi.com", "doubao.com", "baichuan-ai.com", "tongyi.com", "qianwen.com",
+        "icbc.com", "ccb.com", "abchina.com", "bankcomm.com", "cmbchina.com", "pingan.com", "citicbank.com", "spdb.com", "cib.com", "cebbank.com", "psbc.com", "unionpay.com", "eastmoney.com", "xueqiu.com"
+      ],
+      "excludedRequestDomains": [
+        "cn", "xn--fiqs8s", "xn--55qx5d", "xn--io0a7i", "localhost", "127.0.0.1",
+        "baidu.com", "bdstatic.com", "bdimg.com", "baidubce.com", "bcebos.com",
+        "qq.com", "gtimg.com", "myqcloud.com", "tencent.com", "tencent-cloud.com", "qcloud.com", "servicewechat.com", "weiyun.com", "weixinbridge.com",
+        "taobao.com", "tmall.com", "alicdn.com", "alibaba.com", "1688.com", "alipay.com", "alipayobjects.com", "aliyun.com", "aliyuncs.com", "dingtalk.com", "fliggy.com", "amap.com", "ele.me", "yuque.com",
+        "jd.com", "360buyimg.com", "jdpay.com", "jcloudcs.com",
+        "pinduoduo.com", "yangkeduo.com", "pddugc.com",
+        "meituan.com", "dianping.com", "dpfile.com", "sankuai.com",
+        "bilibili.com", "hdslb.com", "bilivideo.com", "b23.tv", "biliapi.net",
+        "douyin.com", "iesdouyin.com", "toutiao.com", "bytedance.com", "byteimg.com", "snssdk.com", "volcengine.com", "volces.com", "feishu.net",
+        "xiaohongshu.com", "xhscdn.com",
+        "zhihu.com", "zhimg.com", "douban.com", "doubanio.com",
+        "weibo.com", "weibocdn.com", "sina.com", "sinaimg.cn", "sohu.com", "sogou.com", "so.com", "360.com", "ifeng.com",
+        "163.com", "126.com", "126.net", "127.net", "yeah.net", "netease.com", "ydstatic.com", "youdao.com",
+        "kuaishou.com", "yximgs.com", "iqiyi.com", "qiyipic.com", "youku.com", "tudou.com", "mgtv.com", "huya.com", "douyu.com", "yy.com", "kugou.com",
+        "ctrip.com", "c-ctrip.com", "qunar.com", "didiglobal.com", "xiaojukeji.com", "vip.com", "suning.com", "sf-express.com", "kuaidi100.com",
+        "csdn.net", "cnblogs.com", "oschina.net", "gitee.com", "segmentfault.com", "51cto.com", "nowcoder.com",
+        "wps.com", "shimo.im", "processon.com", "lanhuapp.com", "mastergo.com",
+        "huawei.com", "huaweicloud.com", "vmall.com", "xiaomi.com", "mi.com", "miui.com", "oppo.com", "vivo.com", "honor.com", "lenovo.com",
+        "qiniu.com", "qiniudn.com", "upyun.com", "todesk.com", "oray.com",
+        "deepseek.com", "kimi.com", "doubao.com", "baichuan-ai.com", "tongyi.com", "qianwen.com",
+        "icbc.com", "ccb.com", "abchina.com", "bankcomm.com", "cmbchina.com", "pingan.com", "citicbank.com", "spdb.com", "cib.com", "cebbank.com", "psbc.com", "unionpay.com", "eastmoney.com", "xueqiu.com"
+      ],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "other"
+      ]
+    }
+  }
+]

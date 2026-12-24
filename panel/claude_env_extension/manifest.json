@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnNlJSM/2ONv59hLZebL12lhi5LH8FBmMqfZRjRunLUhjS5vGNX3wmoS7jZ2GuA+GZQ+ju/z1lqj2iB20Q4qE6E3a3VPXtY93PWUX39/5DJX0od2Ca822vy09TjN6qneP38TCrZvneRKReNpwxL8eaB+36D6iMe48Mo2zvErrbNhd1lqcV+Pto60W03boaNvus3WiD32Ji1lmGKUWm9lGdsT6H72mdgJNnMani4E31+mZhm+x1hYqrMajdoiqOx/pL1UXlXwFN/vC+3HPE5f2+/hSMulOc/0vrhBwtaiantAK+xCjBQ6QIZ2vQp9nM5ql6MsGpw4ddNMrjD2JUCG92wIDAQAB",
+  "name": "Claude 区域环境插件",
+  "version": "2.2.0",
+  "minimum_chrome_version": "111",
+  "description": "自动跳过大陆网站（保持本机环境），其余所有海外 AI 与国外网站实时跟随出口 IP（联动 Guardline 后台）统一网页时区、校准标准时间、区域语言、请求头与 WebRTC 防护。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "privacy",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "Claude 区域环境插件",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "claude_env_headers",
+        "enabled": false,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://localhost/*",
+        "*://*.cn/*"
+      ],
+      "js": [
+        "preset.js",
+        "inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://localhost/*",
+        "*://*.cn/*"
+      ],
+      "js": [
+        "preset.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}

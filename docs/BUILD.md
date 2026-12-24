@@ -1,0 +1,91 @@
+# 从源码运行与编译
+
+[返回首页](../README.md)
+
+## 目录结构
+
+| 目录 | 内容 |
+| :--- | :--- |
+| `panel/` | 面板主程序：后端（Python）、界面（`ui.html`）、安装向导与打包脚本 |
+| `panel/claude_tools/` | 账号与用量组件（C#，由系统自带的 .NET Framework 4 编译器编译） |
+| `panel/claude_env_extension/` | 浏览器区域环境插件 |
+| `mihomo-core/` | 本机代理的管理模块 |
+| `docs/` | 文档与界面截图 |
+
+主要模块：
+
+| 文件 | 作用 |
+| :--- | :--- |
+| `router_panel.py` | 主程序入口，设备连接、流量统计与出口保护 |
+| `local_monitor.py` | 本机网络环境检测 |
+| `isolation_hub.py`、`isolation_data.py` | 本机环境与独立浏览器 |
+| `guardline_vm*.py` | Guardline 虚拟机的启动、显示、网络与剪贴板 |
+| `webview_guard.py` | 界面组件异常后的自动重建 |
+| `installer_main.py`、`installer_ui.html` | Windows 安装向导 |
+
+## 从源码运行（Windows）
+
+需要 64 位 Python 3.12。
+
+```powershell
+cd panel
+python -m pip install -r requirements.txt
+python router_panel.py
+```
+
+也可以双击 `panel` 目录中的 `启动源码版.bat`。源码版与安装版共用同一份设置，运行前请先退出已安装的面板。
+
+独立浏览器、代理程序与虚拟机引擎不随源码提供；未放入时，对应功能不可用，其余功能不受影响。
+
+## 编译 Windows 安装包
+
+1. 安装编译工具：
+
+   ```powershell
+   python -m pip install cython ziglang
+   ```
+
+2. 准备下列组件。体积较大或另有许可条款，因此不随源码提供。已安装 Guardline Status 时，三个引擎可从 `%LOCALAPPDATA%\Programs\RouterPanel\engines` 的同名文件夹取得，将文件夹**内的文件**直接压缩为对应的 zip 即可。
+
+   | 放置位置 | 内容 |
+   | :--- | :--- |
+   | `tools/mihomo/mihomo.exe` | [mihomo](https://github.com/MetaCubeX/mihomo/releases) 官方构建 |
+   | `panel/vendor/engines/fp_chromium_win64.zip` | 独立浏览器（Chromium） |
+   | `panel/vendor/engines/firefox_win64.zip` | 独立浏览器（Firefox） |
+   | `panel/vendor/engines/claude_cage_win64.zip` | Guardline 虚拟机引擎 |
+   | `panel/vendor/engines/manifest.json` | 引擎版本清单，格式见下 |
+   | `panel/vendor/webview2/MicrosoftEdgeWebView2RuntimeInstallerX64.exe` | [WebView2 离线安装包](https://developer.microsoft.com/microsoft-edge/webview2/)（x64） |
+
+   ```json
+   {
+     "fp_chromium": { "version": "148.0.7778.215", "zip": "fp_chromium_win64.zip", "size": 0 },
+     "firefox": { "version": "162.0.1", "zip": "firefox_win64.zip", "size": 0 },
+     "claude_cage": { "version": "0.2.8-gl4", "zip": "claude_cage_win64.zip", "size": 0 },
+     "built_at": 0
+   }
+   ```
+
+   `size` 填写对应 zip 的字节数，`built_at` 填写当前的 Unix 时间戳。
+
+3. 编译：
+
+   ```powershell
+   cd panel
+   python build_package.py
+   ```
+
+   完成后，`Guardline Status-安装包.exe` 位于 `panel` 目录。
+
+## 编译 macOS 安装包
+
+在 macOS 上运行 `panel/build_macos_dmg.sh`。通用安装包需要 python.org 提供的 Universal 2 版 Python 3.12。
+
+## 可选配置
+
+以下内容与部署者有关，源码中不包含，也没有默认值。
+
+| 环境变量 | 用途 | 未设置时 |
+| :--- | :--- | :--- |
+| `GL_AUDIT_ENDPOINT` | 运维日志的接收地址 | 不上传任何日志 |
+| `GL_AUDIT_SECRET` | 运维日志的签名与加密密钥 | — |
+| `GL_ADMIN_KEY_PATH` | 设备管理员的 SSH 私钥路径 | 登录时手动选择密钥文件 |

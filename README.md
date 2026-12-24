@@ -6,7 +6,7 @@
 
 [![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.8-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
-[**下载**](#下载)　·　[功能](#功能)　·　[快速开始](#快速开始)　·　[系统要求](#系统要求)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)
+[**下载**](#下载)　·　[功能](#功能)　·　[快速开始](#快速开始)　·　[系统要求](#系统要求)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
 
 </div>
 
@@ -254,9 +254,22 @@
 
 <br>
 
+## 源码
+
+完整源码位于本仓库，可自行查看、运行与编译。
+
+| 目录 | 内容 |
+| :--- | :--- |
+| [`panel/`](panel) | 面板主程序、界面、浏览器插件与打包脚本 |
+| [`mihomo-core/`](mihomo-core) | 本机代理的管理模块 |
+
+运行与编译步骤见 [从源码运行与编译](docs/BUILD.md)。部署密钥、日志服务器地址以及体积较大的第三方引擎不包含在源码中。
+
+<br>
+
 ## 许可证
 
-本仓库的文档与公开资源以 [MIT License](LICENSE) 授权。
+源码与文档以 [MIT License](LICENSE) 授权。第三方组件的来源与许可见 [第三方组件声明](THIRD-PARTY-NOTICES.md)。
 
 <div align="center">
 <br>

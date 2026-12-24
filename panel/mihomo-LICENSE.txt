@@ -1,0 +1,19 @@
+Guardline Status 内置代理内核说明 / Bundled proxy core notice
+================================================================
+
+本程序安装包内附带的 mihomo\mihomo.exe 为 mihomo（Clash.Meta）内核的官方未修改构建，
+仅作为独立进程被调用，用于「本机代理」功能。
+
+The file mihomo\mihomo.exe shipped with this application is an unmodified official
+build of the mihomo (Clash.Meta) proxy core. It runs as a separate process and is
+used only by the "本机代理" (local proxy) feature.
+
+  Project : mihomo (MetaCubeX)
+  License : GNU General Public License v3.0 (GPL-3.0)
+  Source  : https://github.com/MetaCubeX/mihomo
+  License text: https://github.com/MetaCubeX/mihomo/blob/Meta/LICENSE
+                https://www.gnu.org/licenses/gpl-3.0.txt
+
+依照 GPL-3.0，您可以从上述地址获取对应版本的完整源代码，并在 GPL-3.0 条款下自由使用、修改和再分发 mihomo。
+Under the GPL-3.0 you may obtain the complete corresponding source code from the
+address above and use, modify and redistribute mihomo under the terms of that license.
