@@ -224,6 +224,18 @@ def prepare_rpc_capsule_dat(dst_dat: Path) -> bool:
     return False
 
 
+def prepare_portal_capsule(dst_dat: Path) -> bool:
+    """公共网络认证组件的签名包，由部署者自备，不随源码提供。"""
+    src, sha = HERE / ".portal_capsule.dat", HERE / ".portal_capsule.sha"
+    if not src.is_file():
+        print("[Assets] 没有 .portal_capsule.dat：不附带设备端认证组件")
+        return False
+    from net_portal_dev import INSTALL
+    assert sha.is_file() and sha.read_text("ascii").strip() == hashlib.sha256(INSTALL.encode("utf-8")).hexdigest(), "认证组件签名包已过期，请重新签名"
+    shutil.copy2(src, dst_dat)
+    return True
+
+
 def make_icns(src_png: Path, out_icns: Path) -> Path | None:
     if not src_png.is_file() or not shutil.which("sips") or not shutil.which("iconutil"):
         return None
@@ -496,8 +508,8 @@ def prepare_bundled_mac_engines(out_dir: Path) -> Path:
     cage_zip = next((p for p in cage_zip_cands if p.is_file() and p.stat().st_size > 5 * 1048576), None)
     if cage_zip is not None:
         shutil.copy2(cage_zip, stage_dir / "claude_cage_mac.zip")
-        manifest_doc["claude_cage"] = {"version": "0.2.8-gl4", "zip": "claude_cage_mac.zip"}
-        print(f"[MacEngines] Bundled Universal2 Cage 0.2.8-gl4 -> claude_cage_mac.zip ({cage_zip.stat().st_size / 1048576:.1f} MB)", flush=True)
+        manifest_doc["claude_cage"] = {"version": "0.2.8-gl5", "zip": "claude_cage_mac.zip"}
+        print(f"[MacEngines] Bundled Universal2 Cage 0.2.8-gl5 -> claude_cage_mac.zip ({cage_zip.stat().st_size / 1048576:.1f} MB)", flush=True)
     else:
         raise FileNotFoundError("Missing Universal2 claude_cage_mac.zip in ~/.cage-mac-cache or vendor/engines!")
     (stage_dir / "manifest.json").write_text(json.dumps(manifest_doc, indent=2), encoding="utf-8")
@@ -531,6 +543,8 @@ def main():
         has_adm = prepare_admin_key_dat(adm_dat)
         cap_dat = build_dir / "rpc_capsule.dat"
         has_cap = prepare_rpc_capsule_dat(cap_dat)
+        portal_dat = build_dir / "portal_capsule.dat"
+        has_portal = prepare_portal_capsule(portal_dat)
         mihomo_stage = prepare_universal2_mihomo(build_dir)
         mac_engines_stage = prepare_bundled_mac_engines(build_dir)
         print(f"[Assets] ui.dat=OK | ct_ui.dat={has_ct_ui} | iso_start.dat={has_iso_dat} | admin_key.dat={has_adm} | rpc_capsule.dat={has_cap} | mihomo={mihomo_stage is not None} | dual_engines=OK")
@@ -557,6 +571,8 @@ def main():
                 ("guardline_vm_skin", HERE / "guardline_vm_skin.py"),
                 ("repair_sys", HERE / "repair_sys.py"),
                 ("repair_center", HERE / "repair_center.py"),
+                ("net_portal", HERE / "net_portal.py"),
+                ("net_portal_dev", HERE / "net_portal_dev.py"),
                 ("guardline_vm_ctl", HERE / "guardline_vm_ctl.py"),
                 ("float_hud", HERE / "float_hud.py"),
                 ("mihomo_core", HERE / "mihomo_core.py"),
@@ -589,6 +605,7 @@ def main():
             *([f"{iso_dat}:."] if has_iso_dat else []),
             *([f"{adm_dat}:."] if has_adm else []),
             *([f"{cap_dat}:."] if has_cap else []),
+            *([f"{portal_dat}:."] if has_portal else []),
             *([f"{ca_bundle}:."] if has_ca else []),
             f"{HERE / 'icon.png'}:.",
             f"{HERE / 'InterVariable-Latin.woff2'}:.",
@@ -639,7 +656,7 @@ def main():
                 pass
         for hi in (
             "webview", "paramiko", "yaml", "sqlite3", "gzip", "tarfile", "zipfile", "csv",
-            "http.cookiejar", "uuid", "guardline_vm", "guardline_vm_common", "guardline_vm_theme", "guardline_vm_net", "guardline_vm_host", "guardline_vm_view", "guardline_vm_clip", "guardline_vm_float", "guardline_vm_skin", "guardline_vm_ctl", "float_hud", "repair_sys", "repair_center", "plistlib", "http.client", "zoneinfo",
+            "http.cookiejar", "uuid", "guardline_vm", "guardline_vm_common", "guardline_vm_theme", "guardline_vm_net", "guardline_vm_host", "guardline_vm_view", "guardline_vm_clip", "guardline_vm_float", "guardline_vm_skin", "guardline_vm_ctl", "float_hud", "repair_sys", "repair_center", "net_portal", "net_portal_dev", "plistlib", "http.client", "zoneinfo",
             "AppKit", "Foundation", "WebKit", "PyObjCTools.AppHelper",
             "cryptography.hazmat.primitives.ciphers",
             "cryptography.hazmat.primitives.ciphers.aead",
@@ -687,6 +704,9 @@ def main():
             pl = plistlib.loads(info_plist.read_bytes())
             pl["CFBundleShortVersionString"] = APP_VERSION
             pl["CFBundleVersion"] = APP_VERSION
+            # 公共 Wi‑Fi 的认证页几乎都是 http；不声明的话，系统会拦下认证窗口里的网页
+            pl["NSAppTransportSecurity"] = {"NSAllowsArbitraryLoads": True, "NSAllowsLocalNetworking": True}
+            pl.setdefault("NSLocalNetworkUsageDescription", "用于连接局域网内的 Guardline 设备。")
             info_plist.write_bytes(plistlib.dumps(pl))
         main_bin = app_bundle / "Contents" / "MacOS" / APP_NAME
         print(f"[VERIFY] Main executable archs: {get_archs(main_bin)}")

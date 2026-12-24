@@ -597,6 +597,121 @@ def _best_if_index(dest: str = "8.8.8.8") -> int:
     return 0
 
 
+def bundle_ca(path) -> None:
+    """补齐 Windows 缺少的根证书。
+
+    Windows 的根证书是用到时才下载的，新装的电脑只有二十多个；Python 不会触发下载，于是 GitHub 等网站报“证书无法验证”。
+    平时完全使用系统的证书；只有因为缺根证书而失败时，才用随包附带的 Mozilla 根证书重新验证一次，并记住缺的那个。
+    验证本身没有放宽：证书过期、域名不符、被抓包软件替换时仍然报错。
+    """
+    import http.client
+    https, ctx_t, bad = http.client.HTTPSConnection, ssl.SSLContext, ssl.SSLCertVerificationError
+    load0, wrap0, conn0 = ctx_t.load_default_certs, ctx_t.wrap_socket, https.connect
+    roots: dict = {}
+    st = {"full": 0.0, "stop": 0.0}
+
+    def lacks(e) -> bool:
+        return getattr(e, "verify_code", 0) in (2, 19, 20, 21)
+
+    def full(ctx) -> None:
+        ctx.load_verify_locations(cafile=str(path))
+        ctx._gl_full = True
+
+    def load(self, purpose=ssl.Purpose.SERVER_AUTH):
+        load0(self, purpose)
+        if purpose == ssl.Purpose.SERVER_AUTH:
+            for der in list(roots.values()):
+                self.load_verify_locations(cadata=der)
+            if time.monotonic() < st["full"]:
+                full(self)
+
+    def wrap(self, *a, **k):
+        try:
+            s = wrap0(self, *a, **k)
+        except bad as e:
+            now = time.monotonic()
+            if lacks(e) and getattr(self, "_gl_full", False):
+                st["full"], st["stop"] = 0.0, now + 600          # 补齐后仍然不认，说明证书真的有问题
+            elif lacks(e) and now > st["stop"]:
+                st["full"] = now + 30                            # 直接用套接字的地方没法就地重连，下一次连接时补齐
+            raise
+        if getattr(self, "_gl_full", False):
+            try:
+                der = s._sslobj.get_verified_chain()[-1].public_bytes(2)
+                roots[hash(der)] = der
+                st["full"] = 0.0
+            except Exception:
+                pass
+        return s
+
+    def connect(self):
+        try:
+            return conn0(self)
+        except bad as e:
+            if not lacks(e) or getattr(self._context, "_gl_full", False):
+                raise
+        self.close()
+        full(self._context)
+        return conn0(self)
+
+    ctx_t.load_default_certs, ctx_t.wrap_socket, https.connect = load, wrap, connect
+
+
+def default_next_hop(dest: str = "8.8.8.8") -> str:
+    """本机访问外网时实际交给哪个网关。直接问系统的路由表，不启动任何小程序；没有默认路由返回空。"""
+    try:
+        if IS_MAC:
+            return _mac_next_hop()
+        if not AVAILABLE or _iphlp is None:
+            return ""
+        row = (wt.DWORD * 14)()
+        d = struct.unpack("<I", socket.inet_aton(dest))[0]
+        if _iphlp.GetBestRoute(wt.DWORD(d), wt.DWORD(0), ctypes.byref(row)) != 0:
+            return ""
+        return socket.inet_ntoa(struct.pack("<I", row[3]))
+    except Exception:
+        return ""
+
+
+def _mac_next_hop() -> str:
+    """读 macOS 路由表里正在使用的 IPv4 默认网关；虚拟网卡接管时网关不是地址，返回它的网卡序号。"""
+    libc = ctypes.CDLL(None, use_errno=True)
+    mib = (ctypes.c_int * 6)(4, 17, 0, 2, 1, 0)      # CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_DUMP, 0
+    n = ctypes.c_size_t(0)
+    if libc.sysctl(mib, 6, None, ctypes.byref(n), None, ctypes.c_size_t(0)) != 0 or not n.value:
+        return ""
+    n.value += 8192
+    buf = ctypes.create_string_buffer(n.value)
+    if libc.sysctl(mib, 6, buf, ctypes.byref(n), None, ctypes.c_size_t(0)) != 0:
+        return ""
+    raw, o, half = buf.raw[: n.value], 0, {}
+    while o + 92 <= len(raw):
+        ln = struct.unpack_from("<H", raw, o)[0]
+        if ln < 92:
+            break
+        idx, flags, addrs = struct.unpack_from("<H2xii", raw, o + 4)
+        p, sa = o + 92, []
+        for bit in range(8):
+            if not addrs & (1 << bit):
+                sa.append(b"")
+                continue
+            sl = raw[p] if p < o + ln else 0
+            sa.append(raw[p: p + sl])
+            p += ((sl + 3) & ~3) if sl else 4
+        o += ln
+        if not flags & 0x1 or flags & 0x1000000:     # 没启用；只对某一块网卡有效的次要路由
+            continue
+        dst, gw, mask = sa[0], sa[1], sa[2]
+        net = (dst[4:8] + b"\0\0\0\0")[:4] if len(dst) > 4 else b"\0\0\0\0"
+        bits = mask[4:8].rstrip(b"\0") if len(mask) > 4 else b""
+        hop = socket.inet_ntoa(gw[4:8]) if len(gw) >= 8 and gw[1] == 2 else f"if{idx}"
+        if net == b"\0\0\0\0" and not bits and not flags & 0x4:
+            half.setdefault(0, hop)
+        elif net == b"\0\0\0\0" and bits == b"\x80":
+            half[1] = hop                             # 虚拟网卡常用 0/1 与 128/1 两条接管全部流量
+    return half.get(1) or half.get(0) or ""
+
+
 def _route_if_indices() -> list[int]:
     if not AVAILABLE:
         return []

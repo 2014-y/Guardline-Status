@@ -2167,6 +2167,8 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 .rp-alert{display:none;align-items:center;gap:12px;margin:0 20px 12px;padding:10px 14px;border-radius:12px;background:var(--err-container);color:var(--err);font-size:13px;line-height:1.5;flex:none}
 .rp-alert.show{display:flex}
 .rp-alert.warn{background:var(--warn-container);color:var(--warn)}
+.rp-alert.ok{background:var(--ok-container);color:var(--on-ok)}
+#ptAlert > svg{width:20px;height:20px}
 .rp-alert > svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .rp-alert > div{flex:1;min-width:0}
 .rp-alert b{font-weight:600;margin-right:8px}
@@ -2182,6 +2184,18 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 .rp-top-m{flex-basis:calc(100% - 60px)}
 .rp-top-a{width:100%;justify-content:flex-end}
 }
+html[data-wk-old] #cfClashBody > .cf-gate-hero{flex:0 0 auto}
+html[data-wk-old] #cfClashBody > .cf-clash-kpis,html[data-wk-old] #cfClashBody > .cf-clash-foot{flex:1 1 0;min-height:72px;grid-template-rows:minmax(0,1fr)}
+html[data-wk-old][data-cq-960] #cfClashBody > .cf-clash-kpis,html[data-wk-old][data-cq-960] #cfClashBody > .cf-clash-foot{flex:0 0 auto;min-height:0;grid-template-rows:none;grid-auto-rows:72px}
+.wl-form-stack > *{flex-shrink:0}
+html[data-wk-old]:not([data-cq-960]) .cf-radios{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pg-wlan .wl-clients-card > .card-hd > div:last-child{display:contents !important}
+#pg-wlan .wl-clients-card > .card-hd .btn{order:2;margin-left:auto}
+#pg-wlan .wl-clients-card .wl-radio-chips{order:3;flex:0 0 100%}
+#pg-wlan .wl-clients-card .wl-radio-chips:empty{display:none}
+html[data-wk-nogap] #pg-wlan .wl-simple-grid > .card > .card-hd,html[data-wk-nogap] #ccb-pane-system .card > .card-hd,html[data-wk-nogap] .tools-maint-card > .card-hd{margin-bottom:10px !important}
+html[data-mac] .main .tbl th{background:rgba(11,11,13,0.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.97)}
 .nav-ico[data-pg="repair"],.nav-sort-row[data-navid="repair"],.nav-item[data-page="repair"],.ab-li[data-ico="repair"]{--t1:var(--k4a);--t2:var(--k4b)}
 </style>
 </head>
@@ -2358,6 +2372,7 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 <button class="health-orb" id="btnHealth" title="点击刷新"><i></i><span id="healthTxt">检测中</span></button>
 </div>
 </div>
+<div class="rp-alert warn" id="ptAlert" role="status"><svg viewBox="0 0 24 24"><path d="M2.600 9.300a14 14 0 0 1 18.800 0" opacity=".5"/><path d="M6.200 13.200a8.700 8.700 0 0 1 11.600 0" opacity=".8"/><circle cx="12" cy="17.800" r="2" fill="currentColor" stroke="none"/></svg><div><b id="ptAlertT"></b><span id="ptAlertD"></span></div><button class="btn sm" type="button" id="btnPtNo"></button><button class="btn primary sm" type="button" id="btnPtGo"></button></div>
 <div class="rp-alert" id="rpAlert" role="alert"><svg viewBox="0 0 24 24"><path d="M12 3.500l9.300 16.200H2.700z"/><path d="M12 10v4.500M12 17.200v.01"/></svg><div><b id="rpAlertT"></b><span id="rpAlertD"></span></div><button class="btn sm" type="button" id="btnRpAlertNo">忽略</button><button class="btn primary sm" type="button" id="btnRpAlertGo">前往修复</button></div>
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite">
 <div class="pl-card">
@@ -2646,7 +2661,7 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 </label>
 </div>
 <div class="wifi-list" id="savedWifiList"></div>
-<div class="tips-wrap"><div class="tips-hd">连接故障排查</div><div class="tips two"><div class="tip"><svg class="ic" data-c="7" viewBox="0 0 24 24"><path d="M11.5 12.5l8.3-8.3M16.5 7.5l3 3" stroke-width="2.5" opacity=".6"/><path d="M8 9.8a5.2 5.2 0 1 1 0 10.4A5.2 5.2 0 0 1 8 9.8zm0 3.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg><div><b>核对密码</b><span>密码区分大小写。如网络密码已变更，请点“修改密码”重新输入。</span></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg><div><b>检查信号</b><span>将设备移近信号源，避开墙角与金属遮挡物。</span></div></div><div class="tip"><svg class="ic" data-c="5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M3 12h18M12 2.8c-5 5.4-5 13 0 18.4M12 2.8c5 5.4 5 13 0 18.4" stroke-width="1.8"/></svg><div><b>网页认证网络</b><span>部分酒店网络需网页认证。连接后打开浏览器，按提示完成登录。</span></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M16.4 10.3a4.8 4.8 0 0 0-8.6-.9M7.6 13.7a4.8 4.8 0 0 0 8.6.9M7.4 6.9v2.7h2.7M16.6 17.1v-2.7h-2.7" stroke-width="1.9"/></svg><div><b>切换频段</b><span>5G 无法连接时可改用 2.4G，速率较低但覆盖更广。</span></div></div></div></div>
+<div class="tips-wrap"><div class="tips-hd">连接故障排查</div><div class="tips two"><div class="tip"><svg class="ic" data-c="7" viewBox="0 0 24 24"><path d="M11.5 12.5l8.3-8.3M16.5 7.5l3 3" stroke-width="2.5" opacity=".6"/><path d="M8 9.8a5.2 5.2 0 1 1 0 10.4A5.2 5.2 0 0 1 8 9.8zm0 3.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg><div><b>核对密码</b><span>密码区分大小写。如网络密码已变更，请点“修改密码”重新输入。</span></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg><div><b>检查信号</b><span>将设备移近信号源，避开墙角与金属遮挡物。</span></div></div><div class="tip"><svg class="ic" data-c="5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M3 12h18M12 2.8c-5 5.4-5 13 0 18.4M12 2.8c5 5.4 5 13 0 18.4" stroke-width="1.8"/></svg><div><b>网页认证网络</b><span>酒店、机场与校园网络需网页登录。连接后面板会自动打开认证页面，登录完成即恢复保护。</span><button class="btn sm" type="button" style="margin-top:8px" onclick="ptOpen()">打开认证页面</button></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M16.4 10.3a4.8 4.8 0 0 0-8.6-.9M7.6 13.7a4.8 4.8 0 0 0 8.6.9M7.4 6.9v2.7h2.7M16.6 17.1v-2.7h-2.7" stroke-width="1.9"/></svg><div><b>切换频段</b><span>5G 无法连接时可改用 2.4G，速率较低但覆盖更广。</span></div></div></div></div>
 </div>
 </div>
 </section>
@@ -4027,6 +4042,8 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 </div>
 <div class="ab-pane" id="ab-pane-news">
 <div class="card ab-news">
+<div class="ab-news-row"><b>公共网络网页认证</b><span>连接酒店、机场、校园等需要网页登录的 Wi‑Fi 时，自动识别并打开认证页面，登录完成后自动恢复保护；认证期间其他软件不会直连公共网络。</span></div>
+<div class="ab-news-row"><b>独立环境智能选路</b><span>依次使用设备节点、本机代理、其他代理软件；均不可用时停止联网并说明原因。</span></div>
 <div class="ab-news-row"><b>新增修复中心</b><span>一键检测并修复代理占用、网络中断、网页打不开、设备连接及 Claude、ChatGPT、Antigravity 客户端等常见问题，内置网络测速。</span></div>
 <div class="ab-news-row"><b>虚拟机高刷新率</b><span>自动识别屏幕刷新率，按硬件性能匹配最佳帧率，并实时显示当前帧率。</span></div>
 <div class="ab-news-row"><b>导航重新分组</b><span>按网络管理、代理与流量、环境管理、系统服务分为四组，组内保留原有自定义顺序。</span></div>
@@ -5399,6 +5416,26 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 </div>
 </div>
 </div>
+<div class="mask" id="dlgPortal">
+<div class="modal" style="width:420px">
+<h3><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg>输入认证地址</h3>
+<div style="font-size:13px;color:var(--text-2);line-height:1.65">当前公共网络没有自动跳转到认证页面。请输入网络提供方给出的认证地址，通常印在提示牌或房卡上；不清楚时可尝试网关地址。</div>
+<div class="field"><label>认证地址</label><input class="inp mono" id="ptAddr" spellcheck="false" autocomplete="off" placeholder="例如 10.1.1.1 或 login.example.com"></div>
+<button class="btn sm" type="button" id="btnPtGw" style="align-self:flex-start"></button>
+<div style="display:flex;justify-content:flex-end;gap:8px">
+<button class="btn" type="button" onclick="showModal('dlgPortal', false)">取消</button>
+<button class="btn primary" type="button" id="btnPtOpen">打开认证页面</button>
+</div>
+</div>
+</div>
+<div class="mask" id="dlgEgress">
+<div class="modal" style="width:440px">
+<h3><svg class="ic" data-c="5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M3 12h18M12 2.8c-5 5.4-5 13 0 18.4M12 2.8c5 5.4 5 13 0 18.4" stroke-width="1.8"/></svg><span id="egTitle"></span></h3>
+<div style="font-size:13px;color:var(--text-2);line-height:1.65" id="egText"></div>
+<div style="font-size:12px;color:var(--text-3);line-height:1.6">线路优先级：设备节点 → 本机代理 → 其他代理软件 → 海外本机网络。均不可用时停止联网，避免暴露真实网络。</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap" id="egActs"></div>
+</div>
+</div>
 <div class="mask" id="dlgConfirm">
 <div class="modal" style="width:400px">
 <h3 id="cfTitle"><svg class="ic" data-c="1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M9.1 9.4a3 3 0 1 1 4.3 2.7c-.9.5-1.4 1-1.4 2" stroke-width="2.2"/><circle cx="12" cy="17.2" r="1.35" fill="currentColor" stroke="none"/></svg>确认操作</h3>
@@ -6110,7 +6147,7 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 </div>
 <div class="cage-guide-sec">
 <h4><span class="vm-n">2</span>网络与外观自动同步</h4>
-<p>自动使用面板网络，时区与语言同步跟随。网络中断时虚拟机同步断网，避免真实 IP 泄露。</p>
+<p>自动选择线路：设备节点 → 本机代理 → 其他代理软件，时区与语言同步跟随；均不可用时停止联网，避免真实 IP 泄露。</p>
 </div>
 <div class="cage-guide-sec">
 <h4><span class="vm-n">3</span>首次使用需选择数据文件夹</h4>
@@ -7900,6 +7937,98 @@ function goPage(p) {
   if (prevPage !== p && needLocal()) fetchLocal().then(scheduleRender).catch(() => {});
 }
 
+/* ==================== 公共网络网页认证 ==================== */
+const PT = { busy: false, seen: 0 };
+function ptNeed() { const p = S && S.portal; return !!p && p.route === 'device' && (p.state === 'portal' || p.state === 'blocked'); }
+async function ptOpen(addr = '') {
+  if (PT.busy) return;
+  PT.busy = true; renderPortal(); toast('正在检测当前网络…');
+  let r = null;
+  try { r = await panelRpc('portal_open', addr); } catch (_) {}
+  PT.busy = false;
+  if (r?.ok && r.online) toast('当前网络无需认证，已可正常上网', 4000);
+  else if (r?.manual) ptAsk();
+  else if (r?.ok) showModal('dlgPortal', false);
+  else toast(r?.error || '认证页面打开失败，请重试', 5000);
+  try { fetchAppState(true).then(scheduleRender).catch(() => {}); } catch (_) {}
+}
+function ptAsk() {
+  const p = S?.portal || {}, gw = p.gw || (S?.bridge?.up ? S.bridge.gw || '' : '');
+  if (!$('ptAddr').value) $('ptAddr').value = p.last || '';
+  const g = $('btnPtGw'); g.style.display = gw ? '' : 'none'; g.dataset.gw = gw; setTxt(g, '使用网关地址 ' + maskSens(gw));
+  showModal('dlgPortal', true); setTimeout(() => $('ptAddr').focus(), 80);
+}
+function renderPortal() {
+  const el = $('ptAlert'); if (!el) return;
+  const p = S?.portal || {}, st = p.state || '', min = Math.max(1, Math.ceil((p.left || 0) / 60));
+  const v = {
+    portal: ['当前网络需要网页认证', `请在认证页面完成登录，随后自动恢复网络与保护。${p.route === 'device' && p.left ? `认证通道剩余约 ${min} 分钟。` : ''}`, p.win ? '已完成登录' : '暂不登录', p.win ? '显示认证窗口' : '打开认证页面'],
+    blocked: ['上级网络无法访问互联网', '未检测到自动跳转的认证页面。如该网络需要登录，请输入认证地址；否则请检查上级网络。', '忽略', '输入认证地址'],
+    expired: ['认证已超时', '规定时间内未完成登录，认证通道已关闭，网络保护保持开启。', '忽略', '重新打开'],
+    failed: ['认证页面打开失败', p.note || '设备未响应，请稍后重试。', '忽略', '重试'],
+    done: ['认证完成', '正在恢复网络与出口保护，通常需要数秒。', '', '']
+  }[st];
+  el.classList.toggle('show', !!v); el.classList.toggle('ok', st === 'done'); el.classList.toggle('warn', st !== 'done');
+  if (!v) return;
+  setTxt('ptAlertT', v[0]); setTxt('ptAlertD', maskSens(v[1])); setTxt('btnPtNo', v[2]); setTxt('btnPtGo', PT.busy ? '正在打开…' : v[3]);
+  $('btnPtNo').style.display = v[2] ? '' : 'none'; $('btnPtGo').style.display = v[3] ? '' : 'none'; $('btnPtGo').disabled = PT.busy;
+}
+$('btnPtGo').addEventListener('click', () => { if (S?.portal?.state === 'blocked') ptAsk(); else ptOpen(); });
+$('btnPtNo').addEventListener('click', async () => {
+  const p = S?.portal || {}, chk = p.state === 'portal' && p.win;
+  if (!chk && S) { S.portal = { ...p, state: '' }; renderPortal(); if (p.state !== 'expired') toast('已忽略当前网络。需要登录时，可在“修复中心”打开认证页面。', 5000); } else toast('正在确认登录结果…');
+  try { await panelRpc(chk ? 'portal_check' : 'portal_cancel'); } catch (_) {}
+});
+$('btnPtGw').addEventListener('click', () => { $('ptAddr').value = $('btnPtGw').dataset.gw || ''; });
+$('btnPtOpen').addEventListener('click', () => { const a = $('ptAddr').value.trim(); if (!a) return toast('请输入认证地址'); ptOpen(a); });
+$('ptAddr').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnPtOpen').click(); });
+
+/* ==================== 菜单“运行中”标记与独立环境线路 ==================== */
+function cageBadge() {
+  const b = $('nbCage'); if (!b || typeof CAGE !== 'object') return;
+  const v = S?.env_live, vp = vmPhase();
+  // 刚点完“启动”的几秒里，后台状态还没读到新的，先按已启动显示
+  const on = v ? v.vm || (CAGE.running && Date.now() - (CAGE._onAt || 0) < 6000) : CAGE.running;
+  let s = '', ok = true;
+  if (CAGE.starting) s = '启动中';
+  else if (on) {
+    s = (CAGE.running && { boot: '启动中', fail: '未启动', stop: '停止中', off: '未启动', new: '待安装', setup: '安装中' }[vp]) || '运行中';
+    if (v && v.run === false && s === '运行中') s = '未启动';
+    ok = s !== '未启动' && s !== '待安装';
+  }
+  setTxt(b, s); setCls(b, 'nav-badge' + (s && ok ? ' ok' : ''));
+}
+function isoBadge() {
+  const a = $('nbIsolation'); if (!a) return;
+  const on = S?.env_live ? !!S.env_live.br : !!(typeof CCB === 'object' && CCB.browser?.running);
+  setTxt(a, on ? '运行中' : ''); setCls(a, 'nav-badge' + (on ? ' ok' : ''));
+}
+// 每次读到状态都更新，不用等用户点进对应页面；页面内容和标记对不上时，当前页面也马上刷新一次
+function navLive() {
+  isoBadge(); cageBadge();
+  const v = S?.env_live; if (!v) return;
+  const now = Date.now();
+  if (CAGE.running && !v.vm && !CAGE.starting && now - (CAGE._onAt || 0) > 6000 && now - (CAGE._liveAt || 0) > 4000) {
+    CAGE._liveAt = now; cageRefreshStatus(false).catch(() => {});
+  }
+  if (curPage === 'isolation' && CCB.browser && !!CCB.browser.running !== !!v.br && now - (CCB._liveAt || 0) > 5000) {
+    CCB._liveAt = now; setTimeout(() => ccbLoadBrowser().catch(() => {}), 300);
+  }
+}
+function routeNote() {
+  const r = S?.env_live?.route; if (!r) return;
+  if (r.id !== PT.seen && Date.now() - r.id < 60000) toast(maskSens(r.text), r.bad ? 8000 : 5000);
+  PT.seen = r.id;
+}
+function viaShort() { const a = String(CAGE.bridge_label || '').split(' · '); return CAGE.bridge_mode === 'blocked' ? a.join(' · ') : a.slice(0, 2).join(' · ').replace(/ \([\w\/+-]+\)$/, ''); }
+function egressDlg(r) {
+  const h = r.help || {}, go = { login: () => openLoginModal(false), retry: () => CAGE.running ? cageBoot() : cageStartEmbedded() };
+  setTxt('egTitle', h.title || '没有可用的出口'); setTxt('egText', h.text || '');
+  setHtml('egActs', `<button class="btn" type="button" data-eg="">取消</button>` + (h.acts || []).map((a, i, l) => `<button class="btn${i === l.length - 1 ? ' primary' : ''}" type="button" data-eg="${esc(a[0])}">${esc(a[1])}</button>`).join(''));
+  $('egActs').onclick = e => { const k = e.target.closest('[data-eg]')?.dataset.eg; if (k === undefined) return; showModal('dlgEgress', false); if (k) (go[k] || (() => goPage(k)))(); };
+  showModal('dlgEgress', true);
+}
+
 /* ==================== 修复中心 ==================== */
 const RP = { items: null, res: {}, cur: 'proxy', run: new Set(), busy: '', note: {}, log: [], all: false, sp: null, seq: 0 };
 const RP_ICO = {
@@ -8040,6 +8169,7 @@ async function rpSpeed(op) {
   else if (RP.sp?.res && op !== 'stop') rpCheck('speed');
 }
 function rpGoto(to) {
+  if (to === 'portal') return ptOpen();
   if (to === 'login') return openLoginModal(false);
   if (to.startsWith('item:')) return rpSelect(to.slice(5));
   goPage(to);
@@ -8274,8 +8404,8 @@ function cpRenderStatus() {
   $('cpTunAdmin').style.display = needAdmin ? '' : 'none';
   const isMacUi = /Mac/i.test(navigator.platform || '');
   setTxt('cpTunSub', st.tun
-    ? (running ? (elev ? '已接管全部流量' : '未生效 · 需管理员') : '启动后自动生效')
-    : (needAdmin ? (isMacUi ? '开启需管理员授权' : '开启需 UAC 授权') : '接管全部应用流量'));
+    ? (running ? (elev ? '已接管全部流量' : '未生效') : '启动后生效')
+    : (needAdmin ? '未启用' : '接管全部应用流量'));
   /* 订阅与套餐流量 */
   setTxt('cpProfName', prof.exists ? (prof.name || '未命名配置') : '尚未导入订阅');
   const kindTxt = prof.kind === 'clash' ? 'Clash 配置' : (prof.kind === 'links' ? '分享链接' : '');
@@ -9444,9 +9574,9 @@ function render() {
     setTxt('hdBridgeTxt', maskSens(B.up ? `上级 Wi‑Fi：${B.ssid} (${B.band})` : (S.status === 'online' ? '联网方式：检测中' : '联网方式：未获取')));
   }
   const gateBad = R.gate === 'closed' || R.gate === 'checking';
-  setCls('btnHealth', 'health-orb' + (S.status !== 'online' ? ' err' : (gateBad ? ' warn' : '')));
+  setCls('btnHealth', 'health-orb' + (S.status !== 'online' ? ' err' : (gateBad || ptNeed() ? ' warn' : '')));
   const netSay = S.status !== 'online' ? (S.logged_in ? '设备离线' : '未登录设备')
-    : (R.gate === 'checking' ? '正在检查网络' : (gateBad ? '已暂停联网' : '网络正常'));
+    : ptNeed() ? (S.portal.state === 'portal' ? '需要网页认证' : '上级网络未连通') : (R.gate === 'checking' ? '正在检查网络' : (gateBad ? '已暂停联网' : '网络正常'));
   setTxt('healthTxt', netSay);
   $('btnHealth').title = (S.status === 'online' && gateBad ? gateView(R).tip : netSay) + '（点击逐项检查）';
 
@@ -9468,6 +9598,8 @@ function render() {
   else if (curPage === 'cage' && typeof renderCage === 'function') renderCage();
   renderRepairAlert();
 
+  renderPortal(); navLive(); routeNote();
+
   if (drawerState) renderDrawer();
   if (typeof maybePrewarmRouterPages === 'function') maybePrewarmRouterPages();
 }
@@ -9485,6 +9617,11 @@ function gateView(R) {
   if (g === 'open') {
     return { kind: 'open', tag: '出口正常', tagCls: 'green', tip: '各检测点结果一致，网络正常',
       stripCls: 'pill xs green', stripHtml: '<span class="pill-dot"></span>已放行', sub: `${ok || tot}/${tot} 检测通过 · 自动守护` };
+  }
+  if (ptNeed()) {
+    const need = S.portal.state === 'portal';
+    return { kind: 'portal', tag: need ? '需要网页认证' : '上级网络未连通', tagCls: 'amber', tip: need ? '当前上级网络需要网页登录，完成后自动恢复' : '上级网络无法访问互联网，可能需要网页登录',
+      stripCls: 'pill xs amber', stripHtml: '<span class="pill-dot"></span>' + (need ? '待认证' : '未连通'), sub: need ? '请在认证页面完成登录' : '上级网络无法访问互联网' };
   }
   if (ipg.mismatch) {
     const exp = ipg.expected || '未设置';
@@ -9591,6 +9728,8 @@ function renderOverview() {
     setCls(badge, 'pill green'); setHtml(badge, '<i class="pill-dot"></i>网络正常');
   } else if (gv.kind === 'checking') {
     setCls(badge, 'pill amber'); setHtml(badge, '<i class="pill-dot"></i>验通中');
+  } else if (gv.kind === 'portal') {
+    setCls(badge, 'pill amber'); setHtml(badge, '<i class="pill-dot"></i>' + (S.portal.state === 'portal' ? '待认证' : '未连通'));
   } else if (gv.kind === 'mismatch' || gv.kind === 'no_data') {
     setCls(badge, 'pill red'); setHtml(badge, '<i class="pill-dot"></i>已暂停');
   } else {
@@ -11248,7 +11387,7 @@ function renderConfig() {
     const more = '';
     const emptyTxt = is5 ? '5G 速度快，适合同房间使用' : '2.4G 穿墙强，适合隔墙房间';
     const devBox = !w.enabled
-      ? `<div class="cf-dev-empty" title="该频段未开启，可在「无线热点」里打开"><span>该频段未开启，可在「无线热点」里打开</span></div>`
+      ? `<div class="cf-dev-empty" title="未启用，可在「无线热点」设置"><span>未启用，可在「无线热点」设置</span></div>`
       : (devRows ? devRows + more : `<div class="cf-dev-empty" title="${emptyTxt}"><span>${emptyTxt}</span></div>`);
     return `<div class="cf-radio ${w.enabled ? 'on' : ''}">
       <svg class="ic cf-radio-bg" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg>
@@ -13873,6 +14012,7 @@ const QF_ITEMS = [
   ['登录或切换设备', 'tools', '设置 登录 网关 密钥 管理员 连接'],
   ['更换主题颜色', 'tools', '设置 主题 配色 外观 字号 背景 颜色'],
   ['设置开机自动启动', 'tools', '设置 开机 启动 自启 托盘 通知 关闭'],
+  ['公共网络网页认证', () => ptOpen(), '认证 登录 酒店 机场 校园网 公共 wifi 跳转 认证页 打不开 portal'],
   ['修复常见问题', 'repair', '修复中心 修理 故障 问题 报错 异常 检测 诊断 一键修复 打不开 用不了'],
   ['关闭占用代理端口的软件', () => rpSelect('proxy'), '7890 127.0.0.1 端口 占用 代理 clash v2ray vpn 梯子 冲突 残留 关不掉'],
   ['网络中断排查', () => rpSelect('offline'), '没网 断网 上不了网 无法联网 dns 网卡 网线'],
@@ -14682,11 +14822,7 @@ function renderIsolation() {
   const recs = ids.records || [];
 
   // 更新侧边栏徽章
-  const nb = $('nbIsolation');
-  if (nb) {
-    if (br.running) { setTxt(nb, '运行中'); setCls(nb, 'nav-badge ok'); }
-    else { setTxt(nb, ''); setCls(nb, 'nav-badge'); }
-  }
+  isoBadge();
 
   // 1. 傻瓜设置 4 张 KPI（精简文案、去除多余技术标识）
   setTxt('ccbKpiIdVal', maskSens(cur.present ? (cur.display_name || cur.email || '已登录') : '未登录'));
@@ -16857,14 +16993,16 @@ function cageOnNavState(s) {
   }
   cageRenderNav();
   cageSyncViewportBounds();
+  cageBadge();
 }
 window.cageOnNavState = cageOnNavState;
 // 虚拟机本体的状态：boot 正在启动 · fail 启动失败 · off 没开机 · '' 已经开好
 function vmPhase() {
   const n = cageNavState(), m = n.vm;
   if (!CAGE.running) return '';
+  if (CAGE.first_run && !(m && m.run)) return m && m.busy ? 'setup' : 'new';
   const fresh = CAGE.bootAt && Date.now() - CAGE.bootAt < 90000;
-  if (!m) return fresh && n.ready ? 'boot' : '';
+  if (!m) return fresh ? 'boot' : '';
   if (m.busy && m.kind === 'stop') return 'stop';
   if (m.busy && (m.kind === 'start' || !m.run)) return 'boot';
   if (m.run && m.ready) return '';
@@ -16893,10 +17031,21 @@ function cageOnBoot(err) { CAGE.bootErr = err || ''; CAGE.bootAt = err ? 0 : Dat
 async function cageBoot() {
   CAGE.bootErr = ''; CAGE.bootAt = CAGE.bootFrom = Date.now(); renderCage();
   const r = await ccbCall('cage_boot').catch(e => ({ ok: false, error: String(e && e.message || e) }));
+  if (r && r.no_egress) { CAGE.bootAt = 0; CAGE.bootErr = r.error; CAGE._ph = ''; renderCage(); return egressDlg(r); }
   if (!r || !r.ok) cageOnBoot((r && r.error) || '启动失败，请重试。');
 }
 function cageMain() { const p = vmPhase(); if (p === 'off' || p === 'fail') cageBoot(); else if (!p) cageGo('browser'); }
-setInterval(() => { if (CAGE.running) vmWatch(); if (curPage === 'cage' && CAGE.running && (vmPhase() || CAGE.netWait)) renderCage(); }, 1000);
+// 线路可用、虚拟机却没联网时自动重新连接；用户自己关掉外网的不管。最多 4 次，间隔逐次拉长，联网或换线路后重新计
+function vmHeal() {
+  const m = cageNavState().vm, v = S?.env_live, now = Date.now(), id = v?.route?.id;
+  if (m?.net || CAGE._hr !== id) { CAGE._hn = 0; CAGE._hr = id; }
+  if (CAGE.syncing || CAGE.starting || !m || !m.run || !m.ready || m.net || m.busy || m.paused || !v?.way || v.way === 'blocked') { CAGE._hw = 0; return; }
+  CAGE._hw = CAGE._hw || now;
+  const n = CAGE._hn || 0;
+  if (n > 3 || now - CAGE._hw < [10, 30, 60, 120][n] * 1000) return;
+  CAGE._hn = n + 1; CAGE._hw = 0; cageSyncGuardlineBridge();
+}
+setInterval(() => { if (CAGE.running) { vmWatch(); vmHeal(); } if (curPage === 'cage' && CAGE.running && (vmPhase() || CAGE.netWait)) renderCage(); }, 1000);
 function cageRenderBoot() {
   const p = vmPhase(), m = cageNavState().vm || {}, b = $('btnVmMain');
   if (p !== 'boot') CAGE.bootFrom = 0; else if (!CAGE.bootFrom) CAGE.bootFrom = Date.now();
@@ -16938,15 +17087,16 @@ function cageRenderNav() {
   const m0 = n.vm, said = /^网络检查$|隔离检查/.test(i.net || '') ? '' : i.net || '';
   if (!m0 || m0.net || m0.busy || !m0.ready) CAGE.netWait = 0; else if (!CAGE.netWait) CAGE.netWait = Date.now();
   const long = !!CAGE.netWait && Date.now() - CAGE.netWait > 20000;
-  const ok = m0 ? m0.net && !/失败/.test(said) : /可以上网|已联网|放行/.test(said), bad = !ok && (/不能|无法|关闭|失败/.test(said) && !(m0 && m0.busy) || long);
+  const cut = S?.env_live?.way === 'blocked' && CAGE.bridge_mode === 'blocked';
+  const ok = !cut && (m0 ? m0.net && !/失败/.test(said) : /可以上网|已联网|放行/.test(said)), bad = !ok && (cut && !/^正在/.test(CAGE.bridge_label || '') || /不能|无法|关闭|失败/.test(said) && !(m0 && m0.busy) || long);
   put('vh_net', ok ? '已联网' : bad ? '无法联网' : '正在检查…', ok ? 'good' : bad ? 'block' : '');
   put('vh_ip', i.loc && /\d+\.\d+|[0-9a-f]:[0-9a-f:]/i.test(i.loc) ? maskSens(i.loc) : '联网后显示');
   put('vh_tz', i.tz || '联网后显示');
-  put('vh_via', CAGE.bridge_mode === 'blocked' ? '网络不可用' : maskSens(String(CAGE.bridge_label || '正在检查…').replace('专线', '网络')), CAGE.bridge_mode === 'blocked' ? 'fair' : 'good');
+  put('vh_via', maskSens(viaShort() || '正在检查…'), CAGE.bridge_mode === 'blocked' ? 'fair' : 'good');
   const r = CAGE.resources || {}, a = r.effective || r.allocation || {}, c = r.effective_cpus || a.cpus, m = r.effective_memory_gib || a.memory_gib;
   put('vh_res', c && m ? `${m} GB 内存 · ${c} 线程` : '自动');
   setCls('cageHomeMsg', 'vm-msg ' + (ok ? 'good' : bad ? 'block' : ''));
-  setTxt('cageHomeMsg', ok ? '网络正常' : bad ? '无法联网，请点“网络”中的“重新连接”' : '正在检查网络，请稍候');
+  setTxt('cageHomeMsg', ok ? '网络正常' : bad && CAGE.bridge_mode === 'blocked' ? `无法联网：${CAGE.bridge_label}` : bad ? '无法联网，请点“网络”中的“重新连接”' : '正在检查网络，请稍候');
   $('btnVmMain').disabled = (n.off || []).includes('browser');
   cageRenderBoot();
   const ps = i.projects || [], ph = ps.length
@@ -17223,13 +17373,7 @@ window.toggleCageFullscreen = toggleCageFullscreen;
 
 function renderCage() {
   const isMacCage = (CAGE.platform === 'macos') || (window.__BOOT?.platform === 'macos') || /Mac/i.test(navigator.platform || '');
-  const nb = $('nbCage');
-  if (nb) {
-    const vp = vmPhase();
-    if (CAGE.running) { setTxt(nb, { boot: '启动中', fail: '未启动', off: '未启动', stop: '停止中' }[vp] || '运行中'); setCls(nb, vp === 'fail' || vp === 'off' ? 'nav-badge' : 'nav-badge ok'); }
-    else if (CAGE.starting) { setTxt(nb, '启动中'); setCls(nb, 'nav-badge ok'); }
-    else { setTxt(nb, ''); setCls(nb, 'nav-badge'); }
-  }
+  cageBadge();
   if (isMacCage) {
     if ($('cageGuideSec1Title')) {
       $('cageGuideSec1Title').innerHTML = '<span class="pill xs green">1 · 功能简介</span> 独立虚拟环境';
@@ -17264,8 +17408,8 @@ function renderCage() {
       setCls(runPill, 'pill xs primary-soft');
     } else if (CAGE.running) {
       const vp = vmPhase();
-      setTxt(runPill, { boot: '正在启动', fail: '启动失败', off: '未启动', stop: '正在停止' }[vp] || '运行中');
-      setCls(runPill, 'pill xs ' + (vp === 'fail' ? 'amber' : vp === 'off' ? '' : vp ? 'primary-soft' : 'green'));
+      setTxt(runPill, { boot: '正在启动', fail: '启动失败', off: '未启动', stop: '正在停止', new: '待安装', setup: '正在安装' }[vp] || '运行中');
+      setCls(runPill, 'pill xs ' + (vp === 'fail' ? 'amber' : vp === 'off' || vp === 'new' ? '' : vp ? 'primary-soft' : 'green'));
     } else {
       setTxt(runPill, '未启动');
       setCls(runPill, 'pill xs');
@@ -17516,7 +17660,7 @@ function cageRenderFit(unsupported) {
   put('res', c && m ? `${m} GB 内存 · ${c} 线程` : '自动');
   const off = CAGE.bridge_mode === 'blocked';
   cageRenderFps();
-  put('net', off ? '网络不可用' : (CAGE.bridge_label ? maskSens(String(CAGE.bridge_label).replace('专线', '网络')) : '检测中…'), off ? 'fair' : 'good');
+  put('net', CAGE.bridge_label ? maskSens(viaShort()) : '检测中…', off ? 'fair' : 'good');
   const b = CAGE.browser_env || {};
   put('br', 'Firefox（独立资料）');
   const where = b.label || b.country || '';
@@ -17576,7 +17720,7 @@ async function cageSyncGuardlineBridge() {
       toast(r.message || '虚拟机网络已恢复', 4500);
     } else {
       renderCage();
-      toast(r?.error || '网络连接失败，请重试', 4200);
+      if (r?.no_egress && r.help) egressDlg(r); else toast(r?.error || '网络连接失败，请重试', 4200);
     }
   } catch (e) {
     CAGE.syncing = false;
@@ -17593,7 +17737,7 @@ async function cageStartEmbedded() {
   try {
     const r = await ccbCall('cage_start');
     if (r?.ok) {
-      Object.assign(CAGE, r, { running: true, starting: false, last_error: '' });
+      Object.assign(CAGE, r, { running: true, starting: false, last_error: '', _onAt: Date.now() });
       if (r.booting) { CAGE.bootErr = ''; CAGE.bootAt = CAGE.bootFrom = Date.now(); }
       renderCage();
       setTimeout(cageSyncViewportBounds, 60);
@@ -17602,6 +17746,7 @@ async function cageStartEmbedded() {
     } else {
       CAGE.starting = false;
       if (r?.fitness) CAGE.fitness = r.fitness;
+      if (r?.no_egress) { CAGE.last_error = ''; renderCage(); return egressDlg(r); }
       CAGE.last_error = r?.error || '启动 Guardline 虚拟机失败';
       renderCage();
       toast(CAGE.last_error, 4200);

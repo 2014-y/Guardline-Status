@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 import secrets
@@ -166,6 +167,41 @@ def _win_protect_cage_private(path: Path, is_dir: bool = False) -> None:
 def _ensure_cage_private_dir(dir_path: Path) -> None:
     dir_path.mkdir(parents=True, exist_ok=True)
     _win_protect_cage_private(dir_path, is_dir=True)
+
+
+_CFG_PATH: Path | None = None
+
+
+def cage_config_path() -> Path:
+    """虚拟机设置文件的位置。
+
+    虚拟机组件不支持带空格的路径：Windows 账户名带空格（例如 John Smith）时，资料改放到
+    ProgramData 下仅本人可读写的文件夹。已经在原位置装好的继续用原位置。
+    """
+    global _CFG_PATH
+    env_c = os.environ.get("CLAUDE_CAGE_CONFIG", "").strip()
+    if env_c:
+        return Path(env_c).resolve()
+    if _CFG_PATH is not None:
+        return _CFG_PATH
+    home = Path.home().resolve()
+    std = home / ".claude-cage" / "config.json"
+    if not IS_WIN or " " not in str(home):
+        return std
+    try:
+        if json.loads((std.parent / "initialization.json").read_text("utf-8")).get("completed"):
+            _CFG_PATH = std
+            return std
+    except Exception:
+        pass
+    try:
+        base = Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "Guardline" / ("vm-" + hashlib.sha1(str(home).lower().encode("utf-8")).hexdigest()[:8])
+        _ensure_cage_private_dir(base)
+        (base / ".claude-cage").mkdir(exist_ok=True)
+        _CFG_PATH = base / ".claude-cage" / "config.json"
+    except OSError:
+        return std
+    return _CFG_PATH
 
 
 def _read_cage_json(path: Path) -> dict:

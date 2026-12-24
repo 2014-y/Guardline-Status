@@ -47,6 +47,8 @@ import webbrowser
 import zipfile
 import zlib
 
+from local_monitor import default_next_hop
+
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 
@@ -2028,6 +2030,7 @@ class IsolationHub:
         self._browser_report_ts: int | None = None
         self._machine_exit_cache: dict | None = None
         self._machine_exit_ts: float = 0.0
+        self._exit_full: dict = {}   # 最近一次查全了的出口：断网不清除，只在出口 IP 相同时使用
         self._exit_fail_m: float = -1e9
         self._clock_skew_ms: int = 0
         self._clock_skew_ts: float = 0.0
@@ -4227,8 +4230,14 @@ class IsolationHub:
         for _pid, exe, _img, cmd in procs:
             cl = (cmd or "").lower()
             if norm in cl and (self._is_managed_browser_exe(exe) or "--user-data-dir=" in cl or "-profile " in cl):
+                self._br_seen = time.monotonic()
                 return True
-        return bool(self._restarted_gecko_pids(profile_dir, procs))
+        on = bool(self._restarted_gecko_pids(profile_dir, procs))
+        if on:
+            self._br_seen = time.monotonic()
+        return on
+
+    _br_seen = 0.0      # 最近一次看到独立浏览器在运行的时间（菜单标记据此决定要不要细查）
 
     def _restarted_gecko_pids(self, profile_dir: Path, procs) -> list[int]:
         """火狐自己重启后（比如换了界面语言），命令行里不再带资料目录，按目录就找不到它了。
@@ -4613,6 +4622,46 @@ class IsolationHub:
         found.sort(key=lambda x: order.get(x["port"], 999))
         return found
 
+    _machine_exit_via = _machine_exit_hop = ""
+
+    @staticmethod
+    def proxy_id(px: dict) -> str:
+        px = px or {}
+        return f"{px.get('source') or ''}:{px.get('host') or ''}:{px.get('port') or 0}" if px.get("has_proxy") else "direct"
+
+    def exit_geo_via(self, port: int = 0) -> dict:
+        """单独核实一条线路的出口所在地：port 为本机代理端口，0 表示不经过任何代理。查不到返回空。"""
+        px = f"http://127.0.0.1:{int(port)}" if port else ""
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": px, "https": px} if px else {}))
+        for url in ("https://ipwho.is/", "https://ipinfo.io/json", "https://www.cloudflare.com/cdn-cgi/trace"):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline/3.4", "Accept": "application/json"})
+                with opener.open(req, timeout=4) as r:
+                    txt = r.read(32768).decode("utf-8", "replace")
+                j = json.loads(txt) if txt.lstrip().startswith("{") else dict(ln.split("=", 1) for ln in txt.splitlines() if "=" in ln)
+                tz = j.get("timezone")
+                p = {"ip": str(j.get("ip") or "").strip(), "country": str(j.get("country_code") or j.get("loc") or j.get("country") or "").strip().upper()[:2] if "ipinfo" not in url
+                     else str(j.get("country") or "").strip().upper(),
+                     "timezone": normalize_iana_tz(str((tz.get("id") if isinstance(tz, dict) else tz) or "")) or "",
+                     "city": str(j.get("city") or ""), "region_name": str(j.get("region") or ""), "lat": None, "lon": None}
+                if p["ip"] and re.fullmatch(r"[A-Z]{2}", p["country"]) and p["country"] not in ("XX", "T1"):
+                    p["region"] = resolve_exit_region(p)
+                    p["timezone"] = p["timezone"] or p["region"]["timezone"]
+                    return p
+            except Exception:
+                continue
+        return {}
+
+    def browser_pids(self) -> list[int]:
+        """独立浏览器当前的进程号（菜单上的“运行中”标记用）。"""
+        slot, _, _ = self._active_browser_slot()
+        pdir, _ = self._active_slot_profile_dir(slot)
+        norm = str(pdir.resolve()).lower()
+        procs = list(_iter_user_processes())
+        hit = [pid for pid, exe, _img, cmd in procs if norm in (cmd or "").lower()
+               and (self._is_managed_browser_exe(exe) or "--user-data-dir=" in (cmd or "").lower() or "-profile " in (cmd or "").lower())]
+        return hit or list(self._restarted_gecko_pids(pdir, procs))
+
     def resolve_effective_proxy(self) -> dict:
         """统一解析当前生效的上游代理入口（供出口探测、隔离浏览器与内置 Cage 专线桥接共用）。"""
         cfg = self.get_proxy_tuning_config()
@@ -4848,6 +4897,7 @@ class IsolationHub:
 
         ua_hdr = {"User-Agent": "Mozilla/5.0 Guardline/3.4", "Accept": "application/json", "Cache-Control": "no-cache"}
         eff_px = self.resolve_effective_proxy()
+        hop0 = default_next_hop()
         opener = self._build_probe_opener(eff_px)
         use_socks = bool(eff_px.get("port") and eff_px.get("scheme") == "socks5" and not os.environ.get("PANEL_TEST_GEO_URL"))
 
@@ -5041,6 +5091,12 @@ class IsolationHub:
             norm_tz = normalize_iana_tz(parsed.get("timezone") or "")
             if norm_tz:
                 parsed["timezone"] = norm_tz
+            full = self._exit_full
+            if not norm_tz and full.get("ip") == parsed.get("ip") and full.get("country") == parsed.get("country"):
+                # 网络刚恢复时常常只查得到国家。出口 IP 没变就沿用上次确认的城市和时区，避免时区来回跳
+                parsed.update({k: full.get(k) for k in ("timezone", "city", "region_name", "lat", "lon")})
+            elif norm_tz:
+                self._exit_full = dict(parsed)
             reg = resolve_exit_region(parsed)
             if not parsed.get("timezone"):
                 parsed["timezone"] = reg["timezone"]
@@ -5050,6 +5106,7 @@ class IsolationHub:
             self._exit_probe_started = now_m
             prev_cc = str((self._machine_exit_cache or {}).get("country") or "").upper()
             self._machine_exit_cache = parsed
+            self._machine_exit_via, self._machine_exit_hop = self.proxy_id(eff_px), hop0   # 这个结果是经哪条线路测到的
             self._machine_exit_ts = time.monotonic()
             self._exit_fail_m = -1e9
             new_cc = str(parsed.get("country") or "").upper()
@@ -5392,6 +5449,7 @@ class IsolationHub:
             'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);',
             'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);',
             'user_pref("browser.aboutwelcome.enabled", false);',
+            'user_pref("browser.translations.automaticallyPopup", false);',
             'user_pref("app.normandy.enabled", false);',
             'user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);',
             'user_pref("xpinstall.signatures.required", false);',

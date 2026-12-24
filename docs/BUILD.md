@@ -20,6 +20,7 @@
 | `local_monitor.py` | 本机网络环境检测 |
 | `isolation_hub.py`、`isolation_data.py` | 本机环境与独立浏览器 |
 | `guardline_vm*.py` | Guardline 虚拟机的启动、显示、网络与剪贴板 |
+| `net_portal.py` | 公共网络的网页认证 |
 | `repair_center.py`、`repair_sys.py` | 修复中心：检测、修复、备份与还原 |
 | `webview_guard.py` | 界面组件异常后的自动重建 |
 | `installer_main.py`、`installer_ui.html` | Windows 安装向导 |
@@ -38,12 +39,14 @@ python router_panel.py
 
 独立浏览器、代理程序与虚拟机引擎不随源码提供；未放入时，对应功能不可用，其余功能不受影响。
 
+公共网络认证的设备端组件同样不随源码提供，`net_portal_dev.py` 为占位文件：设备上已安装该组件时可直接使用；电脑直接连接公共 Wi‑Fi 的认证不受影响。
+
 ## 编译 Windows 安装包
 
 1. 安装编译工具：
 
    ```powershell
-   python -m pip install cython ziglang
+   python -m pip install cython ziglang certifi
    ```
 
 2. 准备下列组件。体积较大或另有许可条款，因此不随源码提供。已安装 Guardline Status 时，三个引擎可从 `%LOCALAPPDATA%\Programs\RouterPanel\engines` 的同名文件夹取得，将文件夹**内的文件**直接压缩为对应的 zip 即可。
@@ -61,7 +64,7 @@ python router_panel.py
    {
      "fp_chromium": { "version": "148.0.7778.215", "zip": "fp_chromium_win64.zip", "size": 0 },
      "firefox": { "version": "162.0.1", "zip": "firefox_win64.zip", "size": 0 },
-     "claude_cage": { "version": "0.2.8-gl4", "zip": "claude_cage_win64.zip", "size": 0 },
+     "claude_cage": { "version": "0.2.8-gl5", "zip": "claude_cage_win64.zip", "size": 0 },
      "built_at": 0
    }
    ```

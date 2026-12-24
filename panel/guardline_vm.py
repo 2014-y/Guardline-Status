@@ -19,6 +19,7 @@ from typing import Callable
 
 from guardline_vm_common import (
     CAGE_BIN_NAME,
+    cage_config_path,
     CREATE_NO_WINDOW,
     IS_MAC,
     IS_WIN,
@@ -31,7 +32,7 @@ from guardline_vm_float import VMFloatMixin
 from guardline_vm_ctl import VMControlMixin
 from isolation_data import plain_err
 
-ENGINE_VER = "0.2.8-gl4"  # 和 vendor/engines 里的组件一起改
+ENGINE_VER = "0.2.8-gl5"  # 和 vendor/engines 里的组件一起改
 
 
 class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMControlMixin):
@@ -86,6 +87,9 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         self._float_pin: bool = False
         self._float_full = None
         self._wv_ready: bool = False
+        self._live_ses: tuple = (0, None, 0.0)   # 只读查询共用的会话：(控制程序编号, 会话, 建立时间)
+        self._ses_lock = threading.Lock()
+        self._ses_bad: dict[str, float] = {}     # 重建会话后仍失败的查询：上次失败的时间
         self._wv_fails: list[float] = []  # 画面组件最近几次启动失败或退出的时间
         self._wv_dead: bool = False
         self._pending_nav_url: str = ""
@@ -107,10 +111,7 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         self._theme_provider = provider
 
     def _config_path(self) -> Path:
-        env_c = os.environ.get("CLAUDE_CAGE_CONFIG", "").strip()
-        if env_c:
-            return Path(env_c).resolve()
-        return (Path.home().resolve() / ".claude-cage" / "config.json")
+        return cage_config_path()
 
     def _bundled_zip_candidates(self) -> list[Path]:
         zname = "claude_cage_win64.zip" if IS_WIN else "claude_cage_mac.zip"
@@ -220,7 +221,7 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         """换组件前虚拟机还开着就先正常关机，不能直接覆盖正在运行的程序。"""
         try:
             if old_bin.is_file() and self._is_controller_alive()[0]:
-                subprocess.run([str(old_bin), "stop"], cwd=str(old_bin.parent.parent), stdin=subprocess.DEVNULL, capture_output=True,
+                subprocess.run([str(old_bin), "stop"], cwd=str(old_bin.parent.parent), env={**os.environ, "CLAUDE_CAGE_CONFIG": str(self._config_path())}, stdin=subprocess.DEVNULL, capture_output=True,
                                timeout=75, **({"creationflags": 0x08000000} if IS_WIN else {}))
         except Exception:
             pass
@@ -288,6 +289,25 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
                 pass
         return False, 0
 
+    def live_on(self) -> bool:
+        """独立环境此刻是否开着。只看控制程序还在不在，很轻，任何页面都能随时问。"""
+        if not self._running:
+            return False
+        if self._is_controller_alive()[0]:
+            return True
+        self._running = False
+        self._workbench_url = ""
+        if self._floating:
+            self._gui_invoke(self._ui_hide_panel)
+        return False
+
+    def live_run(self) -> bool | None:
+        """虚拟机本体是否开着；正在开机、关机或问不到时返回 None。定时检查用，不会反复运行程序。"""
+        ok, d = self._ctl_get("/api/status?view=runtime", 4.0, gap=60.0)
+        if not ok or not isinstance(d, dict) or (d.get("job") or {}).get("running") or "vm_running" not in d:
+            return None
+        return bool(d["vm_running"])
+
     @staticmethod
     def _is_cage_pid_alive(pid: int) -> bool:
         if pid <= 0:
@@ -349,7 +369,8 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         _mac_block = _mac_cage_unsupported_reason()
         if _mac_block:
             gos = {"hostCheckPassed": False, "workbenchSupport": "unsupported-host", "detail": _mac_block}
-        b_mode, b_label = self._describe_bridge_egress()
+        way = self.egress_now()
+        b_mode, b_label = way["mode"], way["label"]
         res_info = self.resources_read()
         def_virt_msg = "虚拟机组件已就绪"
         return {
@@ -373,7 +394,9 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
             "bridge_port": self._socks_bridge.port,
             "bridge_mode": b_mode,
             "bridge_label": b_label,
+            "bridge_why": way["why"],
             "bridge_selected": self._is_bridge_selected(),
+            "first_run": bool(self._running and self._vm_first_run()),
             "nav": self._nav_state if self._running else {},
             "resources": res_info,
             "fitness": self.host_fitness(),
@@ -390,6 +413,10 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         _unfit = "" if _skip_auto_sync else self._fitness_block()
         if _unfit:
             return {"ok": False, "error": _unfit, "unfit": True, "fitness": self.host_fitness()}
+        if not _skip_auto_sync and not self._is_controller_alive()[0]:   # 没有可用出口就不开机；已经在运行的照常打开
+            way = self.egress_ready()
+            if way["mode"] == "blocked":
+                return {"ok": False, "no_egress": True, "why": way["why"], "error": way["label"]}
         with self._lock:
             if self._starting:
                 return {"ok": True, "starting": True, "message": "正在启动 Guardline 虚拟机…"}
@@ -437,6 +464,7 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
             self._controller_ver = str(ctrl.get("version") or "0.2.8")
             self._controller_pid = int(ctrl.get("pid") or 0)
             self._running = True
+            self._keep_core_bg()
             booting = self._boot_vm_bg() if boot else False
 
             if IS_MAC:

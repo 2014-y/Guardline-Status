@@ -18,6 +18,7 @@ Guardline Status 自身的源码以 [MIT License](LICENSE) 授权。下列组件
 | [Claude Cage](https://github.com/Lee-xeo/Claude-Cage) | Guardline 虚拟机的底层引擎，已修改 | MIT |
 | [fingerprint-chromium](https://github.com/adryfish/fingerprint-chromium) | 独立浏览器（Chromium） | BSD-3-Clause |
 | [Firefox](https://www.mozilla.org/firefox/) | 独立浏览器（Firefox） | MPL-2.0 |
+| [certifi](https://github.com/certifi/python-certifi) | Mozilla 根证书列表，未修改 | MPL-2.0 |
 | [mihomo](https://github.com/MetaCubeX/mihomo) | 本机代理内核，未修改，以独立进程运行 | GPL-3.0，见 [说明](panel/mihomo-LICENSE.txt) |
 | [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) | 界面显示组件 | Microsoft 软件许可条款 |
 

@@ -241,7 +241,7 @@ _WORDS = {
     "客机名称与初始设备配置": "高级选项（建议保持默认）",
     "日志与诊断": "查看日志",
     "Cage 会在这台电脑里创建一套独立的 Debian 系统，供终端、浏览器和编辑器使用。不需要更换磁盘时，可以保留默认存储位置。": "将在本机安装独立的虚拟运行环境，与现有系统互不影响。建议保持默认设置并继续。",
-    "Cage 会用内置代理独立接管环境网络，不影响主机其他软件。直接用单个节点，或通过「中转代理 + 出口节点」连接住宅 IP 都可以。": "联网方式已由面板自动配置，不影响本机其他软件，请点“下一步”。",
+    "Cage 会用内置代理独立接管环境网络，不影响主机其他软件。直接用单个节点，或通过「中转代理 + 出口节点」连接住宅 IP 都可以。": "联网方式已由面板自动配置，不影响本机其他软件，请点“开始安装”。",
     "Cage 会自动下载系统、安装工具，再引导你完成授权。需要你操作时会显示具体步骤；中断后可以继续原任务。": "安装将自动进行，约需数分钟；中断后可继续安装。",
     "系统镜像遵循主机代理设置。下载失败时，可在操作详情中查看当前文件和重试记录。客机内的联网请求使用 Cage 代理。": "下载失败时将自动重试。",
     "安装已停止，已有下载和磁盘会保留。点击「继续安装」接着完成。": "安装已停止，已下载内容已保留，点“继续安装”恢复。",
@@ -421,8 +421,10 @@ _JS = r"""
       post({ id: '', request: { action: 'glNote', note: 'browser-bar', how: again ? 'click' : on ? 'tabs' + tabs.glGot : 'vnc', n: m.n } });
     });
   }, 1000);
+  let opened = null;
   window.fetch = async (u, o) => {
     let want = 0, key = '';
+    if (o && o.method === 'POST' && typeof u === 'string' && /^\/api\/desktop-instances\/[^\/]+\/browser$/.test(u.split('?')[0])) opened = { u, o: Object.assign({}, o, { signal: undefined }), t: Date.now() };
     try {
       if (o && o.method === 'POST' && typeof o.body === 'string' && typeof u === 'string' && /^\/api\/.+\/resize$/.test(u)) {
         const b = JSON.parse(o.body);
@@ -483,12 +485,13 @@ _JS = r"""
   // 名字和用词
   const skip = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'CANVAS'];
   const word = v => { const k = v.trim(); if (Object.prototype.hasOwnProperty.call(W, k)) return v.replace(k, W[k]);
+    if (v.includes('本机环境')) v = v.replace(/本机环境/g, '虚拟机');   // 面板里“本机环境”是另一个菜单
     if (v.includes('Claude Desktop') && /[\u4e00-\u9fff]/.test(v)) v = v.replace(/ ?Claude Desktop ?/g, ' Claude 桌面版').replace(/^ /, '');
     if (v.includes('Cage')) v = v.replace(/手机(?:上的)? ?Cage(?: ?(?:App|应用|客户端))? ?/g, '手机上的配套应用');
     return v.includes('Cage') ? v.replace(/(^|[^\w.\/\\-])Cage(?![\w.\/\\-])(?: ?(?:隔离环境|环境|工作台|应用))?(?: (?=[\u4e00-\u9fff]))?/g, (_, a) => a + NAME) : v; };
   const text = n => { const p = n.parentElement; if (!p || skip.includes(p.tagName) || p.isContentEditable || p.closest('.xterm,.monaco-editor,[contenteditable],[data-user-text]')) return;
     const v = n.nodeValue; if (!v) return; const w = word(v); if (w !== v) n.nodeValue = w; };
-  const attrs = e => { for (const a of ['title', 'aria-label', 'placeholder']) { const v = e.getAttribute && e.getAttribute(a); if (v && (/Cage/i.test(v) || Object.prototype.hasOwnProperty.call(W, v.trim()))) { const w = word(v); if (w !== v) e.setAttribute(a, w); } } };
+  const attrs = e => { for (const a of ['title', 'aria-label', 'placeholder']) { const v = e.getAttribute && e.getAttribute(a); if (v && (/Cage|本机环境/i.test(v) || Object.prototype.hasOwnProperty.call(W, v.trim()))) { const w = word(v); if (w !== v) e.setAttribute(a, w); } } };
   const walk = r => { if (r.nodeType === 3) return text(r); if (r.nodeType !== 1) return; attrs(r);
     const w = document.createTreeWalker(r, 5); while (w.nextNode()) { const n = w.currentNode; n.nodeType === 3 ? text(n) : attrs(n); } };
 
@@ -522,6 +525,8 @@ _JS = r"""
       if (x.ok) { const d = await x.json(), j = d.job || {};
         const v = { run: !!d.vm_running, ready: !!d.ready, net: !!d.network_open, paused: !!d.network_paused, busy: !!j.running, kind: j.kind || '', msg: word(String(j.message || '')).slice(0, 120), err: j.running || j.canceled ? '' : word(String(j.error || '')).slice(0, 240) };
         if (v.busy) gap = 1000;
+        // 第一次打开浏览器要读很多文件，慢的电脑会等到超时；第二次就快了，自动再开一次
+        if (!v.busy && opened && v.err.includes('浏览器未能打开') && Date.now() - opened.t < 120000) { const a = opened; opened = null; gap = 1000; v.err = ''; rawFetch(a.u, a.o).catch(() => {}); post({ id: '', request: { action: 'glNote', note: 'browser-again' } }); }
         if (JSON.stringify(v) !== JSON.stringify(vm)) { vm = v; later(); } }
     } catch (_) {}
     setTimeout(askVm, gap);

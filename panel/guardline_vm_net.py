@@ -143,6 +143,70 @@ class SharedEgress:
         return doc
 
 
+def pick_egress(eg: dict, own_port: int = 0) -> dict:
+    """独立环境此刻走哪条线路。拨号和界面文字都只看这里，保证显示的就是实际走的。
+
+    顺序：设备节点 → 面板本机代理 → 电脑上其他已运行的代理软件 → 已核实为海外的本机网络 → 拦截。
+    · 设备要排第一，必须同时满足：本机流量确实经过它、代理在运行、出口已核验放行；
+    · 本机流量经过设备而设备的出口保护正在拦截时，直接拦截，不改走其他线路；
+    · 每条线路都看它自己的出口所在地（eg["geo"][线路]）：没有核实过、或位于中国大陆时，不用。
+    """
+    geo = eg.get("geo") if isinstance(eg.get("geo"), dict) else {}
+    hop = str(eg.get("hop") or "")
+
+    def where(line: str) -> dict:
+        g = geo.get(line) if isinstance(geo.get(line), dict) else {}
+        if line == "direct" and str(g.get("hop") or "") != hop:
+            return {}                                  # 换了网络，之前核实的不算数
+        return g
+
+    def use(mode: str, line: str, name: str, g: dict, **kw) -> dict:
+        reg, tz = str(g.get("label") or g.get("cc") or ""), str(g.get("tz") or "")
+        label = name + (f" · {reg}" if reg else "") + (f" ({tz})" if reg and tz and tz != "UTC" else "")
+        return {"mode": mode, "line": line, "label": label, "why": "", **kw}
+
+    def stop(why: str, text: str) -> dict:
+        return {"mode": "blocked", "line": "", "label": text, "why": why}
+
+    if eg.get("router_via"):
+        if eg.get("router_blocked"):
+            return stop("router_checking", "设备正在核验出口") if eg.get("router_gate") == "checking" else stop("router_closed", "设备的出口保护正在拦截")
+        g = where("direct")
+        if eg.get("router_ready") and g.get("cc") != "CN" and (g.get("cc") or eg.get("router_gate") == "open"):
+            return use("router", "direct", "Guardline 设备", g)
+
+    lines = []
+    core_port = int(eg.get("core_port") or 0)
+    if eg.get("core_on"):
+        lines.append(("local_proxy", "core", "面板本机代理", "127.0.0.1", core_port, "socks5"))
+    px = eg.get("effective_proxy") if isinstance(eg.get("effective_proxy"), dict) else {}
+    if px.get("source") != "builtin_core":
+        name = {"custom": "手动设置的代理", "auto_port": "其他代理软件"}.get(str(px.get("source") or ""), "系统代理")
+        lines.append(("system_proxy", "px", name, str(px.get("host") or "").strip(), int(px.get("port") or 0), str(px.get("scheme") or "http").lower()))
+    down = lines.pop()[2] if lines and lines[-1][1] == "px" and px.get("reachable") is False else ""
+    wait = cn = False
+    for mode, line, name, host, port, scheme in lines:
+        if not host or not 1 <= port <= 65535 or (host in ("127.0.0.1", "localhost") and port == own_port):
+            continue
+        cc = where(line).get("cc")
+        if cc and cc != "CN":
+            return use(mode, line, f"{name} :{port}", where(line), host=host, port=port, scheme=scheme)
+        cn, wait = cn or cc == "CN", wait or not cc
+    if wait:
+        return stop("geo_wait", "正在核实代理出口所在地")
+    if cn:
+        return stop("proxy_cn", "代理的出口位于中国大陆")
+    if down:                                           # 用户设了代理但它没在运行：不擅自改走本机网络
+        return stop("proxy_down", f"{down}没有运行")
+
+    g = where("direct")
+    if g.get("cc") and g["cc"] != "CN":
+        return use("overseas", "direct", "本机网络（海外）", g)
+    if not g.get("cc") and hop and eg.get("geo_wait"):
+        return stop("geo_wait", "正在核实出口所在地")
+    return stop("none", "没有可用的出口")
+
+
 class GuardlineSocksBridge:
     """本机鉴权 SOCKS5 专线桥接网关（127.0.0.1:<port>）：自动串联本机代理或 Guardline 硬件路由器，严格执行断链/大陆出口 Fail-Closed。"""
 
@@ -443,54 +507,21 @@ class GuardlineSocksBridge:
         if atyp == 0x01 and not _is_allowed_outbound_ipv4(target_host, allow_router_fake_ip=False):
             raise PermissionError("blocked non-public IPv4 destination")
 
-        core_on = bool(eg.get("core_on"))
-        core_port = int(eg.get("core_port") or 0)
-        if core_on and 1 <= core_port <= 65535 and core_port != self.port:
-            return self._dial_via_local_socks5(core_port, target_host, target_port, atyp)
-
-        eff_px = eg.get("effective_proxy") if isinstance(eg.get("effective_proxy"), dict) else {}
-        ep_host = str(eff_px.get("host") or "").strip()
-        ep_port = int(eff_px.get("port") or 0)
-        ep_scheme = str(eff_px.get("scheme") or "http").lower()
-        cc = str(eg.get("country_code") or "").strip().upper()
-        if ep_host and 1 <= ep_port <= 65535 and not (ep_host in ("127.0.0.1", "localhost") and ep_port == self.port):
-            if cc == "CN":
-                raise PermissionError("Fail-Closed: upstream proxy exit is Mainland China (CN)")
-            if ep_scheme.startswith("socks"):
-                try:
-                    return self._dial_via_local_socks5(ep_port, target_host, target_port, atyp, proxy_host=ep_host)
-                except Exception:
-                    return self._dial_via_http_connect(ep_host, ep_port, target_host, target_port)
+        way = pick_egress(eg, self.port)
+        if way["mode"] == "blocked":
+            raise PermissionError(f"Fail-Closed: {way['why']}")
+        if way["mode"] == "local_proxy":
+            return self._dial_via_local_socks5(way["port"], target_host, target_port, atyp)
+        if way["mode"] == "system_proxy":
+            host, port = way["host"], way["port"]
+            socks = lambda: self._dial_via_local_socks5(port, target_host, target_port, atyp, proxy_host=host)
+            tunnel = lambda: self._dial_via_http_connect(host, port, target_host, target_port)
+            first, second = (socks, tunnel) if way["scheme"].startswith("socks") else (tunnel, socks)
             try:
-                return self._dial_via_http_connect(ep_host, ep_port, target_host, target_port)
+                return first()
             except Exception:
-                return self._dial_via_local_socks5(ep_port, target_host, target_port, atyp, proxy_host=ep_host)
-
-        sys_px_host = str(eg.get("sys_proxy_host") or "").strip()
-        sys_px_port = int(eg.get("sys_proxy_port") or 0)
-        sys_px_scheme = str(eg.get("sys_proxy_scheme") or "http").lower()
-        if sys_px_host and 1 <= sys_px_port <= 65535 and not (sys_px_host in ("127.0.0.1", "localhost") and sys_px_port == self.port):
-            if cc == "CN":
-                raise PermissionError("Fail-Closed: system proxy exit is Mainland China (CN)")
-            if sys_px_scheme.startswith("socks"):
-                try:
-                    return self._dial_via_local_socks5(sys_px_port, target_host, target_port, atyp, proxy_host=sys_px_host)
-                except Exception:
-                    return self._dial_via_http_connect(sys_px_host, sys_px_port, target_host, target_port)
-            try:
-                return self._dial_via_http_connect(sys_px_host, sys_px_port, target_host, target_port)
-            except Exception:
-                return self._dial_via_local_socks5(sys_px_port, target_host, target_port, atyp, proxy_host=sys_px_host)
-
-        router_online = bool(eg.get("router_online"))
-        if router_online:
-            if eg.get("router_blocked"):
-                raise PermissionError("Guardline router ipguard gate is closed")
-            allow_fake = True
-        else:
-            if not cc or cc == "CN":
-                raise PermissionError("Fail-Closed: no verified non-CN Guardline or proxy egress active")
-            allow_fake = True
+                return second()
+        allow_fake = True      # 经设备或本机网络直连；设备的虚拟解析地址段允许通过
 
         if atyp == 0x01:
             dst_ip = target_host
@@ -639,30 +670,22 @@ class VMNetworkMixin:
                 pass
             time.sleep(10.0)
 
+    def egress_now(self) -> dict:
+        """此刻走哪条线路：mode / label / why。"""
+        return pick_egress(self._get_egress_state(), self._socks_bridge.port)
+
     def _describe_bridge_egress(self) -> tuple[str, str]:
-        eg = self._get_egress_state()
-        tz = str(eg.get("iana_tz") or "UTC")
-        reg = str(eg.get("exit_label") or eg.get("country_code") or "").strip()
-        suffix = f" · {reg} ({tz})" if reg else f" ({tz})"
-        if eg.get("core_on") and eg.get("core_port"):
-            return "local_proxy", f"本机代理 :{eg.get('core_port')}{suffix}"
-        eff_px = eg.get("effective_proxy") if isinstance(eg.get("effective_proxy"), dict) else {}
-        ep_port = int(eff_px.get("port") or 0)
-        cc = str(eg.get("country_code") or "").strip().upper()
-        if ep_port > 0 and cc != "CN":
-            src_k = str(eff_px.get("source") or "")
-            tag = "手动设置的代理" if src_k == "custom" else ("自动识别本机代理端口" if src_k == "auto_port" else "系统代理")
-            return "system_proxy", f"{tag} :{ep_port}{suffix}"
-        sys_p = int(eg.get("sys_proxy_port") or 0)
-        if sys_p > 0 and cc != "CN":
-            return "system_proxy", f"系统代理 :{sys_p}{suffix}"
-        if eg.get("router_online"):
-            if eg.get("router_blocked"):
-                return "blocked", "Guardline 出口保护已阻断"
-            return "router", f"Guardline 设备{suffix}"
-        if cc and cc != "CN":
-            return "overseas", f"海外出口直通 · {reg or cc} ({tz})"
-        return "blocked", "待连接 Guardline 设备或启用海外代理"
+        way = self.egress_now()
+        return way["mode"], way["label"]
+
+    def egress_ready(self, limit: float = 10.0) -> dict:
+        """启动前确认有没有可用出口。出口还在核实时最多等 limit 秒，不因为慢几秒就说没有。"""
+        end = time.monotonic() + limit
+        way = self.egress_now()
+        while way["why"] in ("geo_wait", "router_checking") and time.monotonic() < end:
+            time.sleep(0.6)
+            way = self.egress_now()
+        return way
 
     def _is_bridge_selected(self) -> bool:
         src_p = self._config_path().parent / "proxy" / "sources.json"
@@ -676,6 +699,50 @@ class VMNetworkMixin:
 
     def _call_live_controller_api(self, api_path: str, payload: dict | None = None, timeout: float = 45.0) -> tuple[bool, dict | str]:
         """通过 cage desktop --json 获取鉴权会话，直接调用运行中控制器的 /api/... 接口（实现免重启虚拟机热切专线并自动触发安全自检）。"""
+        if payload is None:
+            return self._ctl_get(api_path, timeout)
+        try:
+            ses = self._open_ctl_session()
+            return ses if ses[0] is False else self._ctl_request(ses, api_path, payload, timeout)
+        except urllib.error.HTTPError as he:
+            return False, f"http_{he.code}"
+        except Exception as e:
+            return False, str(e)
+
+    def _ctl_get(self, api_path: str, timeout: float = 8.0, gap: float = 0.0) -> tuple:
+        """只读查询。同一个控制程序只建立一次会话，之后只发请求，不再运行任何程序。
+
+        gap：会话失效后隔多少秒才允许重建；定时检查要传，避免反复运行 cage.exe。
+        """
+        pid = self._is_controller_alive()[1]
+        if not pid:
+            return False, "controller_unavailable"
+        old_pid, ses, _at = self._live_ses
+        if ses is not None and old_pid == pid:
+            ok, d = self._ctl_request(ses, api_path, None, timeout)
+            # 查询本身不成功（例如该功能暂不可用）与会话无关，不重建；同一查询重建后仍失败，1 分钟内也不再重建
+            if ok or re.match(r"http_(?!401|403|409)", str(d)) or time.monotonic() - self._ses_bad.get(api_path, -99.0) < 60:
+                return ok, d
+        with self._ses_lock:
+            cur_pid, cur, at = self._live_ses
+            if cur is ses or cur is None or cur_pid != pid:
+                now = time.monotonic()
+                if cur_pid == pid and now - at < gap:
+                    return False, "session_wait"
+                got = self._open_ctl_session()
+                cur = None if got[0] is False else got
+                self._live_ses = (pid, cur, now)
+                if cur is None:
+                    return got
+        ok, d = self._ctl_request(cur, api_path, None, timeout)
+        if ok:
+            self._ses_bad.pop(api_path, None)
+        else:
+            self._ses_bad[api_path] = time.monotonic()
+        return ok, d
+
+    def _open_ctl_session(self) -> tuple:
+        """取得控制程序的会话 (opener, base, conn_id)；失败返回 (False, 原因)。会运行一次 cage.exe，不可定时反复调用。"""
         rc, doc, _ = self._run_cage_json(["desktop", "--json"], timeout=25.0)
         url = str(doc.get("url") or "").strip()
         if rc != 0 or not url:
@@ -753,7 +820,16 @@ class VMNetworkMixin:
                                     if w_state == "failed":
                                         break
                                 time.sleep(0.25)
+            return opener, base, conn_id
+        except urllib.error.HTTPError as he:
+            return False, f"http_{he.code}"
+        except Exception as e:
+            return False, str(e)
 
+    @staticmethod
+    def _ctl_request(ses: tuple, api_path: str, payload: dict | None = None, timeout: float = 45.0) -> tuple:
+        opener, base, conn_id = ses
+        try:
             method = "GET" if payload is None else "POST"
             body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
             hdrs = {"Origin": base}
@@ -782,6 +858,10 @@ class VMNetworkMixin:
         """启动本机鉴权 SOCKS5 专线桥接，向 Cage 注入/同步 Guardline 专线节点与仿真时区/出口策略。"""
         if not (IS_WIN or IS_MAC):
             return {"ok": False, "error": "当前操作系统暂不支持 Guardline 虚拟机。"}
+        if force_select_bridge and self._running:
+            way = self.egress_ready()
+            if way["mode"] == "blocked":     # 没有可用线路时重连必然失败，还可能白白重启虚拟机
+                return {"ok": False, "no_egress": True, "why": way["why"], "error": way["label"]}
         bport = self._socks_bridge.ensure_started()
         cfg_path = self._config_path()
         prof_dir = cfg_path.parent

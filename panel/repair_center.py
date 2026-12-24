@@ -812,7 +812,7 @@ class RepairCenter:
             dns = bool(sysd) and not all(x.startswith("198.18.") for x in sysd) or bool(sysd) and bool(self._tunnel() or self._core_on())
             portal = por["ok"] and por["code"] in (200, 302, 301, 307) and b"Microsoft Connect Test" not in por["body"] and (por["code"] != 200 or b"<" in por["body"][:400])
             if portal and not R.http_get("https://www.baidu.com/", True, 5)["ok"]:
-                rows.append(row("bad", "互联网", "当前网络需要网页登录认证，常见于酒店、校园与公共 Wi‑Fi。", act("open", "打开认证页面", "http://www.msftconnecttest.com/redirect", main=True)))
+                rows.append(row("bad", "互联网", "当前网络需要网页登录认证，常见于酒店、校园与公共 Wi‑Fi。", go("portal", "打开认证页面", main=True)))
             elif net:
                 rows.append(row("ok", "互联网", "连接正常。"))
             else:

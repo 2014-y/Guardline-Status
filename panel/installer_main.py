@@ -3,6 +3,7 @@
 import base64
 import ctypes
 import ctypes.wintypes
+import hashlib
 import io
 import json
 import os
@@ -408,17 +409,18 @@ def register_uninstall(install_dir: Path, exe_path: Path):
             uninst = (
                 f'powershell -NoProfile -WindowStyle Hidden -Command "'
                 f"Stop-Process -Name RouterPanel,WorkspaceHost,ClaudeToolsHost -Force -ErrorAction SilentlyContinue; "
-                f"$g='{loc}\\engines\\claude_cage\\resources\\cage.exe'; if(Test-Path $g){{& $g stop *>$null}}; Start-Sleep 1; "
+                f"$g='{loc}\\engines\\claude_cage\\resources\\cage.exe'; if(Test-Path $g){{$env:CLAUDE_CAGE_CONFIG='{str(_vm_config()).replace(chr(39), chr(39) * 2)}'; & $g stop *>$null}}; Start-Sleep 1; "
                 f"$x='{str(exe_path).replace(chr(39), chr(39) * 2)}'; if(Test-Path $x){{$q=Start-Process $x -ArgumentList '--proxy-reset','--stop' -PassThru -WindowStyle Hidden; [void]$q.WaitForExit(20000)}}; "
                 f"$bp=\\\"$env:APPDATA\\RouterPanel\\isolation\\ai_shortcut_backups.json\\\"; if(Test-Path $bp){{try{{$sh=New-Object -ComObject WScript.Shell; $o=ConvertFrom-Json (Get-Content -Raw -Encoding UTF8 $bp); foreach($p in $o.PSObject.Properties){{if(Test-Path $p.Name){{$s=$sh.CreateShortcut($p.Name); if($p.Value.target){{$s.TargetPath=$p.Value.target; $s.Arguments=[string]$p.Value.args; if($null -ne $p.Value.dir -and $p.Value.dir){{$s.WorkingDirectory=[string]$p.Value.dir}}; if($null -ne $p.Value.icon){{$s.IconLocation=[string]$p.Value.icon}}; $s.Save()}}}}}}}}catch{{}}}}; "
                 f"$cp=\\\"$env:APPDATA\\RouterPanel\\isolation\\chrome_prefs_backup.json\\\"; if(Test-Path $cp){{try{{$co=ConvertFrom-Json (Get-Content -Raw -Encoding UTF8 $cp); foreach($pr in $co.PSObject.Properties){{$pp=[string]$pr.Value.path; if($pp -and (Test-Path $pp)){{$d=ConvertFrom-Json (Get-Content -Raw -Encoding UTF8 $pp); if($d.intl){{if($null -ne $pr.Value.accept_languages){{$d.intl.accept_languages=$pr.Value.accept_languages}}; if($null -ne $pr.Value.selected_languages){{$d.intl.selected_languages=$pr.Value.selected_languages}}}}; ($d|ConvertTo-Json -Depth 32 -Compress)|Set-Content -Path $pp -Encoding UTF8}}}}}}catch{{}}}}; "
                 f"Remove-Item \\\"$env:APPDATA\\RouterPanel\\exit_region_env.json\\\" -Force -ErrorAction SilentlyContinue; "
-                f"$d='{loc}'; foreach($n in '_internal','engines','RouterPanel.exe','*.ico'){{Remove-Item (Join-Path $d $n) -Recurse -Force -ErrorAction SilentlyContinue}}; "
+                f"$d='{loc}'; Get-Process|Where-Object{{$_.Path -and $_.Path.StartsWith($d+'\\',5)}}|Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 1; foreach($n in '_internal','engines','RouterPanel.exe','*.ico'){{Remove-Item (Join-Path $d $n) -Recurse -Force -ErrorAction SilentlyContinue}}; "
                 f"if((Test-Path $d) -and -not (Get-ChildItem $d -Force)){{Remove-Item $d -Force}}; "
                 f"Remove-Item \\\"$([Environment]::GetFolderPath('Desktop'))\\{APP_NAME}.lnk\\\" -Force -ErrorAction SilentlyContinue; "
                 f"Remove-Item \\\"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\{APP_NAME}.lnk\\\" -Force -ErrorAction SilentlyContinue; "
                 f"Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'GuardlineStatus' -ErrorAction SilentlyContinue; "
                 f"$rk='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'; foreach($v in (Get-ItemProperty $rk).PSObject.Properties){{if($v.Name -like 'Mozilla-*' -and ([string]$v.Value).Contains($d+'\\engines\\')){{Remove-ItemProperty $rk -Name $v.Name -ErrorAction SilentlyContinue}}}}; "
+                f"Remove-Item 'HKCU:\\Software\\Classes\\AppUserModelId\\Guardline.RouterPanel.v5' -Force -ErrorAction SilentlyContinue; "
                 f"Remove-Item 'HKCU:\\{UNINSTALL_KEY}' -Force -ErrorAction SilentlyContinue\""
             )
             winreg.SetValueEx(k, "UninstallString", 0, winreg.REG_SZ, uninst)
@@ -509,6 +511,21 @@ def _desktop_dir() -> Path:
     return Path.home() / "Desktop"
 
 
+def _vm_config() -> Path:
+    """虚拟机设置文件的位置，规则与面板的 guardline_vm_common.cage_config_path 相同。"""
+    home = Path.home().resolve()
+    std = home / ".claude-cage" / "config.json"
+    if " " not in str(home):
+        return std
+    try:
+        if json.loads((std.parent / "initialization.json").read_text("utf-8")).get("completed"):
+            return std
+    except Exception:
+        pass
+    alt = Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "Guardline" / ("vm-" + hashlib.sha1(str(home).lower().encode("utf-8")).hexdigest()[:8])
+    return alt / ".claude-cage" / "config.json"
+
+
 def _stop_vm_gently(install_dir: Path, progress_cb=None) -> None:
     """要换虚拟机组件、而虚拟机还开着：先正常关机。直接结束进程等于拔电源，可能弄坏里面的数据。"""
     eng = install_dir / "engines" / "claude_cage"
@@ -518,12 +535,12 @@ def _stop_vm_gently(install_dir: Path, progress_cb=None) -> None:
         want = str(json.loads((BUNDLED_ENGINES_DIR / "manifest.json").read_text("utf-8")).get("claude_cage", {}).get("version") or "")
         if not exe.is_file() or old == want:
             return
-        base = Path(os.environ.get("USERPROFILE") or Path.home()) / ".claude-cage"
+        base = _vm_config().parent
         if not any(base.glob("state/lima/*/qemu.pid")):
             return
         if progress_cb:
             progress_cb(4, "正在关闭虚拟机", "数据完整保留，约需十余秒")
-        subprocess.run([str(exe), "stop"], cwd=str(eng), stdin=subprocess.DEVNULL, capture_output=True,
+        subprocess.run([str(exe), "stop"], cwd=str(eng), env={**os.environ, "CLAUDE_CAGE_CONFIG": str(_vm_config())}, stdin=subprocess.DEVNULL, capture_output=True,
                        creationflags=0x08000000, timeout=75)
     except Exception:
         pass

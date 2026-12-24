@@ -41,7 +41,7 @@ from pathlib import Path
 import paramiko
 
 from audit_client import AuditClient, pw_fingerprint
-from local_monitor import LocalNetMonitor
+from local_monitor import LocalNetMonitor, bundle_ca, default_next_hop
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
@@ -51,10 +51,14 @@ if IS_MAC and "SSL_CERT_FILE" not in os.environ:
         if _ca.is_file():
             os.environ["SSL_CERT_FILE"] = str(_ca)
             break
+elif IS_WIN and (HERE / "cacert.pem").is_file():
+    bundle_ca(HERE / "cacert.pem")
 
 from claude_tools_bridge import ClaudeToolsBridge
 from guardline_vm import GuardlineVM
 from repair_center import RepairCenter
+from net_portal import PortalCenter
+from guardline_vm_net import pick_egress
 from float_hud import FloatHudController
 from guardline_vm_theme import _derive_single_variant_theme
 from isolation_data import QuietServer, plain_err
@@ -4800,6 +4804,8 @@ fi
             }
 
     repair_alert_fn = None   # 修复中心发现的问题，由界面层填入
+    portal_fn = None         # 公共网络认证的进度，由界面层填入
+    live_fn = None           # 独立环境、本机环境是否在运行，由界面层填入
 
     def snapshot(self):
         return self.snapshot_delta(0, 0, "", True)
@@ -4855,6 +4861,8 @@ fi
             "logged_in": self._router is not None,
             "slow_seq": self._slow_seq,
             "repair_alert": self.repair_alert_fn() if self.repair_alert_fn else None,
+            "portal": self.portal_fn() if self.portal_fn else None,
+            "env_live": self.live_fn() if self.live_fn else None,
         }
         with self._lock:
             if not (self._slow and self._fast):
@@ -7454,6 +7462,26 @@ rm -rf "$PD"
 
 
 # ================================================================== 界面桥接（pywebview）
+def _pid_alive(pid: int) -> bool:
+    """进程是否还在。直接问系统，不启动任何小程序。"""
+    try:
+        if IS_WIN:
+            k = ctypes.windll.kernel32
+            k.OpenProcess.restype = ctypes.c_void_p
+            h = k.OpenProcess(0x00100000, False, int(pid))
+            if not h:
+                return False
+            try:
+                return k.WaitForSingleObject(ctypes.c_void_p(h), 0) == 0x102
+            finally:
+                k.CloseHandle(ctypes.c_void_p(h))
+        # 刚退出还没回收的进程用 kill(0) 查仍算“在”，所以改查它的程序路径
+        buf = ctypes.create_string_buffer(4096)
+        return ctypes.CDLL("/usr/lib/libproc.dylib").proc_pidpath(int(pid), buf, 4096) > 0
+    except Exception:
+        return False
+
+
 class Api:
     def __init__(self, backend):
         self._b = backend
@@ -7479,6 +7507,13 @@ class Api:
         self._repair = RepairCenter(self, APP_DIR, HERE)
         self._repair.on_alert = lambda t, d: self.cage_notice(t, d + "可在“修复中心”处理。", True)
         self._b.repair_alert_fn = self._repair.alert
+        self._portal = PortalCenter(self._b, self, APP_DIR, HERE, ICON)   # 公共网络网页认证
+        self._b.portal_fn = self._portal.ui
+        self._geo_mem: dict = {}      # 每条线路自己的出口所在地
+        self._geo_busy: dict = {}
+        self._env_live: dict = {"vm": False, "br": False, "route": None}
+        self._live_stop = threading.Event()
+        self._b.live_fn = lambda: self._env_live
         self.cfg_recovered = bool(CFG_RECOVERED)
         self.version_text = "v3.4.8"
         self._hud = FloatHudController(
@@ -7779,6 +7814,8 @@ class Api:
         if blk:
             return blk
         res = self._b.connect_bridge(ssid, band, encryption, password, save_profile)
+        if res.get("ok"):
+            self._portal.on_connect()
         pw_tag = "已存凭据" if password == "__USE_SAVED__" else pw_fingerprint(password)
         self._b._audit.log_event(
             "network",
@@ -8244,12 +8281,58 @@ class Api:
         router_online = bool(self._b._router is not None and self._b._status == "online" and self._b._fast is not None)
         gate = str(f.get("gate") or "").strip()
         ipg = f.get("ipguard") or {}
+        hop = default_next_hop()
         return {
             "core_on": core_on,
             "core_port": core_port,
+            "hop": hop,
             "router_online": router_online,
-            "router_blocked": bool(router_online and (gate == "closed" or ipg.get("locked") or ipg.get("mismatch"))),
+            "router_via": bool(router_online and hop and hop == self._device_ip()),   # 本机流量确实交给这台设备
+            "router_gate": gate,
+            "router_blocked": bool(router_online and (gate in ("closed", "checking") or ipg.get("locked") or ipg.get("mismatch"))),
+            "router_ready": bool(router_online and f.get("clash_conn") is not None and gate in ("open", "none", "")),
         }
+
+    _dev_ip = ("", "")
+
+    def _device_ip(self) -> str:
+        host = str((self._b._active_creds() or {}).get("host") or "").strip()
+        if host and self._dev_ip[0] != host:
+            try:
+                self._dev_ip = (host, socket.gethostbyname(host))
+            except OSError:
+                return ""
+        return self._dev_ip[1] if host else ""
+
+    def _geo_of(self, line: str, key: tuple, port: int = 0, probe: bool = False) -> dict:
+        """某条线路的出口所在地。主检测正好走这条线路就用它的结果；不是就单独核实（后台进行，不耽误连接）。
+
+        查询网站偶尔没回应时，10 分钟内核实过的继续有效；换了网关、换了代理就是另一条线路，要重新核实。
+        """
+        iso, now = self._b._isolation, time.monotonic()
+        c, via = iso._machine_exit_cache, iso._machine_exit_via
+        main = ("direct", iso._machine_exit_hop) if via == "direct" else ("core",) if via.startswith("builtin_core") else ("px", via)
+        if c and via and c.get("country"):
+            self._geo_keep(main, c, now)
+        g = self._geo_mem.get(key) or {}
+        if probe and key != main and now - g.get("at", -1e9) > 60 and now - self._geo_busy.get(key, -1e9) > 8:
+            self._geo_busy[key] = now
+
+            def _run():
+                d = iso.exit_geo_via(port)
+                if d and (key[0] != "direct" or default_next_hop() == key[1]):     # 核实期间换了网络，结果作废
+                    self._geo_keep(key, d, time.monotonic())
+
+            threading.Thread(target=_run, name="gl-line-geo", daemon=True).start()
+        return g if now - g.get("at", -1e9) < 600 else {}
+
+    def _geo_keep(self, key: tuple, c: dict, at: float) -> None:
+        reg = c.get("region") if isinstance(c.get("region"), dict) else {}
+        if len(self._geo_mem) > 24:
+            self._geo_mem.clear()
+        self._geo_mem[key] = {"cc": str(c.get("country") or "").upper(), "label": str(reg.get("label") or c.get("country") or ""),
+                              "tz": str(reg.get("timezone") or c.get("timezone") or ""), "lang": str(reg.get("language") or "en-US"),
+                              "ip": str(c.get("ip") or ""), "hop": key[1] if key[0] == "direct" else "", "at": at}
 
     def _build_cage_egress_state(self) -> dict:
         live = self._cage_egress_live()
@@ -8316,17 +8399,39 @@ class Api:
                 pass
         if not iana_tz:
             iana_tz = "UTC"
-        eff_px = {}
+        iso, eff_px = self._b._isolation, {}
         try:
-            eff_px = self._b._isolation.resolve_effective_proxy() or {}
+            eff_px = iso.resolve_effective_proxy() or {}
         except Exception:
             eff_px = {}
+        if not eff_px.get("has_proxy") and sys_px_host:      # 用户选了“不用代理”，但系统代理仍开着
+            eff_px = {"source": "system_proxy", "has_proxy": True, "host": sys_px_host, "port": sys_px_port,
+                      "scheme": "socks5" if sys_px_scheme.startswith("socks") else "http"}
+        if eff_px.get("source") == "system_proxy" and str(eff_px.get("host")) in ("127.0.0.1", "localhost", "::1"):
+            try:                                             # 系统代理开着，但代理软件可能已经退出
+                socket.create_connection((eff_px["host"], int(eff_px["port"])), timeout=0.2).close()
+            except OSError:
+                eff_px = {**eff_px, "reachable": False}
+        doc = {**live, "effective_proxy": eff_px}
+        geo: dict = {}
+        try:
+            geo["direct"] = self._geo_of("direct", ("direct", live["hop"]), 0, live["router_via"] and live["router_ready"] and not live["router_blocked"])
+            if core_on:
+                geo["core"] = self._geo_of("core", ("core",), core_port, True)
+            if eff_px.get("has_proxy"):
+                geo["px"] = self._geo_of("px", ("px", iso.proxy_id(eff_px)))
+        except Exception:
+            pass
+        doc["geo"] = geo
+        doc["geo_wait"] = not iso._machine_exit_cache and time.monotonic() - iso._exit_fail_m > 20.0
+        way = pick_egress(doc, self._cage._socks_bridge.port if getattr(self, "_cage", None) else 0)
+        g = geo.get(way["line"]) or {}
+        if g.get("cc") and g["cc"] != cc:                    # 实际走的线路和主检测的不是同一个地区：以实际走的为准
+            cc, exit_ip, exit_label = g["cc"], g["ip"], g["label"]
+            if str((iso._build_region_sync_payload() or {}).get("mode") or "auto") != "manual":
+                iana_tz, lang = g["tz"] or iana_tz, g["lang"]
         return {
-            **live,
-            "effective_proxy": eff_px,
-            "sys_proxy_host": sys_px_host,
-            "sys_proxy_port": sys_px_port,
-            "sys_proxy_scheme": sys_px_scheme,
+            **doc,
             "country_code": cc,
             "exit_ip": exit_ip,
             "exit_label": exit_label,
@@ -8334,6 +8439,61 @@ class Api:
             "lang": lang,
             "browser_env": self._cage_browser_env(),
         }
+
+    # ---------- 独立环境、本机环境是否在运行；独立环境的线路切换
+    def start_live_watch(self) -> None:
+        threading.Thread(target=self._live_loop, name="gl-env-live", daemon=True).start()
+
+    def _live_loop(self) -> None:
+        """每 2 秒看一次，任何页面上的“运行中”标记都跟着变。
+
+        平时只确认已知的进程还在不在；只有可能刚打开、或已知的进程都没了，才完整查一遍，不反复查。
+        """
+        iso, pids, scan_at, way0, pend = self._b._isolation, [], time.monotonic() - 45.0, None, None
+        first, run, run_at = True, None, 0.0
+        while not self._live_stop.wait(2.0):
+            try:
+                now = time.monotonic()
+                vm = self._cage.live_on()
+                if not vm:
+                    run = None
+                elif now - run_at > 6:                          # 控制程序在、虚拟机本体关没关，每 6 秒问一次
+                    run_at, run = now, self._cage.live_run()
+                pids = [p for p in pids if _pid_alive(p)]
+                was = self._env_live["br"]
+                if (was and not pids) or (iso._br_seen > scan_at and not pids) or (pids and now - scan_at > 60) or (first and now - scan_at > 60):
+                    first, scan_at = False, now
+                    pids = iso.browser_pids()
+                route = self._env_live["route"]
+                mode = ""
+                if not vm:
+                    way0 = pend = None
+                else:
+                    way = self._cage.egress_now()
+                    mode = way["mode"]
+                    if way["why"] not in ("geo_wait", "router_checking"):     # 正在核实只是过渡，不算换线路
+                        cur = (way["mode"], way["why"])
+                        if way0 is None:
+                            way0 = cur
+                        elif cur == way0:
+                            pend = None
+                        elif pend != cur:
+                            pend = cur                                         # 连续两次都一样才算数，不因瞬间抖动提醒
+                        else:
+                            way0, pend = cur, None
+                            route = self._route_changed(way)
+                self._env_live = {"vm": vm, "run": run, "br": bool(pids), "route": route, "way": mode}
+            except Exception as e:
+                print(f"[live] {type(e).__name__}: {str(e)[:120]}")
+                self._live_stop.wait(8.0)
+
+    def _route_changed(self, way: dict) -> dict:
+        bad = way["mode"] == "blocked"
+        text = f"{way['label']}，独立环境已停止联网。" if bad else f"独立环境的线路已切换：{way['label']}"
+        self._b._audit.log_event("system", "warn" if bad else "info", "cage_route", text)
+        if not self.panel_showing():
+            self.cage_notice("独立环境网络已拦截" if bad else "独立环境线路已切换", text, bad)
+        return {"id": int(time.time() * 1000), "bad": bad, "why": way["why"], "text": text}
 
     def _cage_browser_env(self) -> dict:
         """环境空间当前浏览器的地区设置：fixed = 用户选了固定地区，auto = 自动跟随出口 IP。"""
@@ -8382,7 +8542,7 @@ class Api:
         return res
 
     def cage_sync_guardline(self, force_bridge=True):
-        res = self._cage.sync_guardline_env(force_select_bridge=bool(force_bridge))
+        res = self._no_egress_help(self._cage.sync_guardline_env(force_select_bridge=bool(force_bridge)))
         if res.get("ok"):
             self._b._audit.log_event("user_op", "info", "cage_sync_guardline", "重新连接虚拟机网络")
         return res
@@ -8393,7 +8553,7 @@ class Api:
         return {"ok": True, "guide_accepted": bool(dont_auto_pop)}
 
     def cage_start(self):
-        res = self._cage.start_embedded()
+        res = self._no_egress_help(self._cage.start_embedded())
         if res.get("ok"):
             self._b._audit.log_event("user_op", "info", "cage_start", "启动 Guardline 虚拟机")
         return res
@@ -8419,7 +8579,35 @@ class Api:
         return {"ok": True, "shown": True}
 
     def cage_boot(self):
-        return self._cage.vm_boot()
+        return self._no_egress_help(self._cage.vm_boot())
+
+    def _no_egress_help(self, res: dict) -> dict:
+        """没有可用出口时，说明原因和下一步该做什么。"""
+        if not res.get("no_egress"):
+            return res
+        why, live = res.get("why"), self._cage_egress_live()
+        login, proxy = ["login", "登录设备"], ["coreproxy", "打开本机代理"]
+        has_sub = bool(self._core is not None and (self._core.state or {}).get("profile_name"))
+        if why == "router_closed":
+            text, acts = "设备检测到出口与设定不一致，已停止联网。请在“面板总览”核对出口，恢复正常后再启动。", [["overview", "查看设备状态"]]
+        elif why == "router_checking":
+            text, acts = "设备正在核验出口，通常数秒内完成，请稍后重试。", [["retry", "重新检测"]]
+        elif why == "proxy_cn":
+            text, acts = "独立环境需要经由海外出口联网。请在代理软件中更换其他地区的节点后重试。", [proxy, ["retry", "重新检测"]]
+        elif why == "proxy_down":
+            text, acts = "已设置代理，但对应的代理软件没有运行。请启动该软件；不再使用时，可在“修复中心”清除代理设置，或在“本机环境”的“代理设置”中改为自动选择。", [["repair", "打开修复中心"], proxy]
+        elif why == "geo_wait":
+            text, acts = "暂时无法核实出口所在地，当前节点可能不可用。请更换节点或稍后重试。", [proxy, ["retry", "重新检测"]]
+        else:
+            text = "独立环境需要通过设备节点或本机代理联网。"
+            if live["router_online"] and not live["router_via"]:
+                text += "设备已登录，但此电脑的网络没有经过该设备，请连接设备的 Wi‑Fi 或网线。"
+            elif live["router_online"]:
+                text += "设备已登录，但设备上没有可用节点，请检查订阅与节点。"
+            text += "本机代理已导入订阅，启动后即可使用。" if has_sub and not live["core_on"] else "" if live["router_online"] else "请登录设备，或启动本机代理后重试。"
+            acts = [["overview", "查看设备状态"] if live["router_online"] else login, proxy]
+        res["help"] = {"title": "无法核实出口所在地" if why == "geo_wait" else res.get("error") or "没有可用的出口", "text": text, "acts": acts}
+        return res
 
     def cage_enable_virtualization(self):
         res = self._cage.enable_virtualization()
@@ -8729,6 +8917,7 @@ class Api:
         if not self._win:
             return True
         try:
+            self._portal.shutdown()
             self._hud.destroy()
         except Exception:
             pass
@@ -8778,6 +8967,53 @@ class Api:
             return env_p
         nav = norm_nav_order(self._b._cfg.get("nav_order"))
         return nav[0] if nav else "config"
+
+    # ---- 公共网络认证 ----
+    def portal_open(self, addr=""):
+        blk = self._require_privacy()
+        return blk or self._portal.open(str(addr or ""))
+
+    def portal_check(self):
+        return self._portal.check()
+
+    def portal_cancel(self):
+        return self._portal.cancel()
+
+    def panel_showing(self) -> bool:
+        """面板窗口正显示在屏幕上（没有收进托盘、没有最小化）。"""
+        got = [False]
+
+        def _ask():
+            w = self._win.native
+            if IS_MAC:
+                got[0] = bool(w.isVisible() and not w.isMiniaturized())
+            else:
+                from System.Windows.Forms import FormWindowState
+                got[0] = bool(w.Visible and w.WindowState != FormWindowState.Minimized)
+
+        try:
+            self._gui_call(_ask)
+            if IS_MAC:
+                time.sleep(0.3)
+        except Exception:
+            pass
+        return got[0]
+
+    def raise_window(self, hwnd: int):
+        _raise_window(hwnd)
+
+    def theme_state(self) -> dict:
+        return self._build_cage_theme_state()
+
+    def system_proxy_on(self) -> bool:
+        try:
+            from local_monitor import _system_proxy
+            return bool(_system_proxy().get("enabled"))
+        except Exception:
+            return False
+
+    def save_config(self):
+        save_cfg(self._b._cfg)
 
     # ---- 修复中心 ----
     def repair_items(self):
@@ -10628,6 +10864,10 @@ def run_gui(start_hidden: bool = False):
     if IS_WIN:
         try:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Guardline.RouterPanel.v5")
+            import winreg      # 系统通知上显示正式名称与图标，不显示内部编号
+            with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, r"Software\Classes\AppUserModelId\Guardline.RouterPanel.v5", 0, winreg.KEY_SET_VALUE) as k:
+                winreg.SetValueEx(k, "DisplayName", 0, winreg.REG_SZ, "Guardline Status")
+                winreg.SetValueEx(k, "IconUri", 0, winreg.REG_SZ, str(HERE / "icon.png"))
         except Exception:
             pass
     backend = Backend()
@@ -10642,6 +10882,8 @@ def run_gui(start_hidden: bool = False):
     backend.bind_account_guard(None, lambda: api._core)
     if is_single:
         api._repair.start_watch()
+        api._portal.start()
+        api.start_live_watch()
     if IS_WIN:   # 兼容显示模式：界面不用显卡绘制。重新启动的面板会继承旧参数，所以关掉时也要清一次
         _wa = [x for x in os.environ.pop("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "").split() if x != "--disable-gpu"]
         if backend._cfg.get("ui_soft"):
@@ -10740,8 +10982,8 @@ def run_gui(start_hidden: bool = False):
             if core is not None:
                 core.shutdown()  # 停止内核并恢复系统代理
 
-        for step in ((_core_down, api._hud.destroy, api._cage.shutdown, api._cleanup_tray, backend.shutdown) if IS_MAC
-                     else (api._hud.destroy, api._cage.shutdown, _core_down, api._cleanup_tray, backend.shutdown)):
+        for step in ((_core_down, api._portal.shutdown, api._hud.destroy, api._cage.shutdown, api._cleanup_tray, backend.shutdown) if IS_MAC
+                     else (api._portal.shutdown, api._hud.destroy, api._cage.shutdown, _core_down, api._cleanup_tray, backend.shutdown)):
             try:
                 step()
             except Exception as e:

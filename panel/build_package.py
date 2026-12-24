@@ -268,6 +268,11 @@ def _build_in(BUILD: Path):
     has_adm_dat = copy_private_asset(".admin_key.dat", admin_key_dat)
     rpc_cap_dat = BUILD / "rpc_capsule.dat"
     has_rpc_cap = copy_private_asset(".rpc_capsule.dat", rpc_cap_dat)
+    portal_dat = BUILD / "portal_capsule.dat"
+    has_portal = copy_private_asset(".portal_capsule.dat", portal_dat)
+    import certifi                                      # 根证书：新装的 Windows 缺很多，见 local_monitor.bundle_ca
+    ca_pem = BUILD / "cacert.pem"
+    shutil.copy2(certifi.where(), ca_pem)
 
     native_pyds = compile_native_pyds(
         BUILD,
@@ -290,6 +295,8 @@ def _build_in(BUILD: Path):
             ("webview_guard", HERE / "webview_guard.py"),
             ("repair_sys", HERE / "repair_sys.py"),
             ("repair_center", HERE / "repair_center.py"),
+            ("net_portal", HERE / "net_portal.py"),
+            ("net_portal_dev", HERE / "net_portal_dev.py"),
             ("isolation_hub", HERE / "isolation_hub.py"),
             ("isolation_data", HERE / "isolation_data.py"),
             ("mihomo_core", MIHOMO_CORE_DIR / "mihomo_core.py"),
@@ -310,6 +317,8 @@ def _build_in(BUILD: Path):
             f"{ui_dat};.",
             *([f"{admin_key_dat};."] if has_adm_dat else []),
             *([f"{rpc_cap_dat};."] if has_rpc_cap else []),
+            *([f"{portal_dat};."] if has_portal else []),
+            f"{ca_pem};.",
             f"{HERE / 'isolation_browser_start.html'};.",
             f"{HERE / 'claude_env_guide.html'};.",
             *[
@@ -355,6 +364,8 @@ def _build_in(BUILD: Path):
             "--hidden-import", "webview_guard",
             "--hidden-import", "repair_sys",
             "--hidden-import", "repair_center",
+            "--hidden-import", "net_portal",
+            "--hidden-import", "net_portal_dev",
             "--hidden-import", "plistlib",
             "--hidden-import", "http.client",
             "--hidden-import", "http.cookiejar",

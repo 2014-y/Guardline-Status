@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -118,8 +119,15 @@ class VMHostMixin:
         try:
             doc = json.loads((self._config_path().parent / "environment-storage.json").read_text("utf-8", "replace"))
             d = str(doc.get("directory") or "").strip()
-            return Path(d) if d and Path(d).is_dir() else None
+            if d and Path(d).is_dir():
+                return Path(d)
         except Exception:
+            pass
+        # 用默认位置时组件不写上面这个文件：看默认文件夹里有没有装好的虚拟机
+        try:
+            state = self._config_path().parent / "state"
+            return state if any(p.is_dir() for p in (state / "lima").glob("claude-cage-*")) else None
+        except OSError:
             return None
 
     @staticmethod
@@ -283,6 +291,8 @@ class VMHostMixin:
         """返回 same / applied / pending / unavailable。虚拟机正在运行时不打断，只标记“下次启动生效”。"""
         if not self._is_controller_alive()[0]:
             return ""  # 控制器没在运行：不能为了同步设置把虚拟机拉起来
+        if self._vm_first_run() and not self._core_up():
+            return "unavailable"  # 安装引导期间核心还没就绪：改设置会联网核验，必然失败
         want = self._want_guest_region(self._env_browser())
         ok, cur = self._call_live_controller_api("/api/settings", None, timeout=10.0)
         if not ok or not isinstance(cur, dict):
@@ -311,6 +321,36 @@ class VMHostMixin:
         except Exception:
             done = False
         return not (done and self._is_vm_storage_initialized(prof))
+
+    def _core_up(self) -> bool:
+        """虚拟机的代理核心是否在监听。只连一次本机端口。"""
+        try:
+            port = int(json.loads((self._config_path().parent / "proxy" / "sources.json").read_text("utf-8")).get("port") or 0)
+            socket.create_connection(("127.0.0.1", port), timeout=1.0).close()
+            return True
+        except Exception:
+            return False
+
+    def _keep_core_bg(self) -> None:
+        """第一次使用时，控制程序初始化后会自己重启一次，刚启动的代理核心会一起停止；核实并补启动。
+
+        装好以后不用管：开机任务自己会启动核心，两边同时操作会互相占用文件，导致开机失败。
+        """
+        if not self._vm_first_run():
+            return
+
+        def _run():
+            for wait in (1.0, 2.0, 4.0, 8.0, 15.0):
+                time.sleep(wait)
+                if not (self._running and self._is_controller_alive()[0] and self._vm_first_run()):
+                    return
+                if self._is_bridge_selected() and not self._core_up():
+                    ok, st = self._ctl_get("/api/status?view=runtime", 4.0)
+                    if ok and isinstance(st, dict) and (st.get("job") or {}).get("running"):
+                        continue
+                    self._run_cage_json(["proxy-start"], timeout=25.0)
+
+        threading.Thread(target=_run, name="gl-cage-core", daemon=True).start()
 
     def _boot_vm_bg(self) -> bool:
         """用户点了“启动”或“开机”：控制程序起来后接着把虚拟机开起来。返回是否需要等开机。"""
@@ -347,13 +387,26 @@ class VMHostMixin:
             time.sleep(0.6)
         return st
 
+    def _boot_core_busy(self) -> bool:
+        """开机任务刚开始就因为代理核心的文件被占用而失败：返回 True，由调用方再开一次。"""
+        end = time.monotonic() + 12.0
+        while self._running and time.monotonic() < end:
+            time.sleep(1.0)
+            ok, d = self._ctl_get("/api/status?view=runtime", 4.0)
+            job = (d.get("job") or {}) if ok and isinstance(d, dict) else {}
+            if not job or job.get("kind") != "start":
+                continue
+            if not job.get("running"):
+                return not job.get("canceled") and not d.get("vm_running") and "代理核心" in str(job.get("error") or "")
+        return False
+
     def _boot_vm(self) -> str:
         """成功交给虚拟机去开机返回空字符串，否则返回原因。"""
         try:
             self._follow_state = self._follow_env_browser()
         except Exception:
             self._follow_state = "unavailable"
-        msg = ""
+        msg, again = "", True
         for _ in range(4):
             st = self._boot_wait_idle(45.0)
             if not self._running:
@@ -367,7 +420,10 @@ class VMHostMixin:
                 return ""
             ok, res = self._call_live_controller_api("/api/start", {}, timeout=30.0)
             if ok:
-                return ""
+                if not again or not self._boot_core_busy():
+                    return ""
+                again = False
+                continue
             msg = str(res or "")
             if not msg.startswith("http_409"):
                 break
@@ -378,6 +434,9 @@ class VMHostMixin:
         """虚拟机没开起来时，用户点“开机”或“再试一次”。"""
         if not self._running:
             return {"ok": False, "error": "请先点“启动”。"}
+        way = self.egress_ready()
+        if way["mode"] == "blocked":
+            return {"ok": False, "no_egress": True, "why": way["why"], "error": way["label"]}
         return {"ok": True, "booting": self._boot_vm_bg()}
 
     def _follow_env_browser_bg(self) -> None:
