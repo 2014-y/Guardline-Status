@@ -109,7 +109,7 @@
 | :--- | :--- | ---: |
 | **Windows** 10 / 11（64 位） | [`Guardline-Status-v3.4.8-Setup.exe`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-v3.4.8-Setup.exe) | 883 MB |
 | **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.8-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-macOS-v3.4.8-Universal2.dmg) | 801 MB |
-| **浏览器插件**（可选，适用于 Chrome / Edge） | [在版本发布页下载](https://github.com/2014-y/Guardline-Status/releases/latest) | 约 80 KB |
+| **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.0.zip`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Claude-Region-Plugin-v2.2.0.zip) | 82 KB |
 
 安装包已内置全部组件，体积较大属正常现象。面板已包含浏览器插件，通常无需单独安装。
 
