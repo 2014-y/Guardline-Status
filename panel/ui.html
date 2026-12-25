@@ -2014,6 +2014,26 @@ html[data-theme] .nav-item.active::before{background:var(--nav-on);box-shadow:va
 .main{margin-bottom:0}
 .main .page{padding-bottom:11px !important}
 .app-shell{position:relative}
+/* 启动页：窗口较高时各卡片一起撑到底边，不在下面留一截空白；窗口较矮时照常滚动 */
+#cageWelcomeStage > .vm-hero{flex:1 0 auto}
+#cageWelcomeStage > .vm-two{flex:5 0 auto}
+#cageWelcomeStage > .steps{flex:1.4 0 auto}
+#cageWelcomeStage > .steps > .step{display:flex;flex-direction:column;justify-content:center}
+#cageWelcomeStage > .steps + div{flex:1.4 0 auto;display:flex;flex-direction:column}
+#cageWelcomeStage > .steps + div > .tips{flex:1 0 auto}
+#cageWelcomeStage .vm-box{display:flex;flex-direction:column}
+#cageWelcomeStage .vm-box > .vm-hd{flex:none}
+#cageWelcomeStage .vm-box > .vm-hd + div{flex:1 0 auto;display:flex;flex-direction:column}
+#cageWelcomeStage .vm-box > .vm-hd + div > .vm-row{flex:1 0 auto}
+/* 运行后的首页总览同理；项目列表条数不定，只撑开卡片，不拉大行距 */
+#cageHomeStage > .vm-apps{flex:3 0 auto}
+#cageHomeStage > .vm-two{flex:4 0 auto}
+#cageHomeStage > .vm-two + div{flex:1.4 0 auto;display:flex;flex-direction:column}
+#cageHomeStage > .vm-two + div > .tips{flex:1 0 auto}
+#cageHomeStage .vm-box{display:flex;flex-direction:column}
+#cageHomeStage .vm-box > .vm-hd{flex:none}
+#cageHomeStage .vm-box > .vm-hd + div:not([id]){flex:1 0 auto;display:flex;flex-direction:column}
+#cageHomeStage .vm-box > .vm-hd + div:not([id]) > .vm-row{flex:1 0 auto}
 #cageHomeStage .vm-hero{padding:11px 18px}
 #cageHomeStage .vm-row{min-height:36px}
 #ccb-pane-quick{gap:10px}
