@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 VM_NAME = "Guardline 虚拟机"
 
@@ -319,8 +320,8 @@ _JS = r"""
   const S = @@STATE@@, KEY = 'gl-skin';
   const W = @@WORDS@@, NAME = @@NAME@@;
   let cur = S;
-  if (S.boot) { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.css && v.rev === S.rev) cur = Object.assign({}, S, { css: v.css, mode: v.mode, blur: v.blur }); } catch (_) {} }
-  else { try { localStorage.setItem(KEY, JSON.stringify({ css: S.css, mode: S.mode, blur: S.blur, rev: S.rev })); } catch (_) {} }
+  if (S.boot) { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.css && v.rev === S.rev && v.at > S.born) cur = Object.assign({}, S, { css: v.css, mode: v.mode, blur: v.blur }); } catch (_) {} }
+  else { try { localStorage.setItem(KEY, JSON.stringify({ css: S.css, mode: S.mode, blur: S.blur, rev: S.rev, at: Date.now() })); } catch (_) {} }
 
   const paint = () => {
     const root = document.documentElement; if (!root) return false;
@@ -508,7 +509,22 @@ _JS = r"""
     tailscale: () => btn('.sidebar-navigation .lucide-network'),
     settings: () => btn('.sidebar-footer-actions .lucide-settings'),
   };
-  const on = e => !!e && (e.classList.contains('selected') || e.getAttribute('aria-current') === 'page' || !!e.closest('.account-desktop-row.active,.selected'));
+  // 有多个账号时，工作台把“浏览器”“Claude 桌面版”换成只能展开、收起的分组，真正的入口在分组的列表里
+  const groupOf = e => e && e.hasAttribute('aria-expanded') ? e.closest('.account-desktop-nav') : null;
+  const rowsOf = g => [...g.querySelectorAll('.account-desktop-list .account-desktop-row > .sidebar-link')];
+  const nameOf = b => ((b.querySelector('.account-desktop-label') || b).textContent || '').trim();
+  const usedRow = {};   // 每个分组上次打开的是哪一个
+  // 该打开哪一个：正在显示的 → 上次用的 → 已在运行的 → 第一个
+  const pickRow = (k, rows) => rows.find(b => b.parentElement.classList.contains('active')) || rows.find(b => usedRow[k] && nameOf(b) === usedRow[k]) || rows.find(b => b.querySelector('.account-desktop-status')) || rows[0];
+  const openRow = async (k, e) => {
+    if (e.getAttribute('aria-expanded') !== 'true') e.click();
+    for (let n = 0; n < 40; n++) {
+      const g = groupOf(FIND[k]()), b = g && pickRow(k, rowsOf(g));
+      if (b && !b.disabled) { usedRow[k] = nameOf(b); b.click(); return; }
+      await wait(50);
+    }
+  };
+  const on = e => !!e && (!!(groupOf(e) && groupOf(e).querySelector('.account-desktop-row.active')) || e.classList.contains('selected') || e.getAttribute('aria-current') === 'page' || !!e.closest('.account-desktop-row.active,.selected'));
   const ready = () => !!q('.workbench-shell');
   const near = c => { const e = q('.status-bar ' + c); return e ? (e.closest('button') || e.parentElement).textContent.replace(/\s+/g, ' ').trim() : ''; };
   const info = () => ({
@@ -534,8 +550,10 @@ _JS = r"""
   setTimeout(askVm, 400);
   const state = () => {
     const s = { ready: ready(), nav: '', off: [], vm };
-    if (!s.ready) return s;
-    for (const k in FIND) { const e = FIND[k](); if (!e || e.disabled) s.off.push(k); }
+    // 首次安装、登录、出错重试等页面没有工作台，但已经有可以操作的内容，面板要把画面放出来
+    if (!s.ready) { s.page = [...document.querySelectorAll('button,input')].some(e => !e.closest('.startup-language-slot,.startup-language')); return s; }
+    for (const k in FIND) { const e = FIND[k](), g = groupOf(e), rows = g ? rowsOf(g) : []; if (!e || e.disabled || rows.length && rows.every(b => b.disabled)) s.off.push(k);
+      const at = rows.find(b => b.parentElement.classList.contains('active')); if (at) usedRow[k] = nameOf(at); }
     s.info = info();
     if (q('.settings-page')) s.nav = 'settings';
     else if (q('.ssh-sidebar')) s.nav = 'ssh';
@@ -543,6 +561,7 @@ _JS = r"""
     else { for (const k in FIND) if (k !== 'settings' && on(FIND[k]())) { s.nav = k; break; } }
     // 独立浏览器在工作台里挂在“Claude 桌面版”那一栏，这里按眼前真正显示的画面算
     if (s.nav === 'desktop' && [...document.querySelectorAll('.account-desktop-pane[id^="desktop-pane-"]')].some(e => e.offsetHeight && solo.has(e.id.slice(13)))) s.nav = 'browser';
+    if (!s.nav && q('.sidebar-tab.active')) s.nav = 'terminal';
     if (s.nav === 'ssh') s.off = [];
     return s;
   };
@@ -608,7 +627,7 @@ _JS = r"""
       if (t && !t.disabled) t.click();
     } else if (kind === 'terminal') {
       const tab = q('.sidebar-tab.active button') || q('.sidebar-tab button'); if (tab) tab.click(); else { const h = FIND.home(); if (h) h.click(); }
-    } else { const e = FIND[kind] && FIND[kind](); if (e && !e.disabled && !(kind === 'ssh' && q('.ssh-sidebar'))) e.click(); }
+    } else { const e = FIND[kind] && FIND[kind](); if (groupOf(e)) await openRow(kind, e); else if (e && !e.disabled && !(kind === 'ssh' && q('.ssh-sidebar'))) e.click(); }
     later();
   };
 
@@ -720,6 +739,7 @@ def build_skin_script(css_vars: dict, app_doc: dict, *, boot: bool = False, floa
         "floating": bool(floating),
         "pin": bool(pin),
         "rev": 1,
+        "born": int(time.time() * 1000),   # 早于这个时间存下的配色可能已经过时，不采用
     }
     dump = lambda v: json.dumps(v, ensure_ascii=False).replace("</", "<\\/")
     return (_JS.replace("@@WORDS@@", dump(_WORDS)).replace("@@NAME@@", dump(VM_NAME)).replace("@@ICONURL@@", _ICON).replace("@@STATE@@", dump(state)) + (_MENU if boot else ""))

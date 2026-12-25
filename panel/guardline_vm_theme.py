@@ -34,6 +34,12 @@ def _hex_lum(h: str) -> float:
     return lin[0] * 0.2126 + lin[1] * 0.7152 + lin[2] * 0.0722
 
 
+def _bg_is_dark(h: str) -> bool:
+    """自定义底色算深色还是浅色，算法与主面板 applyCustomThemeVars 相同。"""
+    r, g, b = _hex_to_rgb(h)
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0 < 0.52
+
+
 _GL_DARK_PALETTES: dict[str, dict[str, str]] = {
     "claude": {"page": "#000000", "rail": "#000000", "card": "#141416", "block": "#1f1f22", "input": "#0c0c0e", "text": "#f3f3f5", "muted": "#9a9aa3", "accent": "#ea7047", "on_accent": "#ffffff"},
     "blue": {"page": "#000000", "rail": "#000000", "card": "#141416", "block": "#1f1f22", "input": "#0c0c0e", "text": "#f3f3f5", "muted": "#9a9aa3", "accent": "#2f7cf6", "on_accent": "#ffffff"},
@@ -64,7 +70,7 @@ def _derive_single_variant_theme(variant: str, accent_name: str, custom_primary:
     if accent_name == "custom":
         pri = _norm_hex6(custom_primary, "#2f7cf6")
         bg_raw = _norm_hex6(custom_bg, "") if str(custom_bg or "").strip() else ""
-        ok_bg = bg_raw and ((_hex_lum(bg_raw) < 0.25) == is_dark)
+        ok_bg = bg_raw and (_bg_is_dark(bg_raw) == is_dark)
         page = bg_raw if ok_bg else ("#000000" if is_dark else "#ffffff")
         # 与主面板 applyCustomThemeVars 使用相同的混色比例
         if is_dark:
@@ -186,6 +192,9 @@ def build_guardline_cage_appearance(state: dict) -> tuple[dict, dict[str, str], 
     accent_name = str(state.get("accent") or "blue").strip().lower()
     c_pri = str(state.get("custom_primary") or "#2f7cf6")
     c_bg = str(state.get("custom_bg") or "")
+    own_bg = _norm_hex6(c_bg, "") if accent_name == "custom" and c_bg.strip() else ""
+    if own_bg:   # 用了自定义底色时，面板按底色决定深浅，不看“浅色/暗夜”开关；这里跟着面板实际的样子走
+        mode = "dark" if _bg_is_dark(own_bg) else "light"
     priv = bool(state.get("privacy_mode", False))
     try:
         fscale = max(0.9, min(1.25, float(state.get("font_scale") or 1.0)))

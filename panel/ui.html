@@ -10563,7 +10563,7 @@ function openProxySubModal() {
       : (hasSaved ? '粘贴新的 Clash 订阅链接以更换（留空可直接刷新当前加密订阅）' : '请粘贴您的 Clash / Clash.Meta 订阅链接 (https://...)');
     if ($('psUrlHint')) {
       $('psUrlHint').textContent = isAdmin
-        ? '链接未变更时可直接点“更新节点”；更换服务商后请粘贴新链接。更新期间网络会短暂中断，下载失败时保留原有节点。'
+        ? '链接未变更时可直接点“更新节点”；更换服务商后请粘贴新链接。新节点下载并检查无误后才会切换，切换时网络会短暂中断；新节点无法使用时，自动恢复原有节点。'
         : (hasSaved
           ? '原订阅链接已加密存储，不以明文显示。粘贴新链接可更换订阅源，留空则刷新现有订阅。'
           : '订阅链接将加密存储于 Guardline 设备，并同步中继白名单。');
@@ -10605,6 +10605,7 @@ async function watchProxySubTask() {
           toast(st.summary || '代理节点更新成功');
           setTimeout(() => showModal('dlgProxySub', false), 420);
         } else if (st.error) {
+          $('psProgWrap').classList.remove('show');
           $('psErr').textContent = st.error;
           $('psErr').style.display = 'block';
         }
@@ -16905,6 +16906,14 @@ const VM_STAGE = { home: 'cageHomeStage', accounts: 'cageAccStage', settings: 'c
 const vmTab = v => v === 'login' ? 'accounts' : /^(ssh|store|vault|pass|notify|archive|phone|tailnet)$/.test(v) ? 'settings' : v;
 const cageNavState = () => CAGE.nav || {};
 const cageNative = () => (CAGE.running && cageNavState().ready) ? (VM_STAGE[CAGE.view || 'home'] || '') : ''; // 面板自己画的页面
+// 虚拟机的页面还没画出来：先不放出画面，免得露出一块空白；最多等 8 秒，超时照常显示
+const VM_LOAD_MAX = 8000;
+function cageLoading() {
+  const n = cageNavState();
+  if (!CAGE.running || n.ready || n.page) { CAGE._loadAt = 0; return false; }
+  if (!CAGE._loadAt) { CAGE._loadAt = Date.now(); setTimeout(() => { renderCage(); cageSyncViewportBounds(); }, VM_LOAD_MAX + 50); }
+  return Date.now() - CAGE._loadAt < VM_LOAD_MAX;
+}
 function cageGo(k) {
   if (!CAGE.running) { toast('请先启动虚拟机'); return; }
   const n = cageNavState();
@@ -16990,6 +16999,7 @@ function cageOnNavState(s) {
   if (!VM_STAGE[v] && now && Date.now() - (CAGE._navAt || 0) > 2500) {
     if (v.startsWith('sec:') && now !== 'settings') CAGE.view = 'settings';
     else if (['browser', 'desktop', 'plugins', 'ssh', 'tailscale'].includes(now) && now !== v) CAGE.view = now;
+    else if (now === 'terminal' && ['browser', 'desktop', 'plugins'].includes(v) && !(CAGE.nav.vm && CAGE.nav.vm.busy)) CAGE.view = now; // 没切过去就不显示成已切换
   }
   cageRenderNav();
   cageSyncViewportBounds();
@@ -17076,7 +17086,7 @@ function cageRenderNav() {
   const fb = $('btnCageFloat');
   if (fb) { fb.style.display = ready ? 'inline-flex' : 'none'; setTxt(fb, CAGE.floating ? '收回窗口' : '分离窗口'); }
   if ($('btnCageFullscreen')) $('btnCageFullscreen').style.display = run && !CAGE.floating ? 'inline-flex' : 'none';
-  $('cageWelcomeStage').style.display = run ? 'none' : '';
+  $('cageWelcomeStage').style.display = run && !cageLoading() ? 'none' : '';
   $('cageViewport').classList.add('plain');
   if (!run) CAGE.fr = null;
   cageRenderFps();
@@ -17313,7 +17323,7 @@ function cageOpenProject(x) {
 function cageSyncViewportBounds() {
   const vp = $('cageViewport');
   const anyOverlay = !!document.querySelector('.mask.show') || !!document.querySelector('.ccb-pop.show');
-  const vis = (curPage === 'cage') && !!CAGE.running && !CAGE.floating && !cageNative() && !anyOverlay && !!vp;
+  const vis = (curPage === 'cage') && !!CAGE.running && !CAGE.floating && !cageNative() && !cageLoading() && !anyOverlay && !!vp;
   if (!vis) {
     if (CAGE._lastVisSent !== false) {
       CAGE._lastVisSent = false;
@@ -17668,14 +17678,14 @@ function cageRenderFit(unsupported) {
   put('ui', '跟随面板');
 
   const lock = unsupported || f.level === 'block', wait = !CAGE.inited && !CAGE.fitness || f.level === 'wait';
-  const btn = $('btnCageHeroStart');
+  const btn = $('btnCageHeroStart'), opening = !!CAGE.starting || cageLoading();
   if (btn) {
-    btn.disabled = !!CAGE.starting || lock || wait;
-    setTxt('txtCageHeroStart', CAGE.starting ? '正在启动…' : lock ? '无法启动' : wait ? '检测中…' : '启动');
+    btn.disabled = opening || lock || wait;
+    setTxt('txtCageHeroStart', opening ? '正在启动…' : lock ? '无法启动' : wait ? '检测中…' : '启动');
   }
   const bad = (f.items || []).filter(i => i.state === 'block'), soft = (f.items || []).filter(i => i.state === 'fair');
   let msg = '正在检测本机配置…', cls = '';
-  if (CAGE.starting) msg = '正在启动，首次启动耗时较长，请稍候…';
+  if (opening) msg = '正在启动，首次启动耗时较长，请稍候…';
   else if (lock) { cls = 'block'; msg = bad.length ? bad.map(i => i.tip).join('') : (CAGE.virt_detail || '当前系统版本不支持。'); }
   else if (CAGE.last_error) { cls = 'block'; msg = CAGE.last_error; }
   else if (f.level === 'fair') { cls = 'fair'; msg = '可以运行，但性能可能受限。' + (soft[0] ? soft[0].tip.replace(/^可以运行，[^。]*。/, '') : ''); }

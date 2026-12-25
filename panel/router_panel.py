@@ -1400,6 +1400,13 @@ c_alive() { pidof clash clash_meta mihomo >/dev/null 2>&1; }
 capi() { c_alive && curl -s -m 4 -H "Authorization: Bearer $S" "http://127.0.0.1:${P:-9090}$1"; }
 """
 
+# 设备自己的代理入口，放在 $PX 里
+PROXY_SH = (
+    "U=$(uci -q get openclash.@authentication[0].username); PW=$(uci -q get openclash.@authentication[0].password); "
+    "MP=$(uci -q get openclash.config.mixed_port); MP=${MP:-7893}; "
+    'if [ -n "$U" ]; then PX="http://$U:$PW@127.0.0.1:$MP"; else PX="http://127.0.0.1:$MP"; fi; '
+)
+
 FAST_CMD = CLASH_API + r"""
 echo @@NETDEV; cat /proc/net/dev
 echo @@STAT; head -n1 /proc/stat
@@ -5819,17 +5826,12 @@ fi
         # 每条路自己限时，都比面板等待的时间短，不会因为面板先断开而白跑
         curl = "curl -sSL -k --connect-timeout 6 -m 20 -D /tmp/rp_sub.hdr -o /tmp/rp_sub_raw.dat -w 'CODE=%{http_code}\\n' "
         tail = " 2>/dev/null; echo RC=$?; echo SIZE=$(wc -c < /tmp/rp_sub_raw.dat 2>/dev/null || echo 0); echo @@HDR; cat /tmp/rp_sub.hdr 2>/dev/null"
-        proxy = (
-            "U=$(uci -q get openclash.@authentication[0].username); PW=$(uci -q get openclash.@authentication[0].password); "
-            "MP=$(uci -q get openclash.config.mixed_port); MP=${MP:-7893}; "
-            'if [ -n "$U" ]; then PX="http://$U:$PW@127.0.0.1:$MP"; else PX="http://127.0.0.1:$MP"; fi; '
-        )
         why: dict[str, str] = {}
         codes: list[int] = []
         t0 = time.monotonic()
 
         def on_router(kind, agent):
-            pre, px = ((proxy, '-x "$PX" ') if kind == "proxy" else ("", ""))
+            pre, px = ((PROXY_SH, '-x "$PX" ') if kind == "proxy" else ("", ""))
             _, out, _ = sh("下载订阅", CLASH_API + base + pre + curl + px + f"-A {shlex.quote(agent)} {q_url}" + tail,
                            timeout=32, tries=1, soft=True)
             top, _, hdr = out.partition("@@HDR")
@@ -5896,6 +5898,7 @@ fi
     ) -> dict:
         if not self._sub_lock.acquire(blocking=False):
             return {"ok": False, "error": "代理节点更新任务正在执行中，请稍候"}
+        undo = None  # 开始改设备上的节点后，这里放“恢复原有节点”的办法；失败时一定会用到
         try:
             if not self._router:
                 self._set_sub_task(False, 0, "", ok=False, error="尚未连接 Guardline")
@@ -5927,6 +5930,21 @@ fi
                 if soft:
                     return 255, "", ""
                 raise SubUpdateError(f"{what}时{_plain_reason(last)}，请稍后重新更新")
+
+            def _online(rounds=2):
+                """设备现在能不能经代理上网；Guardline 还要求出口保护已放行。"""
+                for n in range(rounds):
+                    if n:
+                        time.sleep(2.0)
+                    _, n_out, _ = _sh(
+                        "检查网络",
+                        PROXY_SH + "[ -x /etc/openclash/custom/ipguard.sh ] && [ ! -f /tmp/ipguard.open ] && exit 0; "
+                        "curl -s -o /dev/null -m 8 -x \"$PX\" -w 'NET=%{http_code}' http://www.gstatic.com/generate_204",
+                        timeout=15, tries=1, soft=True,
+                    )
+                    if "NET=204" in n_out:
+                        return True
+                return False
 
             self._set_sub_task(True, 10, "正在读取设备当前配置...")
             probe_cmd = r"""
@@ -6051,7 +6069,14 @@ end
             else:
                 if not target_url or not re.match(r"^https?://\S+$", target_url, re.I):
                     raise SubUpdateError("请填写有效的在线订阅链接（以 http:// 或 https:// 开头）")
-                v_out, self_meta = self._download_sub(target_url, ua, _sh, _validate)
+                try:
+                    v_out, self_meta = self._download_sub(target_url, ua, _sh, _validate)
+                except SubUpdateError as ex:
+                    if not str(ex).startswith("新节点下载失败") or _online(1):
+                        raise
+                    raise SubUpdateError("设备当前没有网络，无法下载新节点，原有节点未变更。"
+                                         "可先切换到其他节点，或到“修复中心”恢复线路后再更新；"
+                                         "也可改用“粘贴 Clash 配置”直接更换节点，不用下载订阅") from None
                 if self_meta:
                     self._sub_meta = self_meta
             self._set_sub_task(True, 45, "节点配置已获取，正在处理...")
@@ -6082,9 +6107,210 @@ end
 
             q_cfg = shlex.quote(cfg_path)
             clean_cmd = ("rm -f /tmp/rp_sub_raw.dat /tmp/rp_sub_new.yaml /tmp/rp_sub.hdr /tmp/rp_validate_sub.rb "
-                         "/tmp/rp_nodes_new.list /tmp/rp_policy_test.yaml /tmp/rp_seal.rc")
+                         "/tmp/rp_nodes_new.list /tmp/rp_policy_test.yaml /tmp/rp_seal.rc; rm -rf /tmp/rp_back")
             cfg_dir = shlex.quote(os.path.dirname(cfg_path) or "/etc/openclash/config")
             cfg_stem = shlex.quote(os.path.splitext(os.path.basename(cfg_path))[0] or "sub")
+            runtime_cfg = shlex.quote("/etc/openclash/" + os.path.basename(cfg_path))
+            was_online = restarted = False
+
+            def _unlock_run(ops):
+                """改受保护的文件；返回 (返回码, 说明)。"""
+                if creds.get("key_path"):
+                    rc, o, e = router.run(
+                        f"touch /tmp/guard-seal.unlocked && {' && '.join(ops)} && /usr/sbin/guard-seal seal >/dev/null; rc=$?; rm -f /tmp/guard-seal.unlocked; exit $rc",
+                        timeout=30,
+                    )
+                else:
+                    rc, o, e = router.run(f"/usr/sbin/guard-unlock -c {shlex.quote(' && '.join(ops))}",
+                                          timeout=30, stdin_data=root_pw + "\n")
+                return rc, (e or o).strip()
+
+            def _seal(exp, sub_file, nodes_file, url):
+                """把节点写进硬件加密仓；成功返回空，失败返回原因。"""
+                cert = _sign_hw_cert_if_available(hwid_hex, exp) if hwid_hex else "MIGRATE"
+                url_arg = f" {shlex.quote(url)}" if url else ""
+                seal_sh = (
+                    "trap '' HUP; rm -f /tmp/rp_seal.rc; touch /tmp/guard-seal.unlocked && "
+                    f"printf 'EXPECTED=%s\\n' {shlex.quote(exp)} > /etc/openclash/custom/expected.conf && "
+                    f"/usr/sbin/gl-core seal {shlex.quote(exp)} {shlex.quote(cert)} {sub_file} {nodes_file}{url_arg} && "
+                    "/usr/sbin/guard-seal seal >/dev/null; RC=$?; rm -f /tmp/guard-seal.unlocked; echo $RC > /tmp/rp_seal.rc; exit $RC"
+                )
+                try:
+                    u_rc, u_out, u_err = router.run(seal_sh, timeout=75)
+                except Exception as ex:
+                    # 连接断了不代表没存好：设备上会继续做完，回头看结果，不重复写
+                    print(f"[sub] 保存节点时连接中断：{type(ex).__name__}，等待设备上的结果")
+                    u_rc, u_out, u_err = 255, "", _plain_reason(ex)
+                    for _ in range(12):
+                        time.sleep(3.0)
+                        _, rc_txt, _ = _sh("确认节点保存状态", "cat /tmp/rp_seal.rc 2>/dev/null", timeout=10, tries=1, soft=True)
+                        if rc_txt.strip().isdigit():
+                            u_rc, u_err = int(rc_txt.strip()), "设备保存失败"
+                            break
+                return "" if u_rc == 0 else ((u_err or u_out).strip() or "设备未返回原因")
+
+            def _backup():
+                """切换前留一份现在的节点，换不成时用来恢复。"""
+                nonlocal was_online
+                self._set_sub_task(True, 70, "正在备份当前节点...")
+                was_online = _online()
+                files = [("sub.yaml", "/etc/openclash/config/sub.yaml" if has_vault else cfg_path)]
+                if has_vault:
+                    files.append(("nodes.list", "/etc/openclash/config/.nodes.list"))
+                elif is_guardline:
+                    files += [("nodes.list", "/etc/openclash/custom/mainland-nodes.list"),
+                              ("ipguard.sh", "/etc/openclash/custom/ipguard.sh")]
+                _, b_out, _ = _sh(
+                    "备份当前节点",
+                    "umask 077; rm -rf /tmp/rp_back; mkdir -p /tmp/rp_back && "
+                    + " && ".join(f"[ -s {shlex.quote(src)} ] && cp -p {shlex.quote(src)} /tmp/rp_back/{name}" for name, src in files)
+                    + " && echo BACKUP_OK",
+                    timeout=15,
+                )
+                if "BACKUP_OK" in b_out and (cur_expected or not has_vault):
+                    return _undo
+                if was_online:  # 现在能上网却留不下备份，就不冒险换
+                    raise SubUpdateError("当前节点备份失败，原有节点未变更，请稍后重新更新")
+                return None
+
+            def _restore_files():
+                if has_vault:
+                    bad = _seal(cur_expected, "/tmp/rp_back/sub.yaml", "/tmp/rp_back/nodes.list", cur_url)
+                    if bad:
+                        raise SubUpdateError(bad)
+                    return
+                if is_guardline:
+                    rc, bad = _unlock_run(["cp -p /tmp/rp_back/nodes.list /etc/openclash/custom/mainland-nodes.list",
+                                           "cp -p /tmp/rp_back/ipguard.sh /etc/openclash/custom/ipguard.sh"])
+                    if rc != 0:
+                        raise SubUpdateError(bad or "保护规则恢复失败")
+                back = [f"cp -p /tmp/rp_back/sub.yaml {q_cfg} || exit 1"]
+                if not raw_yaml and target_url != cur_url:
+                    back.append(f"uci set openclash.@config_subscribe[0].address={shlex.quote(cur_url)}" if cur_url
+                                else "uci -q delete openclash.@config_subscribe[0].address")
+                    if meta_kv.get("sub_ua"):
+                        back.append(f"uci set openclash.@config_subscribe[0].sub_ua={shlex.quote(meta_kv['sub_ua'])}")
+                    back.append("uci commit openclash")
+                rc, _, bad = _sh("恢复原有节点", "; ".join(back), timeout=15)
+                if rc != 0:
+                    raise SubUpdateError(bad.strip() or "节点文件恢复失败")
+
+            def _undo():
+                """新节点没换成：恢复切换前的节点。返回接在失败原因后面的说明。"""
+                try:
+                    self._set_sub_task(True, 95, "新节点未能启用，正在恢复原有节点...")
+                    _sh("连接设备", "true", timeout=10, tries=5)
+                    _restore_files()
+                    if not restarted:
+                        _sh("清理临时文件", clean_cmd, timeout=10, tries=1, soft=True)
+                        return "。原有节点未变更"
+                    ok = _restart(96, "正在用原有节点重启代理程序...")
+                    if ok:
+                        self._set_sub_task(True, 98, "已恢复原有节点，正在核对网络...")
+                        ok = _check_gate(98)[0] == "open" if is_guardline else _online(6)
+                    _sh("清理临时文件", clean_cmd, timeout=10, tries=1, soft=True)
+                    print(f"[sub] 已恢复原有节点，网络{'正常' if ok else '尚未连通'}")
+                    if ok:
+                        return "。已自动恢复原有节点，网络正常"
+                    return "。已恢复原有节点，线路正在重新连接，通常一至两分钟恢复；如仍未恢复，请到“修复中心”检查"
+                except Exception as ex:
+                    print(f"[sub] 恢复原有节点失败：{re.sub(r'https?://[^ ]+', '<链接>', str(ex))[:200]}")
+                    return "。恢复原有节点未成功，请到“修复中心”检查线路"
+                finally:
+                    self._force.set()
+
+            def _restart(pct, step):
+                """重启代理程序并等新进程就绪；两分钟内没起来返回 False。"""
+                nonlocal restarted
+                self._set_sub_task(True, pct, step)
+                _, old_pid_out, _ = _sh("查看代理程序", "pidof clash clash_meta mihomo 2>/dev/null || true", timeout=12)
+                old_pid = old_pid_out.strip()
+                restart_cmds = []
+                if is_guardline:
+                    restart_cmds += [
+                        "/etc/openclash/custom/mainland-guard.sh >/dev/null 2>&1 || true",
+                        "/etc/openclash/custom/mainland-route-guard.sh >/dev/null 2>&1 || true",
+                        f"rm -f {runtime_cfg} /tmp/ipguard.locked /tmp/ipguard.none",
+                    ]
+                again = "( /etc/init.d/openclash restart </dev/null >/dev/null 2>&1 & )"
+                restart_cmds.append(again)
+                restarted = True
+                _sh("重启代理程序", "trap '' HUP; " + "; ".join(restart_cmds), timeout=60, soft=True, tries=1)
+
+                # 性能弱的设备重启要一分钟左右。必须看到换了新进程才算数，否则跑的还是旧节点
+                time.sleep(3.0)
+                retried = False
+                t0 = time.monotonic()
+                while time.monotonic() - t0 < 120:
+                    elapsed = time.monotonic() - t0
+                    _, chk_out, _ = _sh(
+                        "等待代理程序启动",
+                        CLASH_API + 'NP=$(pidof clash clash_meta mihomo 2>/dev/null); echo "PID=$NP"; [ -n "$NP" ] && capi /version',
+                        timeout=12, tries=1, soft=True,
+                    )
+                    lines = chk_out.strip().splitlines()
+                    cur_pid = lines[0][4:].strip() if lines and lines[0].startswith("PID=") else ""
+                    alive = bool(cur_pid) and "version" in "\n".join(lines[1:])
+                    if alive and cur_pid != old_pid:
+                        return True
+                    if not retried and lines and ((cur_pid == old_pid and elapsed >= 25) or elapsed >= 60):
+                        retried = True
+                        self._set_sub_task(True, pct, "代理程序重启未完成，正在重试...")
+                        _sh("再次重启代理程序", again, timeout=15, tries=1, soft=True)
+                    time.sleep(1.6)
+                return False
+
+            def _check_gate(pct):
+                """核对出口保护是否放行；返回 (状态, 实测出口, 保护编号)。"""
+                gate_state, verified_ip, seal_gen = "closed", "", ""
+                for _ in range(3):
+                    _, g_out, _ = _sh(
+                        "核对出口",
+                        "/etc/openclash/custom/ipguard.sh >/dev/null 2>&1; "
+                        "echo GATE=$([ -f /tmp/ipguard.open ] && echo open || echo closed); "
+                        "cat /tmp/ipguard.last 2>/dev/null; echo; cat /etc/guard-seal/CURRENT 2>/dev/null",
+                        timeout=40, tries=1, soft=True,
+                    )
+                    glines = [x.strip() for x in g_out.splitlines() if x.strip()]
+                    gate_state = "open" if any(x == "GATE=open" for x in glines) else "closed"
+                    for gl in glines:
+                        m_ip = re.search(r"\bip=([^\s]+)", gl)
+                        if m_ip:
+                            pts = [z for z in m_ip.group(1).split("/") if z and z != "none" and z != "-"]
+                            if pts:
+                                verified_ip = pts[0]
+                        if re.match(r"^\d{8}-\d{6}$", gl):
+                            seal_gen = gl
+                    if gate_state == "open":
+                        _sh("保存配置", "[ -x /usr/sbin/guardline-heal ] && ( /usr/sbin/guardline-heal snapshot </dev/null >/dev/null 2>&1 & ) || true", timeout=10, tries=1, soft=True)
+                        break
+                    time.sleep(2.0)
+
+                # 内核刚重启时隧道常常还没建好：交给路由器自愈的快速恢复（清连接、补接管规则、反复核对），最多再等 60 秒
+                if gate_state != "open":
+                    _, h_out, _ = _sh(
+                        "恢复线路",
+                        "if [ -x /usr/sbin/guardline-heal ]; then start-stop-daemon -S -b -m -p /tmp/guardline-netup.pid "
+                        "-x /usr/sbin/guardline-heal -- netup force >/dev/null 2>&1; echo HEAL; fi",
+                        timeout=15, soft=True,
+                    )
+                    if "HEAL" in h_out:
+                        self._set_sub_task(True, pct, "正在等待线路连通并核对出口（最多 1 分钟）...")
+                        t_w = time.monotonic()
+                        while time.monotonic() - t_w < 60:
+                            time.sleep(3.0)
+                            _, g2, _ = _sh(
+                                "等待线路恢复",
+                                "echo GATE=$([ -f /tmp/ipguard.open ] && echo open || echo closed); cat /tmp/ipguard.last 2>/dev/null",
+                                timeout=12, tries=1, soft=True,
+                            )
+                            if "GATE=open" in g2:
+                                gate_state = "open"
+                                m_ip = re.search(r"\bip=([^\s/]+)", g2)
+                                if m_ip and m_ip.group(1) not in ("none", "-"):
+                                    verified_ip = m_ip.group(1)
+                                break
+                return gate_state, verified_ip, seal_gen
 
             if is_guardline:
                 self._set_sub_task(True, 62, f"正在解析域名并同步设备白名单（共 {len(new_proxies)} 个节点）...")
@@ -6122,10 +6348,12 @@ end
                         and target_expected == cur_expected):
                     _, same_out, _ = _sh(
                         "对比新旧节点",
-                        CLASH_API + f"cmp -s /tmp/rp_sub_new.yaml {q_cfg} && "
+                        CLASH_API + f"{{ cmp -s /tmp/rp_sub_new.yaml {q_cfg} || ruby -E UTF-8 -ryaml -e "
+                        "'a, b = ARGV.map { |f| YAML.load_file(f, aliases: true) }; exit(a.is_a?(Hash) && a == b ? 0 : 1)' "
+                        f"/tmp/rp_sub_new.yaml {q_cfg} 2>/dev/null; }} && "
                         "cmp -s /tmp/rp_nodes_new.list /etc/openclash/config/.nodes.list && "
                         "[ -f /tmp/ipguard.open ] && capi /version | grep -q version && echo SAME",
-                        timeout=15, tries=1, soft=True,
+                        timeout=30, tries=1, soft=True,
                     )
                     if "SAME" in same_out:
                         self._set_sub_task(True, 88, "节点已是最新，正在测速...")
@@ -6158,37 +6386,16 @@ end
                         self._set_sub_task(False, 0, "", ok=False, error=err)
                         return {"ok": False, "error": err}
 
-                    cert_arg = _sign_hw_cert_if_available(hwid_hex, eff_exp) if hwid_hex else "MIGRATE"
-                    seal_url_arg = f" {shlex.quote(target_url)}" if (not raw_yaml and target_url) else (f" {shlex.quote(cur_url)}" if cur_url else "")
-                    seal_sh = (
-                        "trap '' HUP; rm -f /tmp/rp_seal.rc; touch /tmp/guard-seal.unlocked && "
-                        f"printf 'EXPECTED=%s\\n' {shlex.quote(eff_exp)} > /etc/openclash/custom/expected.conf && "
-                        f"/usr/sbin/gl-core seal {shlex.quote(eff_exp)} {shlex.quote(cert_arg)} /tmp/rp_sub_new.yaml /tmp/rp_nodes_new.list{seal_url_arg} && "
-                        "/usr/sbin/guard-seal seal >/dev/null; RC=$?; rm -f /tmp/guard-seal.unlocked; echo $RC > /tmp/rp_seal.rc; exit $RC"
-                    )
-                    try:
-                        u_rc, u_out, u_err = router.run(seal_sh, timeout=75)
-                    except Exception as ex:
-                        # 连接断了不代表没存好：设备上会继续做完，回头看结果，不重复写
-                        print(f"[sub] 保存节点时连接中断：{type(ex).__name__}，等待设备上的结果")
-                        u_rc, u_out, u_err = 255, "", _plain_reason(ex)
-                        for _ in range(12):
-                            time.sleep(3.0)
-                            _, rc_txt, _ = _sh("确认节点保存状态", "cat /tmp/rp_seal.rc 2>/dev/null", timeout=10, tries=1, soft=True)
-                            if rc_txt.strip().isdigit():
-                                u_rc, u_err = int(rc_txt.strip()), "设备保存失败"
-                                break
-                    if u_rc != 0:
-                        err = f"新节点保存失败：{(u_err or u_out).strip() or '设备未返回原因'}。请稍后重新更新"
-                        self._set_sub_task(False, 0, "", ok=False, error=err)
-                        return {"ok": False, "error": err}
+                    undo = _backup()
+                    bad = _seal(eff_exp, "/tmp/rp_sub_new.yaml", "/tmp/rp_nodes_new.list",
+                                target_url if (not raw_yaml and target_url) else cur_url)
+                    if bad:
+                        raise SubUpdateError(f"新节点保存失败：{bad}")
                     target_expected = eff_exp
                 else:
+                    undo = _backup()
                     prep_cmds = [
                         f"mkdir -p {cfg_dir}",
-                        f"[ -f {q_cfg} ] && cp -p {q_cfg} /tmp/rp_sub_prev.bak || true",
-                        "cp -p /etc/openclash/custom/mainland-nodes.list /tmp/rp_nodes_prev.bak 2>/dev/null || true",
-                        "cp -p /etc/openclash/custom/ipguard.sh /tmp/rp_ipguard_prev.bak 2>/dev/null || true",
                         f"cp /tmp/rp_sub_new.yaml {q_cfg} && chmod 600 {q_cfg}",
                     ]
                     if not raw_yaml and target_url:
@@ -6210,42 +6417,21 @@ end
                     if target_expected and target_expected != cur_expected:
                         unlock_ops.append(f"sed -i 's/^EXPECTED=.*/EXPECTED={target_expected}/' /etc/openclash/custom/ipguard.sh")
 
-                    if creds.get("key_path"):
-                        u_rc, u_out, u_err = router.run(
-                            f"touch /tmp/guard-seal.unlocked && {' && '.join(unlock_ops)} && /usr/sbin/guard-seal seal >/dev/null; rc=$?; rm -f /tmp/guard-seal.unlocked; exit $rc",
-                            timeout=30,
-                        )
-                    else:
-                        u_rc, u_out, u_err = router.run(
-                            f"/usr/sbin/guard-unlock -c {shlex.quote(' && '.join(unlock_ops))}",
-                            timeout=30,
-                            stdin_data=root_pw + "\n",
-                        )
+                    u_rc, bad = _unlock_run(unlock_ops)
                     if u_rc != 0:
-                        router.run(f"[ -f /tmp/rp_sub_prev.bak ] && cp -p /tmp/rp_sub_prev.bak {q_cfg} || true", timeout=8)
-                        err = f"保护规则同步失败：{(u_err or u_out).strip()}"
-                        self._set_sub_task(False, 0, "", ok=False, error=err)
-                        return {"ok": False, "error": err}
+                        raise SubUpdateError(f"保护规则同步失败：{bad}")
 
                     p_rc, p_out2, p_err2 = router.run(
                         f"cp {q_cfg} /tmp/rp_policy_test.yaml && /etc/openclash/custom/mainland-policy.rb /tmp/rp_policy_test.yaml && rm -f /tmp/rp_policy_test.yaml",
                         timeout=25,
                     )
                     if p_rc != 0:
-                        rb_ops = "cp -p /tmp/rp_nodes_prev.bak /etc/openclash/custom/mainland-nodes.list && cp -p /tmp/rp_ipguard_prev.bak /etc/openclash/custom/ipguard.sh"
-                        router.run(f"[ -f /tmp/rp_sub_prev.bak ] && cp -p /tmp/rp_sub_prev.bak {q_cfg} || true", timeout=8)
-                        if creds.get("key_path"):
-                            router.run(f"touch /tmp/guard-seal.unlocked && {rb_ops} && /usr/sbin/guard-seal seal >/dev/null; rm -f /tmp/guard-seal.unlocked", timeout=25)
-                        else:
-                            router.run(f"/usr/sbin/guard-unlock -c {shlex.quote(rb_ops)}", timeout=25, stdin_data=root_pw + "\n")
-                        err = f"保护规则检查未通过，已恢复原配置：{(p_err2 or p_out2).strip()}"
-                        self._set_sub_task(False, 0, "", ok=False, error=err)
-                        return {"ok": False, "error": err}
+                        raise SubUpdateError(f"保护规则检查未通过：{(p_err2 or p_out2).strip()}")
             else:
                 self._set_sub_task(True, 62, f"正在写入订阅配置（共 {len(new_proxies)} 个节点）...")
+                undo = _backup()
                 std_cmds = [
                     f"mkdir -p {cfg_dir}",
-                    f"[ -f {q_cfg} ] && cp -p {q_cfg} /tmp/rp_sub_prev.bak || true",
                     f"cp /tmp/rp_sub_new.yaml {q_cfg} && chmod 600 {q_cfg}",
                 ]
                 if not raw_yaml and target_url:
@@ -6260,50 +6446,12 @@ end
                     ]
                 router.run("; ".join(std_cmds), timeout=15)
 
-            self._set_sub_task(True, 76, "正在更新白名单并重启代理程序...")
-            runtime_cfg = shlex.quote("/etc/openclash/" + os.path.basename(cfg_path))
-            pid_cmd = "pidof clash clash_meta mihomo 2>/dev/null || true"
-            _, old_pid_out, _ = _sh("查看代理程序", pid_cmd, timeout=12)
-            old_pid = old_pid_out.strip()
-
-            restart_cmds = []
-            if is_guardline:
-                restart_cmds += [
-                    "/etc/openclash/custom/mainland-guard.sh >/dev/null 2>&1 || true",
-                    "/etc/openclash/custom/mainland-route-guard.sh >/dev/null 2>&1 || true",
-                    f"rm -f {runtime_cfg} /tmp/ipguard.locked /tmp/ipguard.none",
-                ]
-            again = "( /etc/init.d/openclash restart </dev/null >/dev/null 2>&1 & )"
-            restart_cmds.append(again)
-            _sh("重启代理程序", "trap '' HUP; " + "; ".join(restart_cmds), timeout=60, soft=True, tries=1)
-
-            # 性能弱的设备重启要一分钟左右。必须看到换了新进程才算数，否则跑的还是旧节点
-            time.sleep(3.0)
-            clash_ready = False
-            retried = False
-            t0 = time.monotonic()
-            while time.monotonic() - t0 < 120:
-                elapsed = time.monotonic() - t0
-                _, chk_out, _ = _sh(
-                    "等待代理程序启动",
-                    CLASH_API + 'NP=$(pidof clash clash_meta mihomo 2>/dev/null); echo "PID=$NP"; [ -n "$NP" ] && capi /version',
-                    timeout=12, tries=1, soft=True,
-                )
-                lines = chk_out.strip().splitlines()
-                cur_pid = lines[0][4:].strip() if lines and lines[0].startswith("PID=") else ""
-                alive = bool(cur_pid) and "version" in "\n".join(lines[1:])
-                if alive and cur_pid != old_pid:
-                    clash_ready = True
-                    break
-                if not retried and lines and ((cur_pid == old_pid and elapsed >= 25) or elapsed >= 60):
-                    retried = True
-                    self._set_sub_task(True, 80, "代理程序重启未完成，正在重试...")
-                    _sh("再次重启代理程序", again, timeout=15, tries=1, soft=True)
-                time.sleep(1.6)
-
-            if not clash_ready:
+            if not was_online:
+                undo = None  # 更新前就没网，旧节点本来也不通，恢复没有意义
+            if not _restart(76, "正在切换到新节点并重启代理程序..."):
                 self._force.set()
-                raise SubUpdateError("新节点已保存，但代理程序未能在两分钟内完成重启。请稍候检查网络，如仍未恢复请重启设备")
+                raise SubUpdateError("新节点启动超时" if undo else
+                                     "新节点已保存，但代理程序未能在两分钟内完成重启。请稍候检查网络，如仍未恢复请重启设备")
 
             self._set_sub_task(True, 88, "正在测速择优并核验出口...")
             self.test_proxy_delays()
@@ -6356,59 +6504,26 @@ rm -rf "$PD"
                                 )
                             target_expected = det_ip
                     elif len(set(probed)) > 1:
-                        err = f"多个检测点返回的出口 IP 不一致（{' / '.join(sorted(set(probed)))}），出口保护暂不放行"
+                        err = f"多个检测点返回的出口 IP 不一致（{' / '.join(sorted(set(probed)))}）"
+                        if undo:
+                            raise SubUpdateError(err)
+                        err += "，出口保护暂不放行"
                         router.run("/etc/openclash/custom/ipguard.sh || true", timeout=15)
                         self._force.set()
                         self._set_sub_task(False, 0, "", ok=False, error=err)
                         return {"ok": False, "error": err}
 
-                for _ in range(3):
-                    _, g_out, _ = _sh(
-                        "核对出口",
-                        "/etc/openclash/custom/ipguard.sh >/dev/null 2>&1; "
-                        "echo GATE=$([ -f /tmp/ipguard.open ] && echo open || echo closed); "
-                        "cat /tmp/ipguard.last 2>/dev/null; echo; cat /etc/guard-seal/CURRENT 2>/dev/null",
-                        timeout=40, tries=1, soft=True,
-                    )
-                    glines = [x.strip() for x in g_out.splitlines() if x.strip()]
-                    gate_state = "open" if any(x == "GATE=open" for x in glines) else "closed"
-                    for gl in glines:
-                        m_ip = re.search(r"\bip=([^\s]+)", gl)
-                        if m_ip:
-                            pts = [z for z in m_ip.group(1).split("/") if z and z != "none" and z != "-"]
-                            if pts:
-                                verified_ip = pts[0]
-                        if re.match(r"^\d{8}-\d{6}$", gl):
-                            seal_gen = gl
-                    if gate_state == "open":
-                        _sh("保存配置", "[ -x /usr/sbin/guardline-heal ] && ( /usr/sbin/guardline-heal snapshot </dev/null >/dev/null 2>&1 & ) || true", timeout=10, tries=1, soft=True)
-                        break
-                    time.sleep(2.0)
+                gate_state, verified_ip, seal_gen = _check_gate(94)
+            elif undo and not _online(6):
+                raise SubUpdateError("新节点未能连通")
 
-                # 内核刚重启时隧道常常还没建好：交给路由器自愈的快速恢复（清连接、补接管规则、反复核对），最多再等 60 秒
-                if gate_state != "open":
-                    _, h_out, _ = _sh(
-                        "恢复线路",
-                        "if [ -x /usr/sbin/guardline-heal ]; then start-stop-daemon -S -b -m -p /tmp/guardline-netup.pid "
-                        "-x /usr/sbin/guardline-heal -- netup force >/dev/null 2>&1; echo HEAL; fi",
-                        timeout=15, soft=True,
-                    )
-                    if "HEAL" in h_out:
-                        self._set_sub_task(True, 94, "节点已同步，正在等待 Guardline 恢复隧道并核对出口（最多 1 分钟）...")
-                        t_w = time.monotonic()
-                        while time.monotonic() - t_w < 60:
-                            time.sleep(3.0)
-                            _, g2, _ = _sh(
-                                "等待线路恢复",
-                                "echo GATE=$([ -f /tmp/ipguard.open ] && echo open || echo closed); cat /tmp/ipguard.last 2>/dev/null",
-                                timeout=12, tries=1, soft=True,
-                            )
-                            if "GATE=open" in g2:
-                                gate_state = "open"
-                                m_ip = re.search(r"\bip=([^\s/]+)", g2)
-                                if m_ip and m_ip.group(1) not in ("none", "-"):
-                                    verified_ip = m_ip.group(1)
-                                break
+            if undo and is_guardline and gate_state != "open":
+                if verified_ip and verified_ip != target_expected:
+                    raise SubUpdateError(
+                        f"新节点的出口 IP（{verified_ip}）与预期（{target_expected}）不一致。"
+                        "如已更换出口，请展开“高级”，勾选“已更换出口，自动识别并更新”后重新更新")
+                raise SubUpdateError("新节点未能连通")
+            undo = None  # 新节点已经能用，后面的收尾出错也不再恢复旧的
 
             _sh(
                 "清理临时文件",
@@ -6432,7 +6547,7 @@ rm -rf "$PD"
             self._refresh_heal_snapshot()
             summary = (
                 f"已成功同步 {len(new_proxies)} 个代理节点"
-                + (f" · 出口 {verified_ip} 已放行" if gate_state == "open" else "")
+                + (" · " + f"出口 {verified_ip}".strip() + " 已放行" if gate_state == "open" else "")
             )
             self._set_sub_task(False, 100, summary, ok=True, summary=summary)
             return {
@@ -6445,11 +6560,13 @@ rm -rf "$PD"
             }
         except SubUpdateError as e:
             err = str(e)
+            if undo:
+                err = err.rstrip("。") + undo()
             self._set_sub_task(False, 0, "", ok=False, error=err)
             return {"ok": False, "error": err}
         except Exception as e:
             print("[sub] " + re.sub(r"https?://\S+", "<链接>", traceback.format_exc()))
-            err = f"更新未完成：{_plain_reason(e)}，请稍后重新更新"
+            err = f"更新未完成：{_plain_reason(e)}" + (undo() if undo else "，请稍后重新更新")
             self._set_sub_task(False, 0, "", ok=False, error=err)
             return {"ok": False, "error": err}
         finally:
