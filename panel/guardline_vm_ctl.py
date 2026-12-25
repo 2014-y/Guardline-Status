@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 
+_NAV_PUSH = threading.Lock()
 NAV_KEYS = {"sound", "home", "browser", "desktop", "terminal", "accounts", "plugins", "ssh", "tailscale"}
 NAV_SECTIONS: set = set()
 
@@ -377,12 +378,13 @@ class VMControlMixin:
         win = self._main_win
         if win is None:
             return
-        js = f"window.cageOnNavState && window.cageOnNavState({json.dumps(self._nav_state, ensure_ascii=False)})"
 
         def push():
-            try:
-                win.evaluate_js(js)
-            except Exception:
-                pass
+            # 切换时会连着来好几条，各自的线程先后不定：排队送，并且总是送最新的，免得旧状态盖掉新状态
+            with _NAV_PUSH:
+                try:
+                    win.evaluate_js(f"window.cageOnNavState && window.cageOnNavState({json.dumps(self._nav_state, ensure_ascii=False)})")
+                except Exception:
+                    pass
 
         threading.Thread(target=push, daemon=True).start()

@@ -16942,7 +16942,7 @@ function cageGo(k) {
   const n = cageNavState();
   if (!VM_STAGE[k] && (n.off || []).includes(k)) { toast('功能正在准备，请稍后重试'); return; }
   CAGE.view = k;
-  if (!VM_STAGE[k]) { CAGE._navAt = Date.now(); ccbCall('cage_nav', k === 'login' ? 'accounts' : k).catch(() => {}); }
+  if (!VM_STAGE[k]) { CAGE._navAt = Date.now(); CAGE._navOk = false; CAGE._navRe = 0; setTimeout(cageFollowNav, 2700); ccbCall('cage_nav', k === 'login' ? 'accounts' : k).catch(() => {}); }
   if (!VM_STAGE[k] && CAGE.floating) ccbCall('cage_float_focus').catch(() => {});
   if (k === 'accounts') cageLoadAccounts();
   if (k === 'settings') cageLoadSettings();
@@ -17010,6 +17010,19 @@ function cageOnFps(d) { CAGE.fr = { ...d, at: Date.now() }; cageRenderFps(); }
 async function cageCheckHz() { if (curPage !== 'cage' || document.hidden) return; CAGE.hz = await nextHz(CAGE.hz || 0); cageRenderFps(); }
 setInterval(cageCheckHz, 30000);
 try { if (navigator.getBattery) navigator.getBattery().then(b => { const f = () => { CAGE.bat = !b.charging; cageRenderFps(); }; f(); b.addEventListener('chargingchange', f); }).catch(() => {}); } catch (_) {}
+// 上面的标签始终跟着画面：点了没送到就补送一次，没打开就不显示成已打开
+function cageFollowNav() {
+  const v = CAGE.view || 'home', n = cageNavState(), now = n.nav, since = Date.now() - (CAGE._navAt || 0);
+  if (VM_STAGE[v] || CAGE.floating || !n.ready || !now) return;
+  if (now === v) CAGE._navOk = true;
+  if (since <= 2500 || n.want || n.fail || (n.vm && n.vm.busy)) return;
+  const app = ['browser', 'desktop'].includes(v);
+  if (app && !CAGE._navOk && now !== v && !CAGE._navRe) { CAGE._navRe = 1; CAGE._navAt = Date.now(); ccbCall('cage_nav', v).catch(() => {}); setTimeout(cageFollowNav, 2700); return; }
+  if (v.startsWith('sec:') && now !== 'settings') CAGE.view = 'settings';
+  else if (['browser', 'desktop', 'plugins', 'ssh', 'tailscale'].includes(now) && now !== v) CAGE.view = now;
+  else if (['terminal', 'home'].includes(now) && ['browser', 'desktop', 'plugins'].includes(v)) CAGE.view = 'terminal';
+  if (CAGE.view !== v) { cageRenderNav(); cageSyncViewportBounds(); }
+}
 function cageOnNavState(s) {
   const was = cageNavState();
   CAGE.nav = s || {};
@@ -17018,12 +17031,7 @@ function cageOnNavState(s) {
   vmWatch();
   if (was.ready && !CAGE.nav.ready) CAGE.view = 'home';
   // 在画面里自己切换了页面时，上面的标签跟着变
-  const v = CAGE.view || 'home', now = CAGE.nav.nav;
-  if (!VM_STAGE[v] && now && Date.now() - (CAGE._navAt || 0) > 2500) {
-    if (v.startsWith('sec:') && now !== 'settings') CAGE.view = 'settings';
-    else if (['browser', 'desktop', 'plugins', 'ssh', 'tailscale'].includes(now) && now !== v) CAGE.view = now;
-    else if (now === 'terminal' && ['browser', 'desktop', 'plugins'].includes(v) && !(CAGE.nav.vm && CAGE.nav.vm.busy)) CAGE.view = now; // 没切过去就不显示成已切换
-  }
+  cageFollowNav();
   cageRenderNav();
   cageSyncViewportBounds();
   cageBadge();

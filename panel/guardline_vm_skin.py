@@ -44,8 +44,18 @@ html.gl-embed:not([data-gl-view=terminal]) .workspace-sidebar-stack:not(:has(.pl
 html.gl-embed .sidebar-resize-handle{display:none!important}
 html.gl-embed .workspace-sidebar-stack{width:264px!important;flex:none}
 html.gl-embed .workspace-sidebar-stack>.workspace-sidebar{width:100%!important;min-width:0!important;box-sizing:border-box}
-html:is(.gl-embed,.gl-float) .status-bar{display:none!important}
-html:is(.gl-embed,.gl-float).gl-sound .status-bar{display:block!important;position:fixed;top:10px;right:14px;z-index:40;width:auto!important;height:auto!important;min-height:0!important;padding:10px 12px!important;background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:12px;box-shadow:var(--shadow-md)}
+html:is(.gl-embed,.gl-float) .status-bar{position:fixed!important;left:0;right:0;bottom:0;height:0!important;min-height:0!important;padding:0!important;border:0!important;overflow:visible!important;visibility:hidden;pointer-events:none}
+html:is(.gl-embed,.gl-float):not(.gl-sound,.gl-opening) .status-feedback.transient{visibility:visible;display:flex!important;position:fixed!important;left:12px;right:12px;bottom:14px!important;width:fit-content;max-width:calc(100% - 24px)!important;margin:0 auto;padding:7px 12px;white-space:normal;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+#gl-wait{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--gl-card,var(--paper));color:var(--ink);text-align:center;font-size:14px}
+html.gl-float #gl-wait{top:48px}
+#gl-wait b{font-size:17px;font-weight:600}
+#gl-wait span{max-width:520px;line-height:1.6;opacity:.72;overflow-wrap:anywhere}
+#gl-wait i{width:26px;height:26px;border-radius:50%;border:3px solid var(--gl-line2,var(--line));border-top-color:#3b82f6;animation:gl-spin .9s linear infinite}
+#gl-wait div{display:flex;gap:10px;margin-top:4px}
+#gl-wait button{height:36px;padding:0 20px;border-radius:9px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
+#gl-wait button:first-child{background:#3b82f6;border-color:#3b82f6;color:#fff}
+@keyframes gl-spin{to{transform:rotate(360deg)}}
+html:is(.gl-embed,.gl-float).gl-sound .status-bar{display:block!important;visibility:visible;pointer-events:auto;position:fixed!important;left:auto;bottom:auto;overflow:visible;top:10px;right:14px;z-index:40;width:auto!important;height:auto!important;min-height:0!important;padding:10px 12px!important;background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:12px;box-shadow:var(--shadow-md)}
 html.gl-float.gl-sound .status-bar{top:56px}
 html.gl-sound .status-bar>:not(.audio-controls){display:none!important}
 html.gl-sound .audio-controls{flex-direction:column-reverse;gap:8px}
@@ -521,14 +531,44 @@ _JS = r"""
   const usedRow = {};   // 每个分组上次打开的是哪一个
   // 该打开哪一个：正在显示的 → 上次用的 → 已在运行的 → 第一个
   const pickRow = (k, rows) => rows.find(b => b.parentElement.classList.contains('active')) || rows.find(b => usedRow[k] && nameOf(b) === usedRow[k]) || rows.find(b => b.querySelector('.account-desktop-status')) || rows[0];
-  const openRow = async (k, e) => {
-    if (e.getAttribute('aria-expanded') !== 'true') e.click();
-    for (let n = 0; n < 40; n++) {
-      const g = groupOf(FIND[k]()), b = g && pickRow(k, rowsOf(g));
-      if (b && !b.disabled) { usedRow[k] = nameOf(b); b.click(); return; }
-      await wait(50);
-    }
+  // 打开“网页浏览”“Claude 桌面版”：一直跟到画面真的出来为止。
+  // 刚开机时入口还不能点就等着，没打开就再试，最后还不行就把原因摆出来，不能悄悄停在首页
+  const OPEN = { browser: '网页浏览', desktop: 'Claude 桌面版' };
+  let want = null, fail = null;
+  const panes = () => [...document.querySelectorAll('.account-desktop-pane')].filter(e => e.offsetHeight).map(e => e.id).join();
+  const cover = (title, note, k) => {
+    let el = document.getElementById('gl-wait'); if (!title) { if (el) el.remove(); document.documentElement.classList.remove('gl-opening'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'gl-wait'; document.body.appendChild(el); document.documentElement.classList.add('gl-opening'); }
+    const sig = title + '|' + note; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.textContent = '';
+    const add = (t, s, p) => { const x = document.createElement(t); if (s) x.textContent = s; (p || el).appendChild(x); return x; };
+    if (!k) add('i'); add('b', title); if (note) add('span', note);
+    if (k) { const d = add('div'); for (const [s, f] of [['重试', () => window.__glNav(k)], ['返回', () => stopOpen()]]) { const b = add('button', s, d); b.type = 'button'; b.onclick = f; } }
   };
+  const stopOpen = () => { if (!want && !fail) return; want = fail = null; cover(''); later(); };
+  const openView = async k => {
+    const me = want = { k }, t0 = Date.now(), before = panes(); let tries = 0, at = 0, said = ''; fail = null; cover(''); later();
+    const done = () => { const n = panes(); return n && (state().nav === k || tries > 0 && n !== before); };
+    while (want === me) {
+      if (done()) { want = null; cover(''); return later(); }
+      if (vm && !vm.run && !vm.busy) return stopOpen();   // 虚拟机已经关了，由面板说明
+      const m = tries && q('.status-feedback.transient'); if (m && !/声音/.test(m.textContent)) said = m.textContent.trim() || said;
+      const e = FIND[k](), g = groupOf(e); let b = e;
+      if (g) { if (e.getAttribute('aria-expanded') !== 'true') { e.click(); await wait(60); continue; } b = pickRow(k, rowsOf(g)); }
+      const free = b && !b.disabled, past = Date.now() - t0;
+      if (free && (!tries || Date.now() - at > 1500 * tries + 500)) {
+        if (tries >= 3) break;
+        tries++; if (g) usedRow[k] = nameOf(b); b.click(); at = Date.now();
+      } else if (b && b.disabled && tries) at = Date.now();   // 正在启动，启动完再算有没有打开
+      if (past > 180000) break;
+      if (past > 500 && want === me) cover('正在打开 ' + OPEN[k] + '…', past > 6000 ? '虚拟机刚启动时需要多等一会儿，准备好后会自动打开' : '');
+      await wait(100);
+    }
+    if (want !== me) return;
+    const why = said || (vm && vm.err) || '虚拟机没有给出原因，请稍后重试';
+    want = null; fail = { k, msg: why.slice(0, 240) }; cover(OPEN[k] + ' 没有打开', fail.msg, k); later();
+  };
+  // 自己在画面里点了别的，就不再抢着切换
+  document.addEventListener('pointerdown', e => { if (want && e.isTrusted && !(e.target.closest && e.target.closest('#gl-wait,#gl-float'))) stopOpen(); }, true);
   const on = e => !!e && (!!(groupOf(e) && groupOf(e).querySelector('.account-desktop-row.active')) || e.classList.contains('selected') || e.getAttribute('aria-current') === 'page' || !!e.closest('.account-desktop-row.active,.selected'));
   const ready = () => !!q('.workbench-shell');
   const near = c => { const e = q('.status-bar ' + c); return e ? (e.closest('button') || e.parentElement).textContent.replace(/\s+/g, ' ').trim() : ''; };
@@ -554,7 +594,7 @@ _JS = r"""
   };
   setTimeout(askVm, 400);
   const state = () => {
-    const s = { ready: ready(), nav: '', off: [], vm };
+    const s = { ready: ready(), nav: '', off: [], vm, want: want ? want.k : '', fail };
     // 首次安装、登录、出错重试等页面没有工作台，但已经有可以操作的内容，面板要把画面放出来
     if (!s.ready) { s.page = [...document.querySelectorAll('button,input')].some(e => !e.closest('.startup-language-slot,.startup-language')); return s; }
     for (const k in FIND) { const e = FIND[k](), g = groupOf(e), rows = g ? rowsOf(g) : []; if (!e || e.disabled || rows.length && rows.every(b => b.disabled)) s.off.push(k);
@@ -618,17 +658,23 @@ _JS = r"""
   const view = v => { document.documentElement.dataset.glView = v; later(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
   const leave = async (sel, ms) => { const b = btn(sel); if (b) { b.click(); await wait(ms); } };
   // 底部状态栏不显示，声音开关借它的位置单独弹出来；再点一次或点别处就收起
-  const root = document.documentElement;
-  const sound = on => { root.classList.toggle('gl-sound', on); const b = q('.audio-controls > button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== on) on ? b.click() : document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); };
-  document.addEventListener('pointerdown', e => { if (root.classList.contains('gl-sound') && !(e.target.closest && e.target.closest('.audio-controls,[data-k=sound]'))) sound(false); }, true);
-  window.__glNav = async key => {
-    if (key === 'sound') return sound(!root.classList.contains('gl-sound'));
-    if (root.classList.contains('gl-sound')) sound(false);
+  // 这段脚本在页面刚创建时就运行，那时根节点还不存在，只能用到时再取
+  const sounding = () => document.documentElement.classList.contains('gl-sound');
+  const sound = on => { document.documentElement.classList.toggle('gl-sound', on); const b = q('.audio-controls > button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== on) on ? b.click() : document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); };
+  document.addEventListener('pointerdown', e => { if (sounding() && !(e.target.closest && e.target.closest('.audio-controls,[data-k=sound]'))) sound(false); }, true);
+  // 切换时万一出错也要让人看见，不能点了没反应
+  window.__glNav = key => go(key).catch(e => { want = null; const k = OPEN[key] ? key : ''; post({ id: '', request: { action: 'glNote', note: 'nav-error ' + String(e && e.message).slice(0, 28) } });
+    if (k) { fail = { k, msg: '切换时出错，请重试' }; cover(OPEN[k] + ' 没有打开', fail.msg, k); later(); } });
+  const go = async key => {
+    if (key === 'sound') return sound(!sounding());
+    if (sounding()) sound(false);
+    stopOpen(); const turn = window.__glTurn = {};
     const i = key.indexOf(':'), kind = i < 0 ? key : key.slice(0, i), arg = i < 0 ? '' : key.slice(i + 1);
     if (kind !== 'sec') { await leave('.settings-page .back-to-workspace', 180); if (q('.settings-page')) return; }
     if (kind !== 'plugins') await leave('.plugin-sidebar:not([inert]) .lucide-arrow-left', 140);
     if (kind !== 'ssh') await leave('.ssh-sidebar .lucide-arrow-left', 260);
     if (!q('.sidebar-navigation')) await leave('.sidebar-expand', 200);
+    if (window.__glTurn !== turn) return;   // 等待期间又点了别的标签
     view(kind === 'project' ? 'terminal' : kind);
     if (kind === 'sec') {
       if (!q('.settings-page')) { const b = FIND.settings(); if (b) b.click(); for (let n = 0; n < 20 && !q('.settings-page'); n++) await wait(60); }
@@ -639,7 +685,8 @@ _JS = r"""
       if (t && !t.disabled) t.click();
     } else if (kind === 'terminal') {
       const tab = q('.sidebar-tab.active button') || q('.sidebar-tab button'); if (tab) tab.click(); else { const h = FIND.home(); if (h) h.click(); }
-    } else { const e = FIND[kind] && FIND[kind](); if (groupOf(e)) await openRow(kind, e); else if (e && !e.disabled && !(kind === 'ssh' && q('.ssh-sidebar'))) e.click(); }
+    } else if (OPEN[kind]) { await openView(kind);
+    } else { const e = FIND[kind] && FIND[kind](); if (e && !e.disabled && !(kind === 'ssh' && q('.ssh-sidebar'))) e.click(); }
     later();
   };
 
