@@ -6,33 +6,25 @@
 
 [![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.8-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
-[**下载**](#下载)　·　[适用场景](#适用场景)　·　[工作原理](#工作原理)　·　[技术看点](#技术看点)　·　[系统架构](#系统架构)　·　[核心技术](#核心技术)　·　[功能](#功能)　·　[工程质量](#工程质量)
-
-[规格与参数](#规格与参数)　·　[快速开始](#快速开始)　·　[使用指南](#使用指南)　·　[隐私与安全](#隐私与安全)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
+[**下载**](#下载)　·　[功能](#功能)　·　[工作原理](#工作原理)　·　[核心技术](#核心技术)　·　[系统架构](#系统架构)　·　[快速开始](#快速开始)　·　[使用指南](#使用指南)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
 
 </div>
 
 <br>
 
-**Guardline Status** 是一款面向 Windows 与 macOS 的桌面面板。它将 Guardline 设备管理、代理与流量分析，以及 Claude 的运行环境整合于同一界面，让网络状态清晰可见，让每个环境各自独立。
-
-在同一个窗口中，可以查看当前由哪条线路联网、出口位于何处、每台终端使用了多少流量；也可以在隔离的虚拟机中运行 Claude，或为每个账号保留独立的浏览器与时区设置。
-
-浏览器、代理程序与虚拟机组件均已内置，安装后即可使用，无需另行下载或配置。
-
-操作保持简单，复杂的工作在后台完成：出口核对一致后才会放行，更新失败时自动恢复原有节点，虚拟机的每条连接单独选路，网络或组件出现异常时自行恢复。实现方式见 [核心技术](#核心技术)，全部源码均已公开。
-
-<br>
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/stats-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/stats-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/stats-dark.webp"><img src="docs/images/stats-light.webp" width="100%" alt="约 7.6 万行源码、15 个功能页面、14 类故障检测、5 个独立检测点、206 个国家和地区、2 种处理器架构"></picture>
-
-<br>
+**Guardline Status** 是一款面向 Windows 与 macOS 的桌面面板，将网络设备、代理与 Claude 运行环境集中管理。组件均已内置，安装后即可使用。
 
 <picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/features-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/features-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.webp"><img src="docs/images/features-light.webp" width="100%" alt="出口保护、双线路接入、流量分析、独立环境、本机环境、本机代理"></picture>
 
 <br>
 
 ## 适用场景
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/scenes-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/scenes-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/scenes-dark.webp"><img src="docs/images/scenes-light.webp" width="100%" alt="适用场景：家庭与办公室、酒店与临时办公、户外、没有设备、隔离运行 Claude、多个账号"></picture>
+
+<details>
+<summary><b>场景说明</b></summary>
+<br>
 
 | 场景 | 使用方式 |
 | :--- | :--- |
@@ -43,172 +35,102 @@
 | **隔⁠离⁠运⁠行⁠ ⁠C⁠l⁠a⁠u⁠d⁠e** | 在“独立环境”中运行 Claude 桌面版与命令行工具，仅开放所需的项目文件夹 |
 | **多⁠账⁠号⁠与⁠多⁠项⁠目** | 在“本机环境”中为每个账号保留独立的登录信息与浏览资料，按需切换 |
 
-<br>
-
-## 工作原理
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/flow-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/flow-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp"><img src="docs/images/flow-light.webp" width="100%" alt="连接 Guardline 设备时，终端经由设备的智能分流、出口保护与线路切换接入上级线路；独立使用时，由本机代理联网"></picture>
+</details>
 
 <br>
 
-### 两种使用方式
+## 功能
 
-| | 连接 Guardline 设备 | 独立使用 |
-| :--- | :--- | :--- |
-| **场⁠景** | 在家庭、办公室或酒店部署了 Guardline 设备（Cudy TR3000） | 未配备设备，或外出时未携带设备 |
-| **功⁠能** | 全部功能：线路与热点管理、节点与流量分析、出口保护、独立环境与本机环境 | 独立环境、本机环境、本机代理、修复中心与远程协助 |
-| **开⁠始** | 将电脑接入设备网络，输入管理密码登录 | 在登录窗口下方选择所需功能，直接进入 |
+### 网络管理
 
-连接设备后，独立环境与本机环境自动沿用设备的出口；未连接设备时，可使用本机代理或电脑上已运行的代理程序。独立环境会自动选择可用的出口，均不可用时停止联网并说明原因。
+查看线路、设备与终端，异常位置一目了然。
 
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/monitor-dark.webp"><img src="docs/screenshots/monitor-light.webp" width="49%" alt="运行监控"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/devices-dark.webp"><img src="docs/screenshots/devices-light.webp" width="49%" alt="终端管理"></picture>
+</p>
+
+<p align="center"><sub><b>运行监控</b>　·　<b>终端管理</b></sub></p>
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wifi-dark.webp"><img src="docs/screenshots/wifi-light.webp" width="49%" alt="无线接入"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hotspot-dark.webp"><img src="docs/screenshots/hotspot-light.webp" width="49%" alt="无线热点"></picture>
+</p>
+
+<p align="center"><sub><b>无线接入</b>　·　<b>无线热点</b></sub></p>
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/portal-dark.webp"><img src="docs/screenshots/portal-light.webp" width="88%" alt="公共网络认证"></picture>
+</p>
+
+<p align="center"><sub><b>公共网络认证</b></sub></p>
+
+<details>
+<summary><b>功能说明</b></summary>
 <br>
 
-## 技术看点
+- **面板总览**　以拓扑图展示网络来源、设备、出口与终端，同时显示处理器、内存、芯片温度与各条线路的状态。
+- **运行监控**　实时显示出口 IP、归属地、当前节点与上下行网速；可在 Guardline 与本机两个视角之间切换。
+- **双线路接入**　以有线宽带为主线路，同时保持一个上级 Wi‑Fi 作为备用，主线路中断后自动切换；也可使用 4G / 5G 移动网络。
+- **无线接入**　扫描附近的 Wi‑Fi 并连接，已连接过的网络自动保存，可开启自动重连。切换前自动备份无线配置，约 45 秒内未连接成功即恢复原网络。
+- **公共网络认证**　连接酒店、机场、校园等需要网页登录的 Wi‑Fi 时，自动识别并打开认证页面。通过 Guardline 设备联网时，认证期间仅该页面可以访问公共网络，其他流量仍受出口保护，登录完成后自动恢复；电脑直接连接公共 Wi‑Fi 时，也可打开认证页面。
+- **无线热点**　管理 2.4G 与 5G 的名称、密码、信道与信号强度，支持双频合一、隐藏名称，以及手机扫码连接。
+- **终端管理**　查看各终端的实时网速、信号与累计流量，支持备注名称与一键禁网；出现新设备时发出提醒。
 
-桌面程序看上去只是一个窗口，背后要同时协调路由设备、代理内核、虚拟机、浏览器与操作系统。以下是投入最多的部分，各项均可在源码中查阅。
+</details>
 
-| 技术点 | 解决的问题 | 实现方式 |
-| :--- | :--- | :--- |
-| [**出⁠口⁠核⁠对**](#出口保护先核对后放行) | 切换线路时，出口 IP 可能短暂变化 | 设备端暂停转发，5 个检测点并行核对，一致后放行 |
-| [**节⁠点⁠更⁠新**](#节点更新可恢复的切换) | 新节点不可用时，设备随之断网 | 下载、检查、备份、切换、核对，失败自动恢复 |
-| [**虚⁠拟⁠机⁠选⁠路**](#虚拟机联网逐条连接选路) | 虚拟机使用了未经核实的线路 | 每条连接单独选路，没有合格线路即停止联网 |
-| [**连⁠接⁠重⁠试**](#连接重试在握手阶段换路) | 加密 DNS 入口被拦截，网页无法打开 | 在收到首个回应之前更换入口，重新发送握手数据 |
-| [**认⁠证⁠通⁠道**](#公共网络认证单独开放的通道) | 公共 Wi‑Fi 的登录页被出口保护拦截 | 单独的进程、端口与防火墙标记，仅供认证窗口使用 |
-| [**自⁠适⁠应⁠帧⁠率**](#画面传输自适应帧率) | 高刷新率屏幕上的虚拟机画面卡顿 | 按实际显示能力逐档调整，避免来回切换 |
-| [**界⁠面⁠自⁠恢⁠复**](#界面与进程异常后自行恢复) | 界面组件崩溃后只剩空白窗口 | 重建组件并重新载入，期间显示文字说明 |
-| [**账⁠号⁠加⁠密**](#账号数据分层加密) | 备份文件被复制后泄露登录信息 | 每份备份使用独立密钥，迁移文件由密码派生密钥 |
-| [**原⁠生⁠构⁠建**](#构建一套源码两个系统) | Python 程序体积大、启动慢、不易分发 | 编译为机器码，合并为单个安装包 |
+### 代理与流量
 
+切换节点，查看每台终端使用了多少流量。
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/traffic-dark.webp"><img src="docs/screenshots/traffic-light.webp" width="49%" alt="流量分析"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nodes-dark.webp"><img src="docs/screenshots/nodes-light.webp" width="49%" alt="节点管理"></picture>
+</p>
+
+<p align="center"><sub><b>流量分析</b>　·　<b>节点管理</b></sub></p>
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/connections-dark.webp"><img src="docs/screenshots/connections-light.webp" width="49%" alt="连接监控"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/local-proxy-dark.webp"><img src="docs/screenshots/local-proxy-light.webp" width="49%" alt="本机代理"></picture>
+</p>
+
+<p align="center"><sub><b>连接监控</b>　·　<b>本机代理</b></sub></p>
+
+<details>
+<summary><b>功能说明</b></summary>
 <br>
 
-## 系统架构
+- **节点管理**　并发测速、按延迟排序，可指定固定出口节点或交由系统自动择优。固定出口保存在设备中，断电重启后依然有效。
+- **流量分析**　区分代理与直连流量，提供今日、近 7 天、近 30 天、本月与本年度视图；统计粒度从 5 分钟至按年可选，支持自定义时段与导出 CSV。
+- **连接监控**　查看每条实时连接的来源、目标、命中规则与出口，可按终端或节点筛选，支持一键断开。
+- **本机代理**　导入订阅链接或粘贴配置后即可通过本机联网，支持规则、全局、直连三种模式，以及系统代理与全局接管。
 
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/arch-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/arch-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/arch-dark.webp"><img src="docs/images/arch-light.webp" width="100%" alt="系统架构：界面层、服务层、运行单元与设备端，分别通过本机数据通道、独立进程与 SSH 连接"></picture>
+</details>
 
-面板由四层组成。上层只负责显示与操作，下层可以单独启动、停止与恢复，任何一个运行单元退出，都不会关闭主窗口。
+### 独立环境
 
-**界面层**　主界面是一个完整的单文件网页，Windows 由 WebView2 绘制，macOS 由系统 WebKit 绘制，无需捆绑一整套浏览器内核。悬浮窗与认证窗口相互独立，认证窗口使用单独的数据存储，不与主界面共享登录信息。
+在隔离的虚拟机中运行 Claude，仅能访问指定的文件夹。
 
-**服务层**　后端使用 Python 3.12 编写，发布时编译为原生模块。设备管理、流量统计、本机监测、环境管理、虚拟机控制与修复中心各自成为独立模块，耗时操作均在后台线程执行。
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vm-dark.webp"><img src="docs/screenshots/vm-light.webp" width="88%" alt="独立环境"></picture>
+</p>
 
-**运行单元**　代理内核、虚拟机与独立浏览器都是单独的系统进程，仅在需要时启动。守护进程只负责一件事：面板意外退出后将其重新打开。
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/clip-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/clip-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/clip-dark.webp"><img src="docs/images/clip-light.webp" width="100%" alt="剪贴板互通：本机与虚拟机之间可互相复制文字、图片与文件"></picture>
 
-**设备端**　出口核对、无线回退与认证通道直接在路由设备上运行。电脑关机、休眠或断线时，这些保护依然有效。
-
-### 界面与后端的通信
-
-界面需要持续刷新网速、连接与设备状态。为避免高频刷新占用窗口线程，面板启动时会在 `127.0.0.1` 上开启一条只供自身使用的数据通道：
-
-- **长连接**　采用 HTTP/1.1 保持连接，免去每次刷新重新建立连接的开销。
-- **随机令牌**　每次启动重新生成 128 位令牌，未携带令牌的请求无法读取数据，也不能执行操作。
-- **增量更新**　界面随请求附上已有数据的版本号，后端据此返回发生变化的内容。
-- **按页取数**　只为当前打开的页面准备数据，其他页面不占用资源。
-
-### 主要技术
-
-| 部分 | 采用的技术 | 选择原因 |
-| :--- | :--- | :--- |
-| **后⁠端** | Python 3.12 + Cython | 便于调用系统接口，发布时编译为机器码 |
-| **界⁠面** | HTML / CSS / JavaScript，单文件 | 两个系统共用同一界面，启动时一次载入 |
-| **窗⁠口** | pywebview + WebView2 / WebKit | 使用系统组件绘制，不捆绑完整浏览器内核 |
-| **原⁠生⁠组⁠件** | C、C#（.NET Framework 4） | 窗口拖动、程序启动与账号组件 |
-| **设⁠备⁠通⁠信** | SSH（Paramiko） | 全程加密，记住设备指纹，变化时可以发现 |
-| **本⁠机⁠代⁠理** | [mihomo](https://github.com/MetaCubeX/mihomo)，独立进程 | 成熟的代理内核，通过本机接口控制 |
-| **虚⁠拟⁠机** | [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)（已修改）+ Debian | 与本机系统隔离的完整 Linux 工作台 |
-| **数⁠据⁠存⁠储** | SQLite（WAL）+ JSON | 无需安装数据库，写入过程中断也能恢复 |
-
+<details>
+<summary><b>功能说明</b></summary>
 <br>
 
-## 核心技术
+- **系统级隔离**　虚拟机仅可访问已共享的项目文件夹，无法读取本机的其他文件。
+- **完整工作台**　预装 Claude 桌面版、命令终端、浏览器与开发工具，在面板内统一管理账号、插件与项目。
+- **自动选择出口**　依次使用 Guardline 设备的节点、本机代理与其他已运行的代理程序；本机网络经核实位于海外时，也可直接使用。均不可用时不会启动，并提示处理方法；使用中线路变化时给出提示，全部失效则立即停止联网。
+- **高刷新率**　自动识别屏幕刷新率，按硬件性能匹配最佳帧率，并实时显示当前帧率；性能不足时自动降低，稳定后恢复。
+- **顺畅协作**　支持与本机互相复制粘贴文字、图片与文件；画面可分离为独立窗口，移至其他屏幕使用。
+- **按需运行**　启动前自动检测虚拟化、内存、处理器与硬盘空间，并合理分配资源；仅在手动启动后运行。
+- **远程开发**　可连接自有服务器，或通过异地组网访问其他网络中的设备。
 
-### 出口保护：先核对，后放行
-
-更换节点、切换线路或网络波动时，出口 IP 可能在短时间内发生变化。出口保护在设备端完成核对，电脑、手机与其他终端同时受到保护，无需逐台设置。
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/guard-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/guard-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/guard-dark.webp"><img src="docs/images/guard-light.webp" width="100%" alt="出口保护流程：发现变化、暂停转发、多点核对、恢复联网"></picture>
-
-核对时，设备经代理同时访问 5 个相互独立的检测点。网站偶尔没有回应属于正常情况，因此判断规则兼顾了严格与容错：
-
-| 核对结果 | 处理方式 |
-| :--- | :--- |
-| 出口与预期一致 | 自动放行，恢复联网 |
-| 多个检测点返回不同的 IP | 视为分流异常，继续拦截 |
-| 有效结果不足 3 个 | 无法确认出口，不采用新的出口 IP |
-| 归属地为中国大陆，或无法查询归属地 | 视为代理可能失效，不采用新的出口 IP |
-| 出口已更换，且结果一致 | 说明新的出口与归属地，由用户确认后采用 |
-
-设备开机或切换线路后默认处于拦截状态，确认出口后才会放行，因此核对尚未完成时不会以真实 IP 对外通信。
-
-### 节点更新：可恢复的切换
-
-更新节点时，设备自身也依赖原有节点联网。直接覆盖配置，一旦新节点不可用，设备便会断网，也无法再下载正确的配置。面板将更新拆分为五个步骤，新节点准备妥当之后才会切换。
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/update-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/update-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/update-dark.webp"><img src="docs/images/update-light.webp" width="100%" alt="节点更新流程：下载、检查、备份、切换、核对，切换失败时恢复原有节点"></picture>
-
-1. **下载**　依次尝试“设备直接下载”“设备经代理下载”“通过本机下载”三条通道，最多两轮。至少两条通道确认链接已失效时，立即停止并说明原因，不再无谓等待。
-2. **检查**　下载成功不等于内容可用。服务商可能返回错误页面或空白内容，面板会确认其中确有可用的节点。
-3. **备份**　保存当前的节点文件与保护规则。设备当前能够联网而备份未能完成时，放弃本次更新。
-4. **切换**　写入新节点，重启代理程序，并等待其就绪。
-5. **核对**　测试新节点，确认网络连通、出口与预期一致。
-
-前三步出错时，设备设置没有任何变化；后两步出错时，自动恢复备份、重启代理程序，再次核对网络，并在提示中写明最终状态。更新前设备已经断网的，则保留新节点，不恢复同样不可用的旧节点。
-
-### 虚拟机联网：逐条连接选路
-
-虚拟机默认通过面板内置的 SOCKS5 网关联网。网关只监听本机地址，使用随机生成的密码验证，并在每次建立连接时重新判断应当使用哪条线路。
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/egress-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/egress-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/egress-dark.webp"><img src="docs/images/egress-light.webp" width="100%" alt="虚拟机出口选择：依次为 Guardline 设备、面板本机代理、其他代理程序与本机网络，均不符合时停止联网"></picture>
-
-- **显示与实际一致**　选路与界面文字使用同一个判断函数，界面显示的线路即为连接实际使用的线路。
-- **不绕过保护**　流量经过设备而设备正在拦截时，直接停止联网，不会改用其他线路。
-- **核实结果有归属**　每条线路单独核实所在地。更换网关或代理后，先前的结果不再有效，需要重新核实。
-- **尊重已有设置**　用户设置的代理没有运行时，会给出提示，不会擅自改用本机网络。
-- **限制访问范围**　网关拒绝访问本机、局域网、链路本地、运营商内网与组播地址，虚拟机无法借此通道接触家中的其他设备。
-
-打开一个网页往往同时产生数十条连接，如果每条都完整核实一遍，便会排队至超时。网关让所有连接共用一份结果：2 秒内直接使用，2～8 秒先使用、同时在后台更新，超过 8 秒则必须等待新的结果。设备是否在线、保护是否正在拦截，始终实时查询。
-
-### 连接重试：在握手阶段换路
-
-部分节点会拦截按 IP 访问的加密 DNS，表现为网络已连接，网页却全部打不开。网关为常用的加密 DNS 准备了同一服务商的其他入口：
-
-1. 连接建立后，转发虚拟机发出的首个 TLS 握手数据，并保留一份。
-2. 2.5 秒内没有回应，或连接被提前断开，即更换入口，重新发送保留的数据。
-3. 一旦收到服务器的任何回应，便不再干预，避免重复提交内容。
-4. 记住成功的入口，10 分钟内优先使用。
-
-更换的只是到达服务器的路径，证书仍由虚拟机自行验证，安全性不受影响。普通网站在尚未回应就断开时，也会以同样的方式重试一次。
-
-### 公共网络认证：单独开放的通道
-
-酒店与机场的 Wi‑Fi 需要先在网页上登录，而出口保护要等代理连通后才会放行，两者相互等待，登录页面便始终无法打开。临时关闭保护虽然简单，却会让所有设备在此期间直接联网。
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/portal-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/portal-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/portal-dark.webp"><img src="docs/images/portal-light.webp" width="100%" alt="公共网络认证通道：认证窗口经专用通道访问上级网络，其他流量仍被出口保护拦截"></picture>
-
-面板的做法是在设备上另开一条专用通道：
-
-- **独立进程**　通道由单独的代理进程提供，只有这一进程的流量带有专用标记，防火墙与路由规则仅对该标记放行。
-- **限定使用者**　仅接受已通过 SSH 登录设备的电脑，局域网内的其他设备无法使用。
-- **限定用途**　不转发 UDP，不能访问设备所在的局域网，AI 服务的域名一律拒绝。
-- **使用上级 DNS**　登录页面的域名往往只有场所自己的 DNS 能够解析，因此通道使用上级网络提供的 DNS。
-- **及时关闭**　登录完成或出口保护放行后立即关闭，最长保持 15 分钟。
-
-认证窗口本身也与日常浏览器分开，登录页面留下的数据不会进入其他环境。
-
-### 画面传输：自适应帧率
-
-虚拟机的画面需要经过编码、传输与绘制才能显示。直接要求 144 帧，性能不足的电脑反而更加卡顿；一律限制为 60 帧，又浪费了高刷新率屏幕。面板以实际显示效果为依据，逐档调整。
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/fps-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/fps-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/fps-dark.webp"><img src="docs/images/fps-light.webp" width="100%" alt="自适应帧率示意：显示能力下降时降低目标帧率，稳定一段时间后恢复"></picture>
-
-- **选取合适的档位**　优先采用屏幕刷新率的整数分之一，使每一帧停留的时间一致。例如性能充足时，144 Hz 屏幕依次为 144 帧与 72 帧，最低为 60 帧。
-- **迅速降低**　连续 3 秒达不到目标的 90%，即降低一档。
-- **谨慎恢复**　稳定 60 秒后尝试恢复；恢复后很快又跟不上，则将等待时间加倍，最长 30 分钟，避免反复切换。
-- **区分场景**　使用电池时限制为 60 帧；窗口不在前台时，系统会主动降低刷新速度，此时的测量结果不计入。
-- **兼顾清晰度**　大尺寸画面默认保留原始分辨率以保证文字清晰，也可选择“流畅优先”。
-
-工具栏显示的帧率，是画面每秒真正更新的次数，画面静止时自然会降低。
-
-### 剪贴板互通：文字、图片与文件
+**剪贴板互通**
 
 本机与虚拟机是两套独立的系统，剪贴板需要逐项转换。面板支持双向复制，并处理了以下细节：
 
@@ -220,168 +142,24 @@
 
 读取与写入前后都会核对剪贴板的版本。传输期间用户复制了新的内容，则放弃旧的结果，不会覆盖刚刚复制的内容。
 
-### 无线切换：设备端自动回退
-
-通过 Wi‑Fi 管理路由设备时，修改无线设置很可能使自己断开连接。如果由电脑负责恢复，断开之后便无能为力。
-
-因此面板在切换前将原有配置保存在设备上，并在设备端启动检查程序：每 2 秒确认一次是否已连接到目标 Wi‑Fi，并取得 IP 地址。约 45 秒内未能成功，即恢复原有配置；原网络也无法连接时，暂停无线中继，确保设备自身的 Wi‑Fi 仍可连接。全程不依赖电脑在线。
-
-检查时还会比较网段：上级网络与设备使用相同网段时，表面上已经连接，实际无法联网，面板会单独说明原因。
-
-### 界面与进程：异常后自行恢复
-
-桌面程序长期运行，难免遇到组件崩溃、安全软件拦截或突然断电。面板为各个环节准备了相应的恢复方式：
-
-| 异常情况 | 恢复方式 |
-| :--- | :--- |
-| **界面组件退出**（Windows） | 自动重建并重新载入，间隔由 0.3 秒逐步延长至 15 秒；期间显示文字说明，窗口仍可拖动 |
-| **界面没有响应**（Windows） | 4 秒后显示提示，约 40 秒后按失败处理并重建 |
-| **面板意外退出** | 守护进程将其重新打开；10 分钟内最多 3 次，避免反复崩溃；主动退出与关机时不会触发 |
-| **代理内核退出** | 每 3 秒检查一次，自动重新启动；持续失败时逐步延长间隔 |
-| **退出时未还原系统代理** | 下次启动先行检查，仅当系统代理仍指向面板时才会还原，不影响用户后来的设置 |
-| **面板重启时虚拟机仍在运行** | 自动恢复虚拟机的网络，无需重启虚拟机 |
-| **流量记录损坏** | 保留损坏的文件并重建，再从设备补回近期数据 |
-
-设置文件采用“先写入临时文件，再整体替换”的方式保存。写入过程中断电或程序被强制结束，原有文件依然完整：
-
-```python
-with open(tmp, "wb") as fp:
-    fp.write(raw)
-    fp.flush()
-    os.fsync(fp.fileno())      # 确认已写入硬盘
-os.replace(tmp, path)          # 一次性替换，不存在写到一半的状态
-```
-
-<sub>节选自 <a href="mihomo-core/mihomo_core.py"><code>mihomo-core/mihomo_core.py</code></a>，省略了文件被占用时的重试。</sub>
-
-### 本机监测：直接读取系统数据
-
-查看本机连接通常需要反复运行命令行工具，既缓慢又占用资源。在 Windows 上，面板直接调用系统接口，无需管理员权限：
-
-- **连接与进程**　通过 IP Helper 读取每一条 TCP 连接、UDP 端口与对应的进程。
-- **域名还原**　读取系统的 DNS 缓存，将 IP 地址还原为域名，不额外发送查询。
-- **与设备数据关联**　以“本机地址 + 源端口”匹配设备上的连接记录，补充命中规则、出口节点与流量。
-- **按需采样**　查看页面时每秒更新一次，离开后降低为每 5 秒一次。
-
-### 流量统计：分级存储
-
-设备按终端分别记录代理与直连流量，面板将其保存在本机的 SQLite 数据库中，分为 5 分钟、1 小时与 1 天三级。查看短时间范围时使用细粒度数据，跨度较大时使用汇总数据，兼顾精度与速度。界面提供 5 分钟、小时、天、月、季度与年六种统计方式，支持任意起止时间与导出 CSV。
-
-### 修复中心：先说明，再修复，可还原
-
-修复中心包含 14 类检测，遵循三项原则：
-
-1. **检测只读取信息**　全部检测都不会改变任何设置，可以随时运行。
-2. **修复前先备份**　备份未能写入时，放弃修改。注册表、代理、DNS、hosts 与服务的改动逐项记录原值，可在“修复记录”中还原。
-3. **合并授权**　需要管理员权限的操作集中到一次系统授权中执行，不会接连弹出提示。
-
-检测代理占用时，会查找正在运行的程序、后台服务与开机启动项，也能发现由系统端口转发造成的占用；关闭软件时一并处理对应的计划任务。网络测速使用 4 条并行连接，每 0.25 秒采样一次，去除起步阶段后计算平均值。后台检查发现同一问题持续存在才会提醒，减少误报。
-
-### 账号数据：分层加密
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/vault-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/vault-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/vault-dark.webp"><img src="docs/images/vault-light.webp" width="100%" alt="账号备份加密：本机备份使用系统保护的主密钥与单份密钥，迁移文件使用由导出密码派生的密钥"></picture>
-
-- **本机备份**　每份备份使用一把随机密钥，再由主密钥加密保存。Windows 的主密钥由系统的数据保护功能（DPAPI）保护，仅当前系统账户可以解密；macOS 使用与当前电脑、当前用户绑定的密钥。
-- **写入后验证**　加密完成后立即解密，并与原始内容比对，一致才会登记为有效备份。
-- **迁移文件**　导出密码经 PBKDF2‑SHA256 计算 60 万次得到密钥，使暴力猜测的代价大幅提高。每次导出使用新的随机盐值，相同的内容与密码也会得到不同的文件。
-- **防止篡改**　使用 AES‑256‑GCM，文件损坏、被改动或密码错误时均无法打开。
-
-### 窗口体验：细节由原生代码处理
-
-以下处理针对 Windows 的无边框窗口：
-
-- **拖动跟手**　拖动窗口的循环由 C 编写，每 4 毫秒更新一次位置；后台任务繁忙时，窗口依然紧随鼠标。
-- **启动不闪烁**　窗口先以近乎透明的状态绘制，确认界面已经显示内容后才正式出现，避免白屏与黑屏。
-- **多屏与缩放**　在鼠标所在的屏幕居中，超出工作区时自动缩小；最大化时保留任务栏。
-
-### 构建：一套源码，两个系统
-
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/build-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/build-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/build-dark.webp"><img src="docs/images/build-light.webp" width="100%" alt="构建流程：编译模块、处理界面、组装程序与检查内容，分别生成 Windows 与 macOS 安装包"></picture>
-
-- **原生模块**　核心 Python 模块由 Cython 转换为 C，再编译为机器码。Windows 使用 Zig 工具链，无需安装 Visual Studio。
-- **通用安装包**　macOS 版同时编译 arm64 与 x86_64，并检查核心模块是否包含两种架构，缺少任何一种即停止构建。
-- **即时启动的安装程序**　浏览器与虚拟机等大文件直接存放在安装程序内部，使用时按位置读取，双击后无需先解压数百 MB。
-- **安全的覆盖安装**　先检查硬盘空间，再处理旧版本；虚拟机正在运行时先正常关机；组件的版本标记最后写入，中途断电后再次运行即可重新安装。
-
-<br>
-
-## 功能
-
-### 网络管理
-
-联网路径、设备负载、无线信号与出口状态集中呈现，异常位置一目了然。
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/monitor-dark.webp"><img src="docs/screenshots/monitor-light.webp" width="49%" alt="运行监控"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/devices-dark.webp"><img src="docs/screenshots/devices-light.webp" width="49%" alt="终端管理"></picture>
-</p>
-<p align="center"><sub><b>运行监控</b>　·　<b>终端管理</b></sub></p>
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wifi-dark.webp"><img src="docs/screenshots/wifi-light.webp" width="49%" alt="无线接入"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hotspot-dark.webp"><img src="docs/screenshots/hotspot-light.webp" width="49%" alt="无线热点"></picture>
-</p>
-<p align="center"><sub><b>无线接入</b>　·　<b>无线热点</b></sub></p>
-
-- **面板总览**　以拓扑图展示网络来源、设备、出口与终端，同时显示处理器、内存、芯片温度与各条线路的状态。
-- **运行监控**　实时显示出口 IP、归属地、当前节点与上下行网速；可在 Guardline 与本机两个视角之间切换。
-- **双线路接入**　以有线宽带为主线路，同时保持一个上级 Wi‑Fi 作为备用，主线路中断后自动切换；也可使用 4G / 5G 移动网络。
-- **无线接入**　扫描附近的 Wi‑Fi 并连接，已连接过的网络自动保存，可开启自动重连。切换前自动备份无线配置，约 45 秒内未连接成功即恢复原网络。
-- **公共网络认证**　连接酒店、机场、校园等需要网页登录的 Wi‑Fi 时，自动识别并打开认证页面。通过 Guardline 设备联网时，认证期间仅该页面可以访问公共网络，其他流量仍受出口保护，登录完成后自动恢复；电脑直接连接公共 Wi‑Fi 时，也可打开认证页面。
-- **无线热点**　管理 2.4G 与 5G 的名称、密码、信道与信号强度，支持双频合一、隐藏名称，以及手机扫码连接。
-- **终端管理**　查看各终端的实时网速、信号与累计流量，支持备注名称与一键禁网；出现新设备时发出提醒。
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/portal-dark.webp"><img src="docs/screenshots/portal-light.webp" width="88%" alt="公共网络认证"></picture>
-</p>
-<p align="center"><sub><b>公共网络认证</b></sub></p>
-
-### 代理与流量
-
-节点、连接与用量分别呈现，便于判断访问缓慢的原因。
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/traffic-dark.webp"><img src="docs/screenshots/traffic-light.webp" width="49%" alt="流量分析"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nodes-dark.webp"><img src="docs/screenshots/nodes-light.webp" width="49%" alt="节点管理"></picture>
-</p>
-<p align="center"><sub><b>流量分析</b>　·　<b>节点管理</b></sub></p>
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/connections-dark.webp"><img src="docs/screenshots/connections-light.webp" width="49%" alt="连接监控"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/local-proxy-dark.webp"><img src="docs/screenshots/local-proxy-light.webp" width="49%" alt="本机代理"></picture>
-</p>
-<p align="center"><sub><b>连接监控</b>　·　<b>本机代理</b></sub></p>
-
-- **节点管理**　并发测速、按延迟排序，可指定固定出口节点或交由系统自动择优。固定出口保存在设备中，断电重启后依然有效。
-- **流量分析**　区分代理与直连流量，提供今日、近 7 天、近 30 天、本月与本年度视图；统计粒度从 5 分钟至按年可选，支持自定义时段与导出 CSV。
-- **连接监控**　查看每条实时连接的来源、目标、命中规则与出口，可按终端或节点筛选，支持一键断开。
-- **本机代理**　导入订阅链接或粘贴配置后即可通过本机联网，支持规则、全局、直连三种模式，以及系统代理与全局接管。
-
-### 独立环境
-
-基于 **Guardline 虚拟机**，为 Claude 提供与本机系统隔离的运行空间。
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vm-dark.webp"><img src="docs/screenshots/vm-light.webp" width="88%" alt="独立环境"></picture>
-</p>
-
-- **系统级隔离**　虚拟机仅可访问已共享的项目文件夹，无法读取本机的其他文件。
-- **完整工作台**　预装 Claude 桌面版、命令终端、浏览器与开发工具，在面板内统一管理账号、插件与项目。
-- **自动选择出口**　依次使用 Guardline 设备的节点、本机代理与其他已运行的代理程序；本机网络经核实位于海外时，也可直接使用。均不可用时不会启动，并提示处理方法；使用中线路变化时给出提示，全部失效则立即停止联网。
-- **高刷新率**　自动识别屏幕刷新率，按硬件性能匹配最佳帧率，并实时显示当前帧率；性能不足时自动降低，稳定后恢复。
-- **顺畅协作**　支持与本机互相复制粘贴文字、图片与文件；画面可分离为独立窗口，移至其他屏幕使用。
-- **按需运行**　启动前自动检测虚拟化、内存、处理器与硬盘空间，并合理分配资源；仅在手动启动后运行。
-- **远程开发**　可连接自有服务器，或通过异地组网访问其他网络中的设备。
+</details>
 
 ### 本机环境
 
-在本机直接使用 Claude 时，为每个账号保留独立、一致的使用环境。
+为每个账号保留独立的浏览器、时区与登录信息。
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/environment-dark.webp"><img src="docs/screenshots/environment-light.webp" width="49%" alt="快捷设置"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/browser-dark.webp"><img src="docs/screenshots/browser-light.webp" width="49%" alt="独立浏览器"></picture>
 </p>
+
 <p align="center"><sub><b>快捷设置</b>　·　<b>独立浏览器</b></sub></p>
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/env-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/env-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/env-dark.webp"><img src="docs/images/env-light.webp" width="100%" alt="独立环境在虚拟机中运行，系统与文件均与本机分离；本机环境直接在本机运行，账号与浏览资料分开"></picture>
+
+<details>
+<summary><b>功能说明</b></summary>
+<br>
 
 - **跟随出口**　识别当前出口所在的国家与城市，使浏览器、Claude 与常用开发工具的时区、语言和位置保持一致，覆盖 206 个国家和地区。退出面板后恢复本机原有设置。
 - **独立浏览器**　内置 Firefox 与 Chromium，也可选用本机已安装的浏览器；浏览资料与日常使用相互分离。
@@ -399,31 +177,26 @@ os.replace(tmp, path)          # 一次性替换，不存在写到一半的状�
 | **资⁠源⁠占⁠用** | 内存至少 8 GB，预留 20 GB 以上硬盘空间 | 无额外要求 |
 | **适⁠用⁠情⁠况** | 长时间运行任务，或不希望 Claude 接触本机文件 | 日常使用，或电脑配置不满足虚拟机要求 |
 
-### 诊断与维护
-
-网络异常时，面板按顺序检查各个环节，指出问题所在并提供对应的处理入口。
-
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/diagnose-dark.webp"><img src="docs/screenshots/diagnose-light.webp" width="49%" alt="网络诊断"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.webp"><img src="docs/screenshots/search-light.webp" width="49%" alt="功能搜索"></picture>
-</p>
-<p align="center"><sub><b>网络诊断</b>　·　<b>功能搜索</b></sub></p>
-
-- **网络诊断**　依次检查设备连接、设备联网、代理运行、可用节点、出口核对与常用网站，在首个异常处停止并给出处理方法。
-- **健康检查**　核对多个检测点的出口 IP、DNS、IPv6 与 WebRTC，生成可复制的检查报告。
-- **异常提醒**　新设备接入、订阅即将到期、流量不足或设备温度过高时发出提醒。
-- **自动恢复**　面板意外退出后自动重新打开；设备重新上线后自动恢复连接。
-- **远程协助**　可快速打开 ToDesk、向日葵或 UU 远程，获取远程支持。
+</details>
 
 ### 修复中心
 
-集中处理常见使用故障：点“全部检测”，面板逐项检查并将异常项目排在前面，可修复的项目一键处理，无法修复的说明原因与下一步操作。
+点“全部检测”，找出问题并一键修复。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/repair-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/repair-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/repair-dark.webp"><img src="docs/images/repair-light.webp" width="100%" alt="修复中心：检测、说明、修复与还原，覆盖网络、设备、客户端与面板共 14 类故障"></picture>
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repair-dark.webp"><img src="docs/screenshots/repair-light.webp" width="49%" alt="代理占用检测"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/speedtest-dark.webp"><img src="docs/screenshots/speedtest-light.webp" width="49%" alt="网络测速"></picture>
 </p>
+
 <p align="center"><sub><b>代理占用</b>　·　<b>网络测速</b></sub></p>
+
+<details>
+<summary><b>功能说明</b></summary>
+<br>
+
+集中处理常见使用故障：点“全部检测”，面板逐项检查并将异常项目排在前面，可修复的项目一键处理，无法修复的说明原因与下一步操作。
 
 - **代理占用**　查出占用 `127.0.0.1:7890` 等端口的软件，一键关闭并取消其后台服务与开机启动；软件退出后遗留的代理设置一并清除。
 - **网络中断与网页访问**　从网卡、网关到域名解析逐段检测，指出断开的位置；同时检查 DNS、hosts 文件与系统时间。
@@ -434,11 +207,25 @@ os.replace(tmp, path)          # 一次性替换，不存在写到一半的状�
 
 关闭软件或更改系统设置前会说明影响并由用户确认；更改前自动备份，多数更改可在“修复记录”中还原。仍未解决时，可生成已隐去密码、密钥与订阅链接的诊断报告，发送给技术支持。
 
+- **网络诊断**　依次检查设备连接、设备联网、代理运行、可用节点、出口核对与常用网站，在首个异常处停止并给出处理方法。
+- **健康检查**　核对多个检测点的出口 IP、DNS、IPv6 与 WebRTC，生成可复制的检查报告。
+- **异常提醒**　新设备接入、订阅即将到期、流量不足或设备温度过高时发出提醒。
+- **自动恢复**　面板意外退出后自动重新打开；设备重新上线后自动恢复连接。
+- **远程协助**　可快速打开 ToDesk、向日葵或 UU 远程，获取远程支持。
+
+</details>
+
 ### 界面与体验
+
+暗夜与浅色两种模式，主题颜色与玻璃质感均可调节。
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/themes-dark.webp"><img src="docs/screenshots/themes-light.webp" width="88%" alt="暗夜模式与浅色模式"></picture>
 </p>
+
+<details>
+<summary><b>功能说明</b></summary>
+<br>
 
 - **暗夜与浅色**　暗夜模式纯黑，浅色模式纯白，可跟随系统切换。
 - **主题与质感**　提供 8 种主题配色与自定义颜色；玻璃透明度、光影反光与边缘光晕均可调节，文字大小可缩放。
@@ -447,6 +234,8 @@ os.replace(tmp, path)          # 一次性替换，不存在写到一半的状�
 - **菜单排序**　左侧菜单可拖动调整顺序，常用页面置于前列。
 
 <br>
+
+</details>
 
 <details>
 <summary><b>全部页面一览</b></summary>
@@ -474,42 +263,349 @@ os.replace(tmp, path)          # 一次性替换，不存在写到一半的状�
 
 <br>
 
-## 工程质量
+## 工作原理
 
-### 设计原则
+连接设备时，全部终端由设备统一联网；没有设备时，由本机代理联网。
 
-| 原则 | 在产品中的体现 |
-| :--- | :--- |
-| **无⁠法⁠确⁠认⁠时⁠停⁠止** | 出口没有核实清楚，就不联网；备份没有完成，就不修改 |
-| **修⁠改⁠可⁠以⁠还⁠原** | 节点、无线设置与系统设置在更改之前均保留原有内容 |
-| **说⁠明⁠原⁠因⁠与⁠下⁠一⁠步** | 错误提示写明发生了什么、是否影响现有设置，以及应当如何处理 |
-| **尊⁠重⁠用⁠户⁠设⁠置** | 只还原由面板更改的内容，不结束无关程序，不覆盖用户后来的修改 |
-| **仅⁠在⁠需⁠要⁠时⁠运⁠行** | 虚拟机只能手动启动；页面不可见时降低刷新频率 |
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/flow-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/flow-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp"><img src="docs/images/flow-light.webp" width="100%" alt="连接 Guardline 设备时，终端经由设备的智能分流、出口保护与线路切换接入上级线路；独立使用时，由本机代理联网"></picture>
 
-### 发布前检查
+<details>
+<summary><b>两种使用方式</b></summary>
+<br>
 
-v3.4.8 的安装包在发布前完成以下检查：
-
-| 检查内容 | 方法 | 范围 |
+| | 连接 Guardline 设备 | 独立使用 |
 | :--- | :--- | :--- |
-| **节⁠点⁠更⁠新** | 在模拟的设备环境中运行 26 种情况，包括新节点不可用、代理程序无法启动、切换途中断开连接、出口变化、保护规则未通过与保存失败 | Windows、macOS |
-| **安⁠装⁠完⁠整⁠性** | 安装后逐个比对 177 个程序文件，并确认原有设置没有变化 | Windows |
-| **双⁠架⁠构** | 确认 92 个原生组件同时包含 arm64 与 x86_64 | macOS |
-| **窗⁠口⁠与⁠任⁠务⁠栏** | 验证最大化、最小化与从后台恢复后，任务栏始终可见 | Windows |
-| **虚⁠拟⁠机** | 在真实虚拟机中验证启动、页面切换、命令终端、浏览器与声音 | Windows |
+| **场⁠景** | 在家庭、办公室或酒店部署了 Guardline 设备（Cudy TR3000） | 未配备设备，或外出时未携带设备 |
+| **功⁠能** | 全部功能：线路与热点管理、节点与流量分析、出口保护、独立环境与本机环境 | 独立环境、本机环境、本机代理、修复中心与远程协助 |
+| **开⁠始** | 将电脑接入设备网络，输入管理密码登录 | 在登录窗口下方选择所需功能，直接进入 |
 
-### 源码构成
+连接设备后，独立环境与本机环境自动沿用设备的出口；未连接设备时，可使用本机代理或电脑上已运行的代理程序。独立环境会自动选择可用的出口，均不可用时停止联网并说明原因。
 
-| 语言 | 约计行数 | 主要用途 |
-| :--- | ---: | :--- |
-| Python | 42,000 | 设备通信、网络、虚拟机控制、修复中心与安装程序 |
-| HTML / CSS / JavaScript | 27,000 | 主界面、安装界面、账号组件界面与浏览器插件 |
-| C# | 5,000 | Windows 账号与用量组件 |
-| C | 2,000 | 窗口拖动、程序启动与时区组件 |
+</details>
+
+<br>
+
+## 核心技术
+
+### 出口保护：先核对，后放行
+
+切换线路时先暂停联网，确认出口无误后再恢复。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/guard-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/guard-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/guard-dark.webp"><img src="docs/images/guard-light.webp" width="100%" alt="出口保护流程：发现变化、暂停转发、多点核对、恢复联网"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+更换节点、切换线路或网络波动时，出口 IP 可能在短时间内发生变化。出口保护在设备端完成核对，电脑、手机与其他终端同时受到保护，无需逐台设置。
+
+核对时，设备经代理同时访问 5 个相互独立的检测点。网站偶尔没有回应属于正常情况，因此判断规则兼顾了严格与容错：
+
+| 核对结果 | 处理方式 |
+| :--- | :--- |
+| 出口与预期一致 | 自动放行，恢复联网 |
+| 多个检测点返回不同的 IP | 视为分流异常，继续拦截 |
+| 有效结果不足 3 个 | 无法确认出口，不采用新的出口 IP |
+| 归属地为中国大陆，或无法查询归属地 | 视为代理可能失效，不采用新的出口 IP |
+| 出口已更换，且结果一致 | 说明新的出口与归属地，由用户确认后采用 |
+
+设备开机或切换线路后默认处于拦截状态，确认出口后才会放行，因此核对尚未完成时不会以真实 IP 对外通信。
+
+</details>
+
+### 节点更新：可恢复的切换
+
+先备好新节点再切换，切换失败时自动恢复。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/update-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/update-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/update-dark.webp"><img src="docs/images/update-light.webp" width="100%" alt="节点更新流程：下载、检查、备份、切换、核对，切换失败时恢复原有节点"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+更新节点时，设备自身也依赖原有节点联网。直接覆盖配置，一旦新节点不可用，设备便会断网，也无法再下载正确的配置。面板将更新拆分为五个步骤，新节点准备妥当之后才会切换。
+
+1. **下载**　依次尝试“设备直接下载”“设备经代理下载”“通过本机下载”三条通道，最多两轮。至少两条通道确认链接已失效时，立即停止并说明原因，不再无谓等待。
+2. **检查**　下载成功不等于内容可用。服务商可能返回错误页面或空白内容，面板会确认其中确有可用的节点。
+3. **备份**　保存当前的节点文件与保护规则。设备当前能够联网而备份未能完成时，放弃本次更新。
+4. **切换**　写入新节点，重启代理程序，并等待其就绪。
+5. **核对**　测试新节点，确认网络连通、出口与预期一致。
+
+前三步出错时，设备设置没有任何变化；后两步出错时，自动恢复备份、重启代理程序，再次核对网络，并在提示中写明最终状态。更新前设备已经断网的，则保留新节点，不恢复同样不可用的旧节点。
+
+</details>
+
+### 虚拟机联网：逐条连接选路
+
+只使用已核实的线路，没有合适的线路就停止联网。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/egress-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/egress-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/egress-dark.webp"><img src="docs/images/egress-light.webp" width="100%" alt="虚拟机出口选择：依次为 Guardline 设备、面板本机代理、其他代理程序与本机网络，均不符合时停止联网"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+虚拟机默认通过面板内置的 SOCKS5 网关联网。网关只监听本机地址，使用随机生成的密码验证，并在每次建立连接时重新判断应当使用哪条线路。
+
+- **显示与实际一致**　选路与界面文字使用同一个判断函数，界面显示的线路即为连接实际使用的线路。
+- **不绕过保护**　流量经过设备而设备正在拦截时，直接停止联网，不会改用其他线路。
+- **核实结果有归属**　每条线路单独核实所在地。更换网关或代理后，先前的结果不再有效，需要重新核实。
+- **尊重已有设置**　用户设置的代理没有运行时，会给出提示，不会擅自改用本机网络。
+- **限制访问范围**　网关拒绝访问本机、局域网、链路本地、运营商内网与组播地址，虚拟机无法借此通道接触家中的其他设备。
+
+打开一个网页往往同时产生数十条连接，如果每条都完整核实一遍，便会排队至超时。网关让所有连接共用一份结果：2 秒内直接使用，2～8 秒先使用、同时在后台更新，超过 8 秒则必须等待新的结果。设备是否在线、保护是否正在拦截，始终实时查询。
+
+</details>
+
+### 连接重试：在握手阶段换路
+
+网页打不开时，自动尝试其他入口。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/retry-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/retry-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/retry-dark.webp"><img src="docs/images/retry-light.webp" width="100%" alt="连接失败时自动换路：原入口没有回应时，重新发送至同一服务商的其他入口"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+部分节点会拦截按 IP 访问的加密 DNS，表现为网络已连接，网页却全部打不开。网关为常用的加密 DNS 准备了同一服务商的其他入口：
+
+1. 连接建立后，转发虚拟机发出的首个 TLS 握手数据，并保留一份。
+2. 2.5 秒内没有回应，或连接被提前断开，即更换入口，重新发送保留的数据。
+3. 一旦收到服务器的任何回应，便不再干预，避免重复提交内容。
+4. 记住成功的入口，10 分钟内优先使用。
+
+更换的只是到达服务器的路径，证书仍由虚拟机自行验证，安全性不受影响。普通网站在尚未回应就断开时，也会以同样的方式重试一次。
+
+</details>
+
+### 公共网络认证：单独开放的通道
+
+连接酒店 Wi‑Fi 时，仅为登录窗口单独开放通道。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/portal-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/portal-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/portal-dark.webp"><img src="docs/images/portal-light.webp" width="100%" alt="公共网络认证通道：认证窗口经专用通道访问上级网络，其他流量仍被出口保护拦截"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+酒店与机场的 Wi‑Fi 需要先在网页上登录，而出口保护要等代理连通后才会放行，两者相互等待，登录页面便始终无法打开。临时关闭保护虽然简单，却会让所有设备在此期间直接联网。
+
+面板的做法是在设备上另开一条专用通道：
+
+- **独立进程**　通道由单独的代理进程提供，只有这一进程的流量带有专用标记，防火墙与路由规则仅对该标记放行。
+- **限定使用者**　仅接受已通过 SSH 登录设备的电脑，局域网内的其他设备无法使用。
+- **限定用途**　不转发 UDP，不能访问设备所在的局域网，AI 服务的域名一律拒绝。
+- **使用上级 DNS**　登录页面的域名往往只有场所自己的 DNS 能够解析，因此通道使用上级网络提供的 DNS。
+- **及时关闭**　登录完成或出口保护放行后立即关闭，最长保持 15 分钟。
+
+认证窗口本身也与日常浏览器分开，登录页面留下的数据不会进入其他环境。
+
+</details>
+
+### 无线切换：设备端自动回退
+
+新的 Wi‑Fi 连接失败时，约 45 秒内恢复原有网络。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/wifi-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/wifi-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/wifi-dark.webp"><img src="docs/images/wifi-light.webp" width="100%" alt="切换 Wi‑Fi：保存、连接、检查，约 45 秒内未成功时自动恢复原有网络"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+通过 Wi‑Fi 管理路由设备时，修改无线设置很可能使自己断开连接。如果由电脑负责恢复，断开之后便无能为力。
+
+因此面板在切换前将原有配置保存在设备上，并在设备端启动检查程序：每 2 秒确认一次是否已连接到目标 Wi‑Fi，并取得 IP 地址。约 45 秒内未能成功，即恢复原有配置；原网络也无法连接时，暂停无线中继，确保设备自身的 Wi‑Fi 仍可连接。全程不依赖电脑在线。
+
+检查时还会比较网段：上级网络与设备使用相同网段时，表面上已经连接，实际无法联网，面板会单独说明原因。
+
+</details>
+
+### 画面传输：自适应帧率
+
+性能不足时降低帧率，稳定后自动恢复。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/fps-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/fps-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/fps-dark.webp"><img src="docs/images/fps-light.webp" width="100%" alt="自适应帧率示意：显示能力下降时降低目标帧率，稳定一段时间后恢复"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+虚拟机的画面需要经过编码、传输与绘制才能显示。直接要求 144 帧，性能不足的电脑反而更加卡顿；一律限制为 60 帧，又浪费了高刷新率屏幕。面板以实际显示效果为依据，逐档调整。
+
+- **选取合适的档位**　优先采用屏幕刷新率的整数分之一，使每一帧停留的时间一致。例如性能充足时，144 Hz 屏幕依次为 144 帧与 72 帧，最低为 60 帧。
+- **迅速降低**　连续 3 秒达不到目标的 90%，即降低一档。
+- **谨慎恢复**　稳定 60 秒后尝试恢复；恢复后很快又跟不上，则将等待时间加倍，最长 30 分钟，避免反复切换。
+- **区分场景**　使用电池时限制为 60 帧；窗口不在前台时，系统会主动降低刷新速度，此时的测量结果不计入。
+- **兼顾清晰度**　大尺寸画面默认保留原始分辨率以保证文字清晰，也可选择“流畅优先”。
+
+工具栏显示的帧率，是画面每秒真正更新的次数，画面静止时自然会降低。
+
+</details>
+
+### 界面与进程：异常后自行恢复
+
+组件崩溃或意外退出后，自动重新启动。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/heal-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/heal-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/heal-dark.webp"><img src="docs/images/heal-light.webp" width="100%" alt="出现异常时自行恢复：界面组件、面板、代理程序、系统代理、虚拟机网络与流量记录"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+桌面程序长期运行，难免遇到组件崩溃、安全软件拦截或突然断电。面板为各个环节准备了相应的恢复方式：
+
+| 异常情况 | 恢复方式 |
+| :--- | :--- |
+| **界面组件退出**（Windows） | 自动重建并重新载入，间隔由 0.3 秒逐步延长至 15 秒；期间显示文字说明，窗口仍可拖动 |
+| **界面没有响应**（Windows） | 4 秒后显示提示，约 40 秒后按失败处理并重建 |
+| **面板意外退出** | 守护进程将其重新打开；10 分钟内最多 3 次，避免反复崩溃；主动退出与关机时不会触发 |
+| **代理内核退出** | 每 3 秒检查一次，自动重新启动；持续失败时逐步延长间隔 |
+| **退出时未还原系统代理** | 下次启动先行检查，仅当系统代理仍指向面板时才会还原，不影响用户后来的设置 |
+| **面板重启时虚拟机仍在运行** | 自动恢复虚拟机的网络，无需重启虚拟机 |
+| **流量记录损坏** | 保留损坏的文件并重建，再从设备补回近期数据 |
+
+设置文件采用“先写入临时文件，再整体替换”的方式保存。写入过程中断电或程序被强制结束，原有文件依然完整：
+
+```python
+with open(tmp, "wb") as fp:
+    fp.write(raw)
+    fp.flush()
+    os.fsync(fp.fileno())      # 确认已写入硬盘
+os.replace(tmp, path)          # 一次性替换，不存在写到一半的状态
+```
+
+<sub>节选自 <a href="mihomo-core/mihomo_core.py"><code>mihomo-core/mihomo_core.py</code></a>，省略了文件被占用时的重试。</sub>
+
+</details>
+
+### 账号数据：分层加密
+
+备份文件即使被复制，也无法直接打开。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/vault-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/vault-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/vault-dark.webp"><img src="docs/images/vault-light.webp" width="100%" alt="账号备份加密：本机备份使用系统保护的主密钥与单份密钥，迁移文件使用由导出密码派生的密钥"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+- **本机备份**　每份备份使用一把随机密钥，再由主密钥加密保存。Windows 的主密钥由系统的数据保护功能（DPAPI）保护，仅当前系统账户可以解密；macOS 使用与当前电脑、当前用户绑定的密钥。
+- **写入后验证**　加密完成后立即解密，并与原始内容比对，一致才会登记为有效备份。
+- **迁移文件**　导出密码经 PBKDF2‑SHA256 计算 60 万次得到密钥，使暴力猜测的代价大幅提高。每次导出使用新的随机盐值，相同的内容与密码也会得到不同的文件。
+- **防止篡改**　使用 AES‑256‑GCM，文件损坏、被改动或密码错误时均无法打开。
+
+</details>
+
+### 构建：一套源码，两个系统
+
+同一套源码，生成 Windows 与 macOS 安装包。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/build-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/build-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/build-dark.webp"><img src="docs/images/build-light.webp" width="100%" alt="构建流程：编译模块、处理界面、组装程序与检查内容，分别生成 Windows 与 macOS 安装包"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+- **原生模块**　核心 Python 模块由 Cython 转换为 C，再编译为机器码。Windows 使用 Zig 工具链，无需安装 Visual Studio。
+- **通用安装包**　macOS 版同时编译 arm64 与 x86_64，并检查核心模块是否包含两种架构，缺少任何一种即停止构建。
+- **即时启动的安装程序**　浏览器与虚拟机等大文件直接存放在安装程序内部，使用时按位置读取，双击后无需先解压数百 MB。
+- **安全的覆盖安装**　先检查硬盘空间，再处理旧版本；虚拟机正在运行时先正常关机；组件的版本标记最后写入，中途断电后再次运行即可重新安装。
+
+</details>
+
+<details>
+<summary><b>其他实现细节</b></summary>
+<br>
+
+#### 修复中心：先说明，再修复，可还原
+
+修复中心包含 14 类检测，遵循三项原则：
+
+1. **检测只读取信息**　全部检测都不会改变任何设置，可以随时运行。
+2. **修复前先备份**　备份未能写入时，放弃修改。注册表、代理、DNS、hosts 与服务的改动逐项记录原值，可在“修复记录”中还原。
+3. **合并授权**　需要管理员权限的操作集中到一次系统授权中执行，不会接连弹出提示。
+
+检测代理占用时，会查找正在运行的程序、后台服务与开机启动项，也能发现由系统端口转发造成的占用；关闭软件时一并处理对应的计划任务。网络测速使用 4 条并行连接，每 0.25 秒采样一次，去除起步阶段后计算平均值。后台检查发现同一问题持续存在才会提醒，减少误报。
+
+#### 本机监测：直接读取系统数据
+
+查看本机连接通常需要反复运行命令行工具，既缓慢又占用资源。在 Windows 上，面板直接调用系统接口，无需管理员权限：
+
+- **连接与进程**　通过 IP Helper 读取每一条 TCP 连接、UDP 端口与对应的进程。
+- **域名还原**　读取系统的 DNS 缓存，将 IP 地址还原为域名，不额外发送查询。
+- **与设备数据关联**　以“本机地址 + 源端口”匹配设备上的连接记录，补充命中规则、出口节点与流量。
+- **按需采样**　查看页面时每秒更新一次，离开后降低为每 5 秒一次。
+
+#### 流量统计：分级存储
+
+设备按终端分别记录代理与直连流量，面板将其保存在本机的 SQLite 数据库中，分为 5 分钟、1 小时与 1 天三级。查看短时间范围时使用细粒度数据，跨度较大时使用汇总数据，兼顾精度与速度。界面提供 5 分钟、小时、天、月、季度与年六种统计方式，支持任意起止时间与导出 CSV。
+
+#### 窗口体验：细节由原生代码处理
+
+以下处理针对 Windows 的无边框窗口：
+
+- **拖动跟手**　拖动窗口的循环由 C 编写，每 4 毫秒更新一次位置；后台任务繁忙时，窗口依然紧随鼠标。
+- **启动不闪烁**　窗口先以近乎透明的状态绘制，确认界面已经显示内容后才正式出现，避免白屏与黑屏。
+- **多屏与缩放**　在鼠标所在的屏幕居中，超出工作区时自动缩小；最大化时保留任务栏。
+
+</details>
+
+<br>
+
+## 系统架构
+
+四层结构各自独立，单个组件退出不会影响主窗口。
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/arch-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/arch-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/arch-dark.webp"><img src="docs/images/arch-light.webp" width="100%" alt="系统架构：界面层、服务层、运行单元与设备端，分别通过本机数据通道、独立进程与 SSH 连接"></picture>
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
+
+面板由四层组成。上层只负责显示与操作，下层可以单独启动、停止与恢复，任何一个运行单元退出，都不会关闭主窗口。
+
+**界面层**　主界面是一个完整的单文件网页，Windows 由 WebView2 绘制，macOS 由系统 WebKit 绘制，无需捆绑一整套浏览器内核。悬浮窗与认证窗口相互独立，认证窗口使用单独的数据存储，不与主界面共享登录信息。
+
+**服务层**　后端使用 Python 3.12 编写，发布时编译为原生模块。设备管理、流量统计、本机监测、环境管理、虚拟机控制与修复中心各自成为独立模块，耗时操作均在后台线程执行。
+
+**运行单元**　代理内核、虚拟机与独立浏览器都是单独的系统进程，仅在需要时启动。守护进程只负责一件事：面板意外退出后将其重新打开。
+
+**设备端**　出口核对、无线回退与认证通道直接在路由设备上运行。电脑关机、休眠或断线时，这些保护依然有效。
+
+#### 界面与后端的通信
+
+界面需要持续刷新网速、连接与设备状态。为避免高频刷新占用窗口线程，面板启动时会在 `127.0.0.1` 上开启一条只供自身使用的数据通道：
+
+- **长连接**　采用 HTTP/1.1 保持连接，免去每次刷新重新建立连接的开销。
+- **随机令牌**　每次启动重新生成 128 位令牌，未携带令牌的请求无法读取数据，也不能执行操作。
+- **增量更新**　界面随请求附上已有数据的版本号，后端据此返回发生变化的内容。
+- **按页取数**　只为当前打开的页面准备数据，其他页面不占用资源。
+
+#### 主要技术
+
+| 部分 | 采用的技术 | 选择原因 |
+| :--- | :--- | :--- |
+| **后⁠端** | Python 3.12 + Cython | 便于调用系统接口，发布时编译为机器码 |
+| **界⁠面** | HTML / CSS / JavaScript，单文件 | 两个系统共用同一界面，启动时一次载入 |
+| **窗⁠口** | pywebview + WebView2 / WebKit | 使用系统组件绘制，不捆绑完整浏览器内核 |
+| **原⁠生⁠组⁠件** | C、C#（.NET Framework 4） | 窗口拖动、程序启动与账号组件 |
+| **设⁠备⁠通⁠信** | SSH（Paramiko） | 全程加密，记住设备指纹，变化时可以发现 |
+| **本⁠机⁠代⁠理** | [mihomo](https://github.com/MetaCubeX/mihomo)，独立进程 | 成熟的代理内核，通过本机接口控制 |
+| **虚⁠拟⁠机** | [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)（已修改）+ Debian | 与本机系统隔离的完整 Linux 工作台 |
+| **数⁠据⁠存⁠储** | SQLite（WAL）+ JSON | 无需安装数据库，写入过程中断也能恢复 |
+
+</details>
 
 <br>
 
 ## 规格与参数
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/stats-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/stats-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/stats-dark.webp"><img src="docs/images/stats-light.webp" width="100%" alt="约 7.6 万行源码、15 个功能页面、14 类故障检测、5 个独立检测点、206 个国家和地区、2 种处理器架构"></picture>
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/spec-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/spec-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/spec-dark.webp"><img src="docs/images/spec-light.webp" width="100%" alt="关键参数：5 个检测点、45 秒无线回退、15 分钟认证通道、3 条下载通道、虚拟机内存 8 GB、硬盘 20 GB、60 万次密钥计算、6 种流量统计粒度"></picture>
+
+<details>
+<summary><b>完整参数</b></summary>
+<br>
 
 | 项目 | 参数 |
 | :--- | :--- |
@@ -524,6 +620,45 @@ v3.4.8 的安装包在发布前完成以下检查：
 | **流⁠量⁠统⁠计⁠粒⁠度** | 5 分钟、小时、天、月、季度、年 |
 | **地⁠区⁠覆⁠盖** | 206 个国家和地区 |
 | **迁⁠移⁠文⁠件⁠加⁠密** | AES‑256‑GCM，PBKDF2‑SHA256 60 万次 |
+
+</details>
+
+<details>
+<summary><b>设计原则与发布前检查</b></summary>
+<br>
+
+**设计原则**
+
+| 原则 | 在产品中的体现 |
+| :--- | :--- |
+| **无⁠法⁠确⁠认⁠时⁠停⁠止** | 出口没有核实清楚，就不联网；备份没有完成，就不修改 |
+| **修⁠改⁠可⁠以⁠还⁠原** | 节点、无线设置与系统设置在更改之前均保留原有内容 |
+| **说⁠明⁠原⁠因⁠与⁠下⁠一⁠步** | 错误提示写明发生了什么、是否影响现有设置，以及应当如何处理 |
+| **尊⁠重⁠用⁠户⁠设⁠置** | 只还原由面板更改的内容，不结束无关程序，不覆盖用户后来的修改 |
+| **仅⁠在⁠需⁠要⁠时⁠运⁠行** | 虚拟机只能手动启动；页面不可见时降低刷新频率 |
+
+**发布前检查**
+
+v3.4.8 的安装包在发布前完成以下检查：
+
+| 检查内容 | 方法 | 范围 |
+| :--- | :--- | :--- |
+| **节⁠点⁠更⁠新** | 在模拟的设备环境中运行 26 种情况，包括新节点不可用、代理程序无法启动、切换途中断开连接、出口变化、保护规则未通过与保存失败 | Windows、macOS |
+| **安⁠装⁠完⁠整⁠性** | 安装后逐个比对 177 个程序文件，并确认原有设置没有变化 | Windows |
+| **双⁠架⁠构** | 确认 92 个原生组件同时包含 arm64 与 x86_64 | macOS |
+| **窗⁠口⁠与⁠任⁠务⁠栏** | 验证最大化、最小化与从后台恢复后，任务栏始终可见 | Windows |
+| **虚⁠拟⁠机** | 在真实虚拟机中验证启动、页面切换、命令终端、浏览器与声音 | Windows |
+
+**源码构成**
+
+| 语言 | 约计行数 | 主要用途 |
+| :--- | ---: | :--- |
+| Python | 42,000 | 设备通信、网络、虚拟机控制、修复中心与安装程序 |
+| HTML / CSS / JavaScript | 27,000 | 主界面、安装界面、账号组件界面与浏览器插件 |
+| C# | 5,000 | Windows 账号与用量组件 |
+| C | 2,000 | 窗口拖动、程序启动与时区组件 |
+
+</details>
 
 <br>
 
@@ -540,7 +675,9 @@ v3.4.8 的安装包在发布前完成以下检查：
 > [!NOTE]
 > 各版本的 SHA‑256 校验值见对应的 [版本说明](https://github.com/2014-y/Guardline-Status/releases/latest)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
 
-### 系统要求
+<details>
+<summary><b>系统要求</b></summary>
+<br>
 
 | | Windows | macOS |
 | :--- | :--- | :--- |
@@ -551,11 +688,17 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 不满足虚拟机要求时，面板会说明原因，其他功能不受影响。
 
+</details>
+
 <br>
 
 ## 快速开始
 
-### 安装
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/start-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/start-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/start-dark.webp"><img src="docs/images/start-light.webp" width="100%" alt="三步开始使用：安装、选择使用方式、开始使用"></picture>
+
+<details>
+<summary><b>安装步骤：Windows 与 macOS</b></summary>
+<br>
 
 **Windows**
 
@@ -571,7 +714,11 @@ v3.4.8 的安装包在发布前完成以下检查：
    - macOS 15 及更高版本：前往“系统设置 → 隐私与安全性”，在页面底部点“仍要打开”。
 3. 升级时先按 <kbd>⌘</kbd> + <kbd>Q</kbd> 退出面板，再将新版拖入“应用程序”并选择“替换”。
 
-### 首次使用
+</details>
+
+<details>
+<summary><b>首次使用</b></summary>
+<br>
 
 1. 阅读并同意用户协议。
 2. 已有 Guardline 设备：用网线或 Wi‑Fi 接入设备网络，输入管理密码，点“立即登录”。
@@ -580,9 +727,13 @@ v3.4.8 的安装包在发布前完成以下检查：
 > [!TIP]
 > 连接 Guardline 设备时，建议退出电脑上的其他代理程序，避免重复代理影响出口判断。找不到退出位置时，可在“修复中心”中关闭。
 
+</details>
+
 <br>
 
 ## 使用指南
+
+点开所需的项目，查看操作步骤。
 
 <details>
 <summary><b>连接酒店或办公室的 Wi‑Fi</b></summary>
@@ -686,7 +837,9 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 </details>
 
-### 快捷操作
+<details>
+<summary><b>快捷操作</b></summary>
+<br>
 
 | 操作 | Windows | macOS |
 | :--- | :--- | :--- |
@@ -696,15 +849,26 @@ v3.4.8 的安装包在发布前完成以下检查：
 | 隐藏敏感信息 | 点窗口右上角的眼睛图标 | 点窗口右上角的眼睛图标 |
 | 关闭窗口后继续运行 | 最小化到托盘，右键托盘图标可打开常用功能 | 关闭窗口后点程序坞图标重新打开 |
 
+</details>
+
 <br>
 
 ## 隐私与安全
+
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/privacy-mobile-dark.webp"><source media="(max-width: 640px)" srcset="docs/images/privacy-mobile-light.webp"><source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.webp"><img src="docs/images/privacy-light.webp" width="100%" alt="隐私与安全：保存在本机、加密存储、加密连接、流量仅计数、两级权限、运维日志"></picture>
+
+**运维日志**　安装版在用户签署协议后，会按设备码加密上报运维日志，例如设备通断、线路切换、出口核对与代理冲突记录，用于故障排查；不采集网页内容、聊天内容与明文密码。完整条款见首次启动时的用户协议，或“关于系统 → 隐私政策”。从源码运行时默认不上传任何日志。
+
+<details>
+<summary><b>详细说明</b></summary>
+<br>
 
 - **本地保存**　设置、账号备份、浏览资料与流量统计均保存在本机。
 - **加密存储**　登录密码与 Wi‑Fi 密码加密保存，仅当前系统账户可解密；账号迁移包采用 AES‑256‑GCM 加密，密钥由导出密码派生，详见 [账号数据](#账号数据分层加密)。
 - **加密连接**　面板通过 SSH 与设备通信，流量统计仅计数，不读取传输内容。
 - **两级权限**　管理密码用于日常操作；修改核心设置需使用管理员密钥登录。
-- **运维日志**　安装版在用户签署协议后，会按设备码加密上报运维日志，例如设备通断、线路切换、出口核对与代理冲突记录，用于故障排查；不采集网页内容、聊天内容与明文密码。完整条款见首次启动时的用户协议，或“关于系统 → 隐私政策”。从源码运行时默认不上传任何日志。
+
+</details>
 
 <br>
 
@@ -879,7 +1043,11 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 ## 更新日志
 
-### v3.4.8
+最新版本 **v3.4.8**：全新界面、修复中心、公共网络认证，节点更新失败时自动恢复。
+
+<details>
+<summary><b>v3.4.8 更新内容</b></summary>
+<br>
 
 - **全新界面**　重新设计配色、图标与卡片，采用液态玻璃质感；暗夜模式纯黑，浅色模式纯白，光影效果可分别调节。
 - **修复中心**　新增常见故障的一键检测与修复，涵盖代理端口占用、网络中断、网络测速、Claude 等客户端异常与面板自身问题，更改前自动备份。
@@ -897,6 +1065,8 @@ v3.4.8 的安装包在发布前完成以下检查：
   - 启动虚拟机时不再闪现白屏，虚拟机的深浅色与面板保持一致。
   - “独立环境”页面底部不再留空；虚拟机画面去掉底部状态栏，“声音”移到上方工具栏。
   - 窗口最大化后从后台恢复，不再盖住任务栏（仅 Windows）。
+
+</details>
 
 <details>
 <summary><b>历史版本</b></summary>
@@ -920,7 +1090,11 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 ## 源码
 
-完整源码位于本仓库，可自行查看、运行与编译。
+完整源码位于本仓库，可自行查看、运行与编译，步骤见 [从源码运行与编译](docs/BUILD.md)。
+
+<details>
+<summary><b>目录结构与阅读顺序</b></summary>
+<br>
 
 ```text
 Guardline-Status/
@@ -967,6 +1141,8 @@ python router_panel.py
 ```
 
 编译安装包的步骤见 [从源码运行与编译](docs/BUILD.md)。部署密钥、日志服务器地址以及体积较大的第三方引擎不包含在源码中。
+
+</details>
 
 <br>
 
