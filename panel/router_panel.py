@@ -9530,6 +9530,7 @@ def _setup_native_window(win):
         def _unhook_move():
             form.Move -= form.on_move
         form.Invoke(_NetAction(_unhook_move))
+        form.Invoke(_NetAction(lambda: _keep_taskbar(form)))
     except Exception as e:
         print("unhook move:", e)
 
@@ -9632,8 +9633,22 @@ def _fit_work_area(hwnd: int):
     u32.MonitorFromWindow.restype = ctypes.c_void_p
     hmon = u32.MonitorFromWindow(ctypes.c_void_p(hwnd), 2)
     if u32.GetMonitorInfoW(ctypes.c_void_p(hmon), ctypes.byref(mi)):
-        wa = mi.rcWork
-        u32.SetWindowPos(ctypes.c_void_p(hwnd), None, wa.left, wa.top, wa.right - wa.left, wa.bottom - wa.top, 0x0014)
+        wa, r = mi.rcWork, ctypes.wintypes.RECT()
+        u32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(r))
+        if (r.left, r.top, r.right, r.bottom) != (wa.left, wa.top, wa.right, wa.bottom):
+            u32.SetWindowPos(ctypes.c_void_p(hwnd), None, wa.left, wa.top, wa.right - wa.left, wa.bottom - wa.top, 0x0014)
+
+
+def _keep_taskbar(form):
+    """最小化后恢复、系统快捷键最大化等都会让系统重新铺满屏幕，所以只要变成最大化就让出任务栏。"""
+    def on_resize(_sender, _args):
+        try:
+            hwnd = int(form.Handle.ToInt64())
+            if ctypes.windll.user32.IsZoomed(ctypes.c_void_p(hwnd)):
+                _fit_work_area(hwnd)
+        except Exception as e:
+            print("keep taskbar:", e)
+    form.Resize += on_resize
 
 
 def _center_native_form(win, margin: int = 24):
