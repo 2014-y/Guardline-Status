@@ -2352,6 +2352,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <button class="btn sm primary" type="button" id="btnCageExitFs" style="height:26px;padding:0 11px;font-size:12px" onclick="toggleCageFullscreen(false)" title="退出面板全屏（快捷键 F11）">退出全屏</button>
 <div class="tab-pills cage-tabs"></div><em id="cageFsPortTxt" style="display:none"></em>
 <span class="pill xs green" id="cageFsBridgePill">网络已就绪</span>
+<button class="btn sm js-vm-sound" type="button" style="display:none;height:25px;padding:0 9px;font-size:12px" onclick="cageSound()" title="虚拟机的静音与音量">声音</button>
 <button class="btn sm" type="button" style="height:25px;padding:0 9px;font-size:12px" onclick="cageSyncGuardlineBridge()" title="同步 Guardline 网络与显示的时区">重新连接</button>
 <button class="btn danger sm" type="button" id="btnCageFsStop" style="display:none;height:25px;padding:0 9px;font-size:12px" onclick="cageStopEnv()">停止环境</button>
 </div>
@@ -5205,6 +5206,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 </div>
 <div style="display:flex;align-items:center;gap:8px">
 <button class="btn sm" type="button" onclick="cageOpenMore()">更多</button>
+<button class="btn sm js-vm-sound" type="button" style="display:none" onclick="cageSound()" title="虚拟机的静音与音量">声音</button>
 <button class="btn sm" type="button" id="btnCageFloat" style="display:none" onclick="cageFloat()" title="在独立窗口中显示，可移至其他屏幕">分离窗口</button>
 <button class="btn sm" type="button" id="btnCageFullscreen" style="display:none" onclick="toggleCageFullscreen()" title="全屏显示（F11）"><span id="txtCageFullscreen">全屏</span></button>
 <button class="btn danger sm" type="button" id="btnCageStop" style="display:none" onclick="cageStopEnv()">停止</button>
@@ -16934,6 +16936,7 @@ function cageLoading() {
   if (!CAGE._loadAt) { CAGE._loadAt = Date.now(); setTimeout(() => { renderCage(); cageSyncViewportBounds(); }, VM_LOAD_MAX + 50); }
   return Date.now() - CAGE._loadAt < VM_LOAD_MAX;
 }
+function cageSound() { ccbCall('cage_nav', 'sound').catch(() => {}); }
 function cageGo(k) {
   if (!CAGE.running) { toast('请先启动虚拟机'); return; }
   const n = cageNavState();
@@ -17103,6 +17106,7 @@ function cageRenderNav() {
   if ($('cageBarTitle')) $('cageBarTitle').style.display = ready ? 'none' : '';
   [...new Set(Object.values(VM_STAGE))].forEach(i => { $(i).style.display = i === stage ? '' : 'none'; });
   $('cageFloatStage').style.display = ready && CAGE.floating && !stage ? '' : 'none';
+  document.querySelectorAll('.js-vm-sound').forEach(b => { b.style.display = ready && !CAGE.floating && !stage ? 'inline-flex' : 'none'; });
   const fb = $('btnCageFloat');
   if (fb) { fb.style.display = ready ? 'inline-flex' : 'none'; setTxt(fb, CAGE.floating ? '收回窗口' : '分离窗口'); }
   if ($('btnCageFullscreen')) $('btnCageFullscreen').style.display = run && !CAGE.floating ? 'inline-flex' : 'none';

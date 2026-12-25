@@ -11,7 +11,7 @@ import threading
 import time
 import uuid
 
-NAV_KEYS = {"home", "browser", "desktop", "terminal", "accounts", "plugins", "ssh", "tailscale"}
+NAV_KEYS = {"sound", "home", "browser", "desktop", "terminal", "accounts", "plugins", "ssh", "tailscale"}
 NAV_SECTIONS: set = set()
 
 # 设置项：名字 -> 类型检查。只开放这些，其余交给原来的联网同步流程

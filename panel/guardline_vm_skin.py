@@ -44,7 +44,12 @@ html.gl-embed:not([data-gl-view=terminal]) .workspace-sidebar-stack:not(:has(.pl
 html.gl-embed .sidebar-resize-handle{display:none!important}
 html.gl-embed .workspace-sidebar-stack{width:264px!important;flex:none}
 html.gl-embed .workspace-sidebar-stack>.workspace-sidebar{width:100%!important;min-width:0!important;box-sizing:border-box}
-html.gl-embed .status-bar button:has(>.lucide-power),html.gl-embed .status-bar .status-divider:has(+button>.lucide-power){display:none!important}
+html:is(.gl-embed,.gl-float) .status-bar{display:none!important}
+html:is(.gl-embed,.gl-float).gl-sound .status-bar{display:block!important;position:fixed;top:10px;right:14px;z-index:40;width:auto!important;height:auto!important;min-height:0!important;padding:10px 12px!important;background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:12px;box-shadow:var(--shadow-md)}
+html.gl-float.gl-sound .status-bar{top:56px}
+html.gl-sound .status-bar>:not(.audio-controls){display:none!important}
+html.gl-sound .audio-controls{flex-direction:column-reverse;gap:8px}
+html.gl-sound .audio-volume-panel{position:static!important;transform:none!important;border:0!important;box-shadow:none!important;background:none!important;padding:0!important}
 html.gl-embed .settings-page>.settings-sidebar{display:none!important}
 html.gl-embed .home-floating-chrome{display:none!important}
 
@@ -577,6 +582,7 @@ _JS = r"""
       for (const [k, t] of TABS) add(t, () => window.__glNav(k), k);
       el.appendChild(document.createElement('i'));
       add('清晰优先', flipSharp, 'sharp', '清晰优先：按原始分辨率显示，文字最清晰。流畅优先：大窗口下滚动更流畅，清晰度略有降低。点击切换');
+      add('声音', () => window.__glNav('sound'), 'sound', '虚拟机的静音与音量');
       add('置顶', () => post({ id: '', request: { action: 'glFloatPin' } }), 'pin', '窗口始终置顶');
       add('全屏', () => post({ id: '', request: { action: 'togglePanelFullscreen' } }), '', '全屏显示（F11）');
       add('收回面板', () => post({ id: '', request: { action: 'glFloatDock' } }), '', '返回面板显示，任务不中断').className = 'gl-dock';
@@ -611,7 +617,13 @@ _JS = r"""
   const SEC = { account: 'user-2', vault: 'key-round', 'archived-sessions': 'archive', notifications: 'bell', mobile: 'smartphone', network: 'globe-2', region: 'clock-3', project: 'rotate-ccw' };
   const view = v => { document.documentElement.dataset.glView = v; later(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
   const leave = async (sel, ms) => { const b = btn(sel); if (b) { b.click(); await wait(ms); } };
+  // 底部状态栏不显示，声音开关借它的位置单独弹出来；再点一次或点别处就收起
+  const root = document.documentElement;
+  const sound = on => { root.classList.toggle('gl-sound', on); const b = q('.audio-controls > button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== on) on ? b.click() : document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); };
+  document.addEventListener('pointerdown', e => { if (root.classList.contains('gl-sound') && !(e.target.closest && e.target.closest('.audio-controls,[data-k=sound]'))) sound(false); }, true);
   window.__glNav = async key => {
+    if (key === 'sound') return sound(!root.classList.contains('gl-sound'));
+    if (root.classList.contains('gl-sound')) sound(false);
     const i = key.indexOf(':'), kind = i < 0 ? key : key.slice(0, i), arg = i < 0 ? '' : key.slice(i + 1);
     if (kind !== 'sec') { await leave('.settings-page .back-to-workspace', 180); if (q('.settings-page')) return; }
     if (kind !== 'plugins') await leave('.plugin-sidebar:not([inert]) .lucide-arrow-left', 140);
