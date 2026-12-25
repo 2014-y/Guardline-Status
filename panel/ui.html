@@ -2034,6 +2034,13 @@ html[data-theme] .nav-item.active::before{background:var(--nav-on);box-shadow:va
 #cageHomeStage .vm-box > .vm-hd{flex:none}
 #cageHomeStage .vm-box > .vm-hd + div:not([id]){flex:1 0 auto;display:flex;flex-direction:column}
 #cageHomeStage .vm-box > .vm-hd + div:not([id]) > .vm-row{flex:1 0 auto}
+/* Mac：旧版系统的网页内核会把“自动撑高的网格”误算成整页高度。只有新内核才撑高，其余保持卡片原高，把多余空间分到间距里 */
+@supports not (text-wrap:pretty){
+html[data-mac] #cageWelcomeStage,html[data-mac] #cageHomeStage{justify-content:space-between}
+html[data-mac] #cageWelcomeStage > *,html[data-mac] #cageHomeStage > *{flex:none}
+html[data-mac] #cageWelcomeStage > .steps + div > .tips,html[data-mac] #cageHomeStage > .vm-two + div > .tips{flex:none}
+html[data-mac] #cageWelcomeStage > .steps > .step{display:block}
+}
 #cageHomeStage .vm-hero{padding:11px 18px}
 #cageHomeStage .vm-row{min-height:36px}
 #ccb-pane-quick{gap:10px}
