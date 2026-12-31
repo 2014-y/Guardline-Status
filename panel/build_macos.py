@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Universal2 (Apple Silicon arm64 + Intel x86_64) macOS DMG Builder for Guardline Status (v3.4.8).
+Universal2 (Apple Silicon arm64 + Intel x86_64) macOS DMG Builder for Guardline Status (v3.4.9).
 - Encrypts ui.html -> ui.dat (GLUI1\0 AES-256-CBC + HMAC-SHA256)
 - Optionally embeds deployer-supplied private assets (not part of this repository)
 - Compiles router_panel.py + local_monitor.py + audit_client.py into stripped Universal2 Cython .so binaries
@@ -26,7 +26,7 @@ from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 HERE = Path(__file__).resolve().parent
-APP_VERSION = "3.4.8"
+APP_VERSION = "3.4.9"
 APP_NAME = "Guardline Status"
 
 if sys.platform == "darwin" and "SSL_CERT_FILE" not in os.environ:
@@ -402,7 +402,7 @@ def prepare_bundled_mac_engines(out_dir: Path) -> Path:
 
     def _dl(url: str, dst: Path, label: str):
         print(f"[MacEngines] Downloading {label}: {url} ...", flush=True)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline-MacBuilder/3.4.8"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline-MacBuilder/3.4.9"})
         tmp = dst.with_suffix(dst.suffix + ".part")
         with urllib.request.urlopen(req, timeout=180, context=ctx) as resp, tmp.open("wb") as fp:
             while True:

@@ -8177,7 +8177,7 @@ Set-ItemProperty -LiteralPath 'HKCU:\Software\RegisteredApplications' -Name 'Gua
             return {"ok": False, "error": "上一项操作仍在进行，请稍候。"}
 
         def _stream_dl(url: str, dest: Path, label: str, ctx_ssl) -> str:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline/3.4.8"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline/3.4.9"})
             h = hashlib.sha256()
             with urllib.request.urlopen(req, timeout=60, context=ctx_ssl) as resp:
                 tot = int(resp.headers.get("Content-Length") or 0)

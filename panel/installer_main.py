@@ -172,7 +172,7 @@ UI_HTML = RES / "installer_ui.html"
 
 APP_NAME = "Guardline Status"
 LEGACY_APP_NAMES = ("TR3000 面板", "路由器面板", "Guardline Panel")
-APP_VERSION = "3.4.8"
+APP_VERSION = "3.4.9"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RouterPanel"
 APP_DIR_NAME = "RouterPanel"
 

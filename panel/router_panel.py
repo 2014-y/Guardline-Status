@@ -7632,7 +7632,7 @@ class Api:
         self._live_stop = threading.Event()
         self._b.live_fn = lambda: self._env_live
         self.cfg_recovered = bool(CFG_RECOVERED)
-        self.version_text = "v3.4.8"
+        self.version_text = "v3.4.9"
         self._hud = FloatHudController(
             gui_invoke=self._gui_call,
             get_state=self._build_hud_snapshot,

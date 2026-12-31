@@ -466,7 +466,7 @@ h1 {
         <img class="brand-icon" src="__ICON_DATA_URI__" alt="Guardline" data-windrag>
         <div data-windrag>
           <div class="brand-name" data-windrag>Guardline Status</div>
-          <div class="brand-ver" id="sideVer" data-windrag>桌面版 · v3.4.8</div>
+          <div class="brand-ver" id="sideVer" data-windrag>桌面版 · v3.4.9</div>
         </div>
       </div>
 
@@ -506,7 +506,7 @@ h1 {
             <div class="spec-row">
               <span class="spec-k">版本</span>
               <span class="spec-v">
-                <span class="mono" id="specVer">v3.4.8</span>
+                <span class="mono" id="specVer">v3.4.9</span>
                 <span class="tag" id="specModeTag">全新安装</span>
               </span>
             </div>
@@ -623,7 +623,7 @@ h1 {
               </div>
               <div>
                 <div class="done-name">Guardline Status</div>
-                <div class="done-ver mono" id="doneVerTxt">v3.4.8 · 安装成功</div>
+                <div class="done-ver mono" id="doneVerTxt">v3.4.9 · 安装成功</div>
               </div>
             </div>
             <div class="done-row">
@@ -722,9 +722,11 @@ function cmpVer(a, b) {
   return 0;
 }
 
+const bundledVersion = document.getElementById('specVer').textContent.trim();
+
 function installKind() {
   if (!state.exists) return 'fresh';
-  const ver = (state.info?.version || '3.1.0').replace(/^v/i, '');
+  const ver = (state.info?.version || bundledVersion).replace(/^v/i, '');
   const ivRaw = (state.info?.installed_version || '').replace(/^v/i, '');
   if (!ivRaw) return 'upgrade';
   const c = cmpVer(ivRaw, ver);
@@ -733,7 +735,7 @@ function installKind() {
 }
 
 function updateWelcomeNote() {
-  const ver = (state.info?.version || '3.1.0').replace(/^v/i, '');
+  const ver = (state.info?.version || bundledVersion).replace(/^v/i, '');
   const ivRaw = (state.info?.installed_version || '').replace(/^v/i, '');
   const kind = installKind();
 
@@ -815,7 +817,7 @@ function updateInstallStages(v) {
 }
 
 function renderDone() {
-  const ver = (state.info?.version || '3.1.0').replace(/^v/i, '');
+  const ver = (state.info?.version || bundledVersion).replace(/^v/i, '');
   const kind = installKind();
   $('doneTitle').textContent = kind === 'upgrade' ? '升级已完成' : (kind === 'fresh' ? '安装已完成' : '重新安装已完成');
   $('doneSub').textContent = `v${ver} 已就绪，可从桌面或开始菜单启动。`;
@@ -1010,7 +1012,7 @@ document.addEventListener('mousedown', e => {
 addEventListener('pywebviewready', async () => {
   const info = await api()?.init_info?.();
   state.info = info || {};
-  const ver = (state.info.version || '3.1.0').replace(/^v/i, '');
+  const ver = (state.info.version || bundledVersion).replace(/^v/i, '');
   $('sideVer').textContent = `桌面版 · v${ver}`;
 
   state.dir = state.info.default_dir || '';

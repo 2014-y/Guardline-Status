@@ -3987,7 +3987,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <div>
 <div class="ab-title-row">
 <span class="ab-title">Guard<em>line</em> <span class="ab-title-sans">Status</span></span>
-<span class="pill primary-soft xs mono">v3.4.8</span>
+<span class="pill primary-soft xs mono">v3.4.9</span>
 <span class="pill green xs"><i class="pill-dot"></i>支持设备模式与单机模式</span>
 <span class="pill xs" id="abOsPill">Windows 10 / 11</span>
 </div>
@@ -4124,7 +4124,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <svg class="ic" data-c="1" viewBox="0 0 24 24"><rect x="2.8" y="3" width="18.4" height="18" rx="4" fill="currentColor" stroke="none" opacity=".42"/><path d="M7.2 8.2h9.6M7.2 12h9.6M7.2 15.8h5.6" stroke-width="2.1"/></svg>
 <span>版本与运行信息</span>
 </div>
-<span class="pill primary-soft xs mono" id="abSpecVerPill">v3.4.8 · x64</span>
+<span class="pill primary-soft xs mono" id="abSpecVerPill">v3.4.9 · x64</span>
 </div>
 <div class="ab-spec-grid">
 <div class="ab-spec-tile">
@@ -4194,6 +4194,11 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 </div>
 <div class="ab-pane" id="ab-pane-news">
 <div class="card ab-news">
+<div class="ab-news-row"><b>连接监控简洁模式</b><span>把同一设备、网站和线路的连接合并显示，点击一行即可展开明细，也可切换到逐条查看。</span></div>
+<div class="ab-news-row"><b>独立环境启动</b><span>区分首次安装、检测超时和虚拟化未启用，修复安装提示与按钮状态不一致的问题。</span></div>
+<div class="ab-news-row"><b>资源配置</b><span>根据可用内存提示分配风险，切换自动配置或应用预设时保留原磁盘配额。</span></div>
+<div class="ab-news-row"><b>窗口与显示</b><span>改进面板底部留白、字号缩放和全屏布局，修复跨屏限帧与分离窗口越界问题。</span></div>
+<div class="ab-news-row"><b>浏览器插件</b><span>内置 v2.2.2，修复部分网页脚本兼容性和插件开关问题。</span></div>
 <div class="ab-news-row"><b>公共网络网页认证</b><span>连接酒店、机场、校园等需要网页登录的 Wi‑Fi 时，自动识别并打开认证页面，登录完成后自动恢复保护；认证期间其他软件不会直连公共网络。</span></div>
 <div class="ab-news-row"><b>独立环境智能选路</b><span>依次使用设备节点、本机代理、其他代理软件；均不可用时停止联网并说明原因。</span></div>
 <div class="ab-news-row"><b>新增修复中心</b><span>一键检测并修复代理占用、网络中断、网页打不开、设备连接及 Claude、ChatGPT、Antigravity 客户端等常见问题，内置网络测速。</span></div>
@@ -9178,7 +9183,7 @@ if (/Mac/i.test(navigator.platform || '')) {
   setTxt('abEncDesc', '密码仅存储于本机，其他设备无法解密。');
   setTxt('abSafe6Title', '加密存储与隐私模式');
   setTxt('abSafe6Desc', '登录密码与 Wi‑Fi 密码与本机绑定加密，仅本机可解密。截图前可开启隐私模式，隐藏 IP、MAC 与订阅地址。');
-  setTxt('abSpecVerPill', 'v3.4.8 · Universal2');
+  setTxt('abSpecVerPill', 'v3.4.9 · Universal2');
   setTxt('abArchVal', 'macOS WKWebView + Cython Universal2');
   setTxt('abArchSub', '支持 Apple 芯片与 Intel');
   setTxt('abInstallPath', '/Applications/Guardline Status.app');
