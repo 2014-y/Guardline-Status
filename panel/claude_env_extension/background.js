@@ -18,6 +18,7 @@ let lastPanelEnabled = null;
 let lastPingCheckAt = 0;
 let lastStandaloneProbeAt = 0;
 let cachedEnvState = null;
+let prefsRevision = 0;
 
 const PRESET = globalThis.CLAUDE_DEFAULT_PRESET || globalThis.__gl_claude_preset__ || {};
 // 面板打开的独立浏览器：启动参数里已经带好语言，请求头规则只在这次打开期间有效，
@@ -397,7 +398,11 @@ function updateBadgeFromState(state) {
 }
 
 async function syncEnvironment(overridePrefs, preloadedPanel) {
+  // 弹窗、定时器和标签页可能同时检测。用户改过开关后，旧请求不能再写回状态。
+  const revision = overridePrefs ? ++prefsRevision : prefsRevision;
   const stored = await chrome.storage.local.get(['userPrefs', 'envState']);
+  const latestState = () => cachedEnvState || stored.envState || presetState();
+  if (revision !== prefsRevision) return latestState();
   const preset = PRESET;
   const prefs = Object.assign(mergedPrefs(stored), overridePrefs || {});
   if (overridePrefs) prefs.ts = Date.now();
@@ -406,6 +411,7 @@ async function syncEnvironment(overridePrefs, preloadedPanel) {
   let panel = preloadedPanel;
   if (panel === undefined) {
     panel = await fetchPanelSync();
+    if (revision !== prefsRevision) return latestState();
     if (!panel && !overridePrefs && prefs.panelManaged !== false && shouldHold(panel)) {
       return cachedEnvState || stored.envState || presetState();
     }
@@ -439,6 +445,7 @@ async function syncEnvironment(overridePrefs, preloadedPanel) {
     }
   }
 
+  if (revision !== prefsRevision) return latestState();
   if (!effEnabled) {
     const baseReg = CLAUDE_REGION_BY_ID.get(prev.regionId || prefs.regionId || preset.regionId || 'us-east') || findClaudeRegion('US', 'America/New_York');
     const offState = {
@@ -495,6 +502,7 @@ async function syncEnvironment(overridePrefs, preloadedPanel) {
     }
   } else {
     const probe = await probeClockAndExitGeo(prefs.mode === 'auto');
+    if (revision !== prefsRevision) return latestState();
     if (probe.skewMs !== null) skewMs = probe.skewMs;
     exitCountry = probe.exitCountry;
     exitTz = probe.exitTz;
@@ -769,6 +777,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg.type === 'TOGGLE_ENABLED') {
     const nextEn = Boolean(msg.enabled);
+    if (!FOLLOW_PANEL) {
+      // 独立浏览器的开关只控制当前浏览器，不能改动面板的全局设置。
+      syncEnvironment({ enabled: nextEn, panelManaged: false }, null)
+        .then((state) => sendResponse({ ok: true, state }));
+      return true;
+    }
     postPanelToggle(nextEn).then((panelReply) => {
       const ov = panelReply ? { enabled: nextEn, panelManaged: true } : { enabled: nextEn, panelManaged: !nextEn };
       syncEnvironment(ov, panelReply || null).then((state) => sendResponse({ ok: true, state }));

@@ -668,9 +668,9 @@ v3.4.8 的安装包在发布前完成以下检查：
 | :--- | :--- | ---: |
 | **Windows** 10 / 11（64 位） | [`Guardline-Status-v3.4.8-Setup.exe`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-v3.4.8-Setup.exe) | 884 MB |
 | **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.8-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-macOS-v3.4.8-Universal2.dmg) | 805 MB |
-| **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.0.zip`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Claude-Region-Plugin-v2.2.0.zip) | 82 KB |
+| **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.2.zip`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.8/Claude-Region-Plugin-v2.2.2.zip) | 80 KB |
 
-安装包已内置全部组件，体积较大属正常现象。面板已包含浏览器插件，通常无需单独安装。
+桌面安装包已内置插件。**浏览器插件 v2.2.2** 单独发布，修复了部分网页的脚本兼容性和插件开关问题。使用 Chrome 或 Edge 的用户可下载上方 ZIP，解压后在扩展管理页加载或更新，再刷新已打开的网页。
 
 > [!NOTE]
 > 各版本的 SHA‑256 校验值见对应的 [版本说明](https://github.com/2014-y/Guardline-Status/releases/latest)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。

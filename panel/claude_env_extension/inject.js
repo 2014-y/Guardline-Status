@@ -1,8 +1,8 @@
-(function setupClaudeEnv(initCfg) {
+(function setupClaudeEnv(installEnvironment) {
   'use strict';
 
   const REG_TABLE = [["America/Los_Angeles","en-US",["en-US","en"]],["America/Denver","en-US",["en-US","en"]],["America/Phoenix","en-US",["en-US","en"]],["America/Chicago","en-US",["en-US","en"]],["America/New_York","en-US",["en-US","en"]],["America/Anchorage","en-US",["en-US","en"]],["Pacific/Honolulu","en-US",["en-US","en"]],["America/Toronto","en-CA",["en-CA","en"]],["America/Winnipeg","en-CA",["en-CA","en"]],["America/Edmonton","en-CA",["en-CA","en"]],["America/Vancouver","en-CA",["en-CA","en"]],["America/Halifax","en-CA",["en-CA","en"]],["America/Mexico_City","es-MX",["es-MX","es","en-US","en"]],["America/Cancun","es-MX",["es-MX","es","en-US","en"]],["America/Tijuana","es-MX",["es-MX","es","en-US","en"]],["America/Godthab","kl-GL",["kl-GL","kl","en-US","en"]],["Atlantic/Bermuda","en-GB",["en-GB","en"]],["America/Guatemala","es-GT",["es-GT","es","en-US","en"]],["America/Belize","en-BZ",["en-BZ","en"]],["America/El_Salvador","es-SV",["es-SV","es","en-US","en"]],["America/Tegucigalpa","es-HN",["es-HN","es","en-US","en"]],["America/Managua","es-NI",["es-NI","es","en-US","en"]],["America/Costa_Rica","es-CR",["es-CR","es","en-US","en"]],["America/Panama","es-PA",["es-PA","es","en-US","en"]],["America/Nassau","en-US",["en-US","en"]],["America/Jamaica","en-JM",["en-JM","en"]],["America/Port-au-Prince","fr-HT",["fr-HT","fr","en-US","en"]],["America/Santo_Domingo","es-DO",["es-DO","es","en-US","en"]],["America/Puerto_Rico","es-PR",["es-PR","es","en-US","en"]],["America/Cayman","en-GB",["en-GB","en"]],["America/Grand_Turk","en-GB",["en-GB","en"]],["America/St_Thomas","en-US",["en-US","en"]],["America/Tortola","en-GB",["en-GB","en"]],["America/Barbados","en-GB",["en-GB","en"]],["America/Port_of_Spain","en-TT",["en-TT","en"]],["America/Antigua","en-GB",["en-GB","en"]],["America/St_Lucia","en-GB",["en-GB","en"]],["America/St_Vincent","en-GB",["en-GB","en"]],["America/Grenada","en-GB",["en-GB","en"]],["America/St_Kitts","en-GB",["en-GB","en"]],["America/Dominica","en-GB",["en-GB","en"]],["America/Aruba","nl-NL",["nl-NL","nl","en-US","en"]],["America/Curacao","nl-NL",["nl-NL","nl","en-US","en"]],["Asia/Tokyo","ja-JP",["ja-JP","ja","en-US","en"]],["Asia/Seoul","ko-KR",["ko-KR","ko","en-US","en"]],["Asia/Singapore","en-SG",["en-SG","en"]],["Asia/Taipei","zh-TW",["zh-TW","zh","en-US","en"]],["Asia/Hong_Kong","zh-HK",["zh-HK","zh-TW","en-US","en"]],["Asia/Macau","zh-MO",["zh-MO","zh-TW","en-US","en"]],["Asia/Ulaanbaatar","mn-MN",["mn-MN","mn","en-US","en"]],["Asia/Kuala_Lumpur","ms-MY",["ms-MY","ms","en-US","en"]],["Asia/Bangkok","th-TH",["th-TH","th","en-US","en"]],["Asia/Saigon","vi-VN",["vi-VN","vi","en-US","en"]],["Asia/Jakarta","id-ID",["id-ID","id","en-US","en"]],["Asia/Makassar","id-ID",["id-ID","id","en-US","en"]],["Asia/Jayapura","id-ID",["id-ID","id","en-US","en"]],["Asia/Manila","en-PH",["en-PH","en"]],["Asia/Phnom_Penh","km-KH",["km-KH","km","en-US","en"]],["Asia/Vientiane","lo-LA",["lo-LA","lo","en-US","en"]],["Asia/Rangoon","my-MM",["my-MM","my","en-US","en"]],["Asia/Brunei","ms-BN",["ms-BN","ms","en-US","en"]],["Asia/Dili","pt-PT",["pt-PT","pt","en-US","en"]],["Asia/Kolkata","en-IN",["en-IN","en"]],["Asia/Karachi","en-GB",["en-GB","en"]],["Asia/Dhaka","bn-BD",["bn-BD","bn","en-US","en"]],["Asia/Colombo","si-LK",["si-LK","si","en-US","en"]],["Asia/Katmandu","ne-NP",["ne-NP","ne","en-US","en"]],["Asia/Thimphu","dz-BT",["dz-BT","dz","en-US","en"]],["Indian/Maldives","dv-MV",["dv-MV","dv","en-US","en"]],["Asia/Almaty","ru-RU",["ru-RU","ru","en-US","en"]],["Asia/Aqtau","ru-RU",["ru-RU","ru","en-US","en"]],["Asia/Tashkent","uz-UZ",["uz-UZ","uz","en-US","en"]],["Asia/Bishkek","ky-KG",["ky-KG","ky","en-US","en"]],["Asia/Dushanbe","tg-TJ",["tg-TJ","tg","en-US","en"]],["Asia/Ashgabat","tk-TM",["tk-TM","tk","en-US","en"]],["Europe/London","en-GB",["en-GB","en"]],["Europe/Berlin","de-DE",["de-DE","de","en-US","en"]],["Europe/Paris","fr-FR",["fr-FR","fr","en-US","en"]],["Europe/Amsterdam","nl-NL",["nl-NL","nl","en-US","en"]],["Europe/Zurich","de-CH",["de-CH","de","en-US","en"]],["Europe/Dublin","en-IE",["en-IE","en"]],["Europe/Madrid","es-ES",["es-ES","es","en-US","en"]],["Atlantic/Canary","es-ES",["es-ES","es","en-US","en"]],["Europe/Rome","it-IT",["it-IT","it","en-US","en"]],["Europe/Lisbon","pt-PT",["pt-PT","pt","en-US","en"]],["Atlantic/Azores","pt-PT",["pt-PT","pt","en-US","en"]],["Europe/Vienna","de-AT",["de-AT","de","en-US","en"]],["Europe/Brussels","fr-BE",["fr-BE","fr","en-US","en"]],["Europe/Luxembourg","fr-LU",["fr-LU","fr","en-US","en"]],["Europe/Monaco","fr-MC",["fr-MC","fr","en-US","en"]],["Europe/Vaduz","de-LI",["de-LI","de","en-US","en"]],["Europe/Andorra","es-ES",["es-ES","es","en-US","en"]],["Europe/Gibraltar","en-GB",["en-GB","en"]],["Europe/San_Marino","it-IT",["it-IT","it","en-US","en"]],["Europe/Vatican","it-IT",["it-IT","it","en-US","en"]],["Europe/Malta","en-GB",["en-GB","en"]],["Europe/Stockholm","sv-SE",["sv-SE","sv","en-US","en"]],["Europe/Oslo","nb-NO",["nb-NO","nb","en-US","en"]],["Europe/Copenhagen","da-DK",["da-DK","da","en-US","en"]],["Europe/Helsinki","fi-FI",["fi-FI","fi","en-US","en"]],["Atlantic/Reykjavik","is-IS",["is-IS","is","en-US","en"]],["Atlantic/Faeroe","fo-FO",["fo-FO","fo","en-US","en"]],["Europe/Warsaw","pl-PL",["pl-PL","pl","en-US","en"]],["Europe/Prague","cs-CZ",["cs-CZ","cs","en-US","en"]],["Europe/Bratislava","sk-SK",["sk-SK","sk","en-US","en"]],["Europe/Budapest","hu-HU",["hu-HU","hu","en-US","en"]],["Europe/Bucharest","ro-RO",["ro-RO","ro","en-US","en"]],["Europe/Sofia","bg-BG",["bg-BG","bg","en-US","en"]],["Europe/Athens","el-GR",["el-GR","el","en-US","en"]],["Asia/Nicosia","el-GR",["el-GR","el","en-US","en"]],["Europe/Zagreb","hr-HR",["hr-HR","hr","en-US","en"]],["Europe/Ljubljana","sl-SI",["sl-SI","sl","en-US","en"]],["Europe/Belgrade","sr-RS",["sr-RS","sr","en-US","en"]],["Europe/Sarajevo","bs-BA",["bs-BA","bs","en-US","en"]],["Europe/Podgorica","sr-ME",["sr-ME","sr","en-US","en"]],["Europe/Skopje","mk-MK",["mk-MK","mk","en-US","en"]],["Europe/Tirane","sq-AL",["sq-AL","sq","en-US","en"]],["Europe/Chisinau","ro-MD",["ro-MD","ro","en-US","en"]],["Europe/Tallinn","et-EE",["et-EE","et","en-US","en"]],["Europe/Riga","lv-LV",["lv-LV","lv","en-US","en"]],["Europe/Vilnius","lt-LT",["lt-LT","lt","en-US","en"]],["Europe/Kiev","uk-UA",["uk-UA","uk","en-US","en"]],["Europe/Istanbul","tr-TR",["tr-TR","tr","en-US","en"]],["Asia/Dubai","ar-AE",["ar-AE","ar","en-US","en"]],["Asia/Riyadh","ar-SA",["ar-SA","ar","en-US","en"]],["Asia/Qatar","ar-QA",["ar-QA","ar","en-US","en"]],["Asia/Kuwait","ar-KW",["ar-KW","ar","en-US","en"]],["Asia/Bahrain","ar-BH",["ar-BH","ar","en-US","en"]],["Asia/Muscat","ar-OM",["ar-OM","ar","en-US","en"]],["Asia/Jerusalem","he-IL",["he-IL","he","en-US","en"]],["Asia/Hebron","ar-SA",["ar-SA","ar","en-US","en"]],["Asia/Amman","ar-JO",["ar-JO","ar","en-US","en"]],["Asia/Beirut","ar-LB",["ar-LB","ar","en-US","en"]],["Asia/Baghdad","ar-IQ",["ar-IQ","ar","en-US","en"]],["Asia/Aden","ar-YE",["ar-YE","ar","en-US","en"]],["Asia/Tbilisi","ka-GE",["ka-GE","ka","en-US","en"]],["Asia/Yerevan","hy-AM",["hy-AM","hy","en-US","en"]],["Asia/Baku","az-AZ",["az-AZ","az","en-US","en"]],["America/Sao_Paulo","pt-BR",["pt-BR","pt","en-US","en"]],["America/Manaus","pt-BR",["pt-BR","pt","en-US","en"]],["America/Buenos_Aires","es-AR",["es-AR","es","en-US","en"]],["America/Santiago","es-CL",["es-CL","es","en-US","en"]],["America/Bogota","es-CO",["es-CO","es","en-US","en"]],["America/Lima","es-PE",["es-PE","es","en-US","en"]],["America/Guayaquil","es-EC",["es-EC","es","en-US","en"]],["America/La_Paz","es-BO",["es-BO","es","en-US","en"]],["America/Asuncion","es-PY",["es-PY","es","en-US","en"]],["America/Montevideo","es-UY",["es-UY","es","en-US","en"]],["America/Guyana","en-GB",["en-GB","en"]],["America/Paramaribo","nl-NL",["nl-NL","nl","en-US","en"]],["America/Cayenne","fr-FR",["fr-FR","fr","en-US","en"]],["Atlantic/Stanley","en-GB",["en-GB","en"]],["Africa/Johannesburg","en-ZA",["en-ZA","en"]],["Africa/Cairo","ar-EG",["ar-EG","ar","en-US","en"]],["Africa/Casablanca","fr-MA",["fr-MA","fr","en-US","en"]],["Africa/Algiers","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Tunis","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Tripoli","ar-LY",["ar-LY","ar","en-US","en"]],["Africa/Lagos","en-GB",["en-GB","en"]],["Africa/Nairobi","en-GB",["en-GB","en"]],["Africa/Accra","en-GB",["en-GB","en"]],["Africa/Abidjan","fr-CI",["fr-CI","fr","en-US","en"]],["Africa/Dakar","fr-SN",["fr-SN","fr","en-US","en"]],["Africa/Douala","fr-CM",["fr-CM","fr","en-US","en"]],["Africa/Addis_Ababa","am-ET",["am-ET","am","en-US","en"]],["Africa/Dar_es_Salaam","en-GB",["en-GB","en"]],["Africa/Kampala","en-GB",["en-GB","en"]],["Africa/Kigali","rw-RW",["rw-RW","rw","en-US","en"]],["Africa/Kinshasa","fr-CD",["fr-CD","fr","en-US","en"]],["Africa/Brazzaville","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Luanda","pt-PT",["pt-PT","pt","en-US","en"]],["Africa/Maputo","pt-PT",["pt-PT","pt","en-US","en"]],["Africa/Lusaka","en-GB",["en-GB","en"]],["Africa/Harare","en-ZW",["en-ZW","en"]],["Africa/Gaborone","en-GB",["en-GB","en"]],["Africa/Windhoek","en-GB",["en-GB","en"]],["Indian/Mauritius","en-GB",["en-GB","en"]],["Indian/Mahe","en-GB",["en-GB","en"]],["Indian/Antananarivo","fr-FR",["fr-FR","fr","en-US","en"]],["Indian/Reunion","fr-RE",["fr-RE","fr","en-US","en"]],["Africa/Khartoum","ar-SA",["ar-SA","ar","en-US","en"]],["Africa/Juba","en-GB",["en-GB","en"]],["Africa/Mogadishu","so-SO",["so-SO","so","en-US","en"]],["Africa/Djibouti","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Asmera","ti-ER",["ti-ER","ti","en-US","en"]],["Africa/Bamako","fr-ML",["fr-ML","fr","en-US","en"]],["Africa/Ouagadougou","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Niamey","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Ndjamena","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Conakry","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Freetown","en-GB",["en-GB","en"]],["Africa/Monrovia","en-US",["en-US","en"]],["Africa/Lome","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Porto-Novo","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Libreville","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Malabo","es-ES",["es-ES","es","en-US","en"]],["Africa/Bangui","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Banjul","en-GB",["en-GB","en"]],["Africa/Bissau","pt-PT",["pt-PT","pt","en-US","en"]],["Atlantic/Cape_Verde","pt-PT",["pt-PT","pt","en-US","en"]],["Africa/Sao_Tome","pt-PT",["pt-PT","pt","en-US","en"]],["Africa/Nouakchott","ar-SA",["ar-SA","ar","en-US","en"]],["Africa/Bujumbura","fr-FR",["fr-FR","fr","en-US","en"]],["Africa/Blantyre","en-GB",["en-GB","en"]],["Africa/Maseru","en-GB",["en-GB","en"]],["Africa/Mbabane","en-GB",["en-GB","en"]],["Australia/Sydney","en-AU",["en-AU","en"]],["Australia/Melbourne","en-AU",["en-AU","en"]],["Australia/Brisbane","en-AU",["en-AU","en"]],["Australia/Adelaide","en-AU",["en-AU","en"]],["Australia/Perth","en-AU",["en-AU","en"]],["Australia/Darwin","en-AU",["en-AU","en"]],["Pacific/Auckland","en-NZ",["en-NZ","en"]],["Pacific/Fiji","en-GB",["en-GB","en"]],["Pacific/Port_Moresby","en-GB",["en-GB","en"]],["Pacific/Guam","en-US",["en-US","en"]],["Pacific/Saipan","en-US",["en-US","en"]],["Pacific/Pago_Pago","en-US",["en-US","en"]],["Pacific/Noumea","fr-FR",["fr-FR","fr","en-US","en"]],["Pacific/Tahiti","fr-FR",["fr-FR","fr","en-US","en"]],["Pacific/Apia","en-NZ",["en-NZ","en"]],["Pacific/Tongatapu","en-NZ",["en-NZ","en"]],["Pacific/Efate","en-GB",["en-GB","en"]],["Pacific/Guadalcanal","en-GB",["en-GB","en"]],["Pacific/Tarawa","en-GB",["en-GB","en"]],["Pacific/Palau","en-US",["en-US","en"]],["Pacific/Ponape","en-US",["en-US","en"]],["Pacific/Majuro","en-US",["en-US","en"]],["Pacific/Nauru","en-AU",["en-AU","en"]],["Pacific/Funafuti","en-GB",["en-GB","en"]],["Indian/Comoro","fr-KM",["fr-KM","fr","en-US","en"]]];
-  let boot = initCfg;
+  let boot;
   let hasPackedBits = false;
   let packedBits = 0;
   if (typeof globalThis.__gl_b === 'number') {
@@ -10,14 +10,11 @@
     packedBits = globalThis.__gl_b >>> 0;
     try { delete globalThis.__gl_b; } catch (_) {}
   }
-  let fromPresetOnly = false;
-  if (!boot && typeof globalThis.__gl_claude_preset__ === 'object' && globalThis.__gl_claude_preset__) {
+  if (typeof globalThis.__gl_claude_preset__ === 'object' && globalThis.__gl_claude_preset__) {
     boot = Object.assign({}, globalThis.__gl_claude_preset__, { fromPresetOnly: true });
-    fromPresetOnly = true;
     try { delete globalThis.__gl_claude_preset__; } catch (_) {}
   }
-  if (!initCfg && hasPackedBits) {
-    fromPresetOnly = false;
+  if (hasPackedBits) {
     const regIdx = packedBits & 0x1ff;
     if (regIdx === 0x1ff) {
       boot = { enabled: false, fromPresetOnly: false };
@@ -132,7 +129,89 @@
     } catch (_) {}
   }
 
-  let hasLiveConfig = !fromPresetOnly && Boolean(boot);
+  const decodePackedBits = (bits) => {
+    const regIdx = bits & 0x1ff;
+    if (regIdx === 0x1ff) {
+      return { enabled: false, fromPresetOnly: false };
+    }
+    const neg = (bits >>> 9) & 1;
+    const tenths = (bits >>> 10) & 0x3fff;
+    const corr = (neg ? -1 : 1) * tenths * 100;
+    const row = regIdx < REG_TABLE.length ? REG_TABLE[regIdx] : null;
+    return {
+      enabled: true,
+      tz: row ? row[0] : 'America/New_York',
+      locale: row ? row[1] : 'en-US',
+      langs: row ? row[2] : ['en-US', 'en'],
+      correctionMs: corr,
+      fromPresetOnly: false
+    };
+  };
+
+  // 关闭时只监听状态，不替换网页 API。撤销时不能覆盖网页后来安装的实现。
+  const define = Object.defineProperty;
+  const describe = Object.getOwnPropertyDescriptor;
+  const originals = [];
+  const replaceApi = (target, key, descriptor) => {
+    const before = describe(target, key);
+    define(target, key, descriptor);
+    originals.push({ target, key, before, installed: describe(target, key) });
+  };
+  const restoreApis = () => {
+    while (originals.length) {
+      const { target, key, before, installed } = originals.pop();
+      try {
+        const current = describe(target, key);
+        if (!current || current.value !== installed.value ||
+            current.get !== installed.get || current.set !== installed.set) continue;
+        if (before) define(target, key, before);
+        else delete target[key];
+      } catch (_) {}
+    }
+  };
+
+  let hasLiveConfig = false;
+  let update = null;
+  const sync = (cfg) => {
+    if (!cfg || typeof cfg !== 'object') return;
+    if (typeof cfg.__packedBits === 'number') cfg = decodePackedBits(cfg.__packedBits >>> 0);
+    if (typeof cfg.enabled !== 'boolean' || (cfg.fromPresetOnly && hasLiveConfig)) return;
+    if (!cfg.fromPresetOnly) hasLiveConfig = true;
+    if (!cfg.enabled) {
+      if (update) {
+        // 已保存旧函数引用的网页也应恢复原有行为。
+        try {
+          update({ enabled: false });
+        } finally {
+          update = null;
+          restoreApis();
+        }
+      }
+      return;
+    }
+    if (update) {
+      update(cfg);
+      return;
+    }
+    try {
+      update = installEnvironment(cfg, replaceApi);
+    } catch (_) {
+      // 页面可能已冻结某些原型，避免留下半套修改。
+      restoreApis();
+    }
+  };
+
+  if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
+    document.addEventListener('__claude_env_sync__', (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      try { sync(typeof e.detail === 'string' ? JSON.parse(e.detail) : e.detail); } catch (_) {}
+    }, true);
+  }
+  sync(boot);
+})(function installEnvironment(boot, replaceApi) {
+  'use strict';
+
   let origHostTz = 'UTC';
   try { origHostTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (_) {}
   const origHostLocale = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : 'en-US';
@@ -204,35 +283,13 @@
   const OrigDate = Date;
   const OrigIntl = Intl;
   const OrigDateTimeFormat = Intl.DateTimeFormat;
-  const origFnToString = Function.prototype.toString;
   const origDefineProperty = Object.defineProperty;
   const origGetOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
 
-  const nativeStrings = new WeakMap();
-  const cloak = (fn, nativeStr) => {
-    nativeStrings.set(fn, nativeStr);
-    return fn;
-  };
-
-  const wrappedToString = {
-    toString() {
-      if (typeof this === 'function' && nativeStrings.has(this)) {
-        return nativeStrings.get(this);
-      }
-      return origFnToString.call(this);
-    }
-  }.toString;
-  cloak(wrappedToString, origFnToString.call(origFnToString));
-  try {
-    origDefineProperty(Function.prototype, 'toString', {
-      value: wrappedToString,
-      writable: true,
-      enumerable: false,
-      configurable: true
-    });
-  } catch (_) {}
-
   const origGetTime = OrigDate.prototype.getTime;
+  const origToLocaleString = OrigDate.prototype.toLocaleString;
+  const origToLocaleDateString = OrigDate.prototype.toLocaleDateString;
+  const origToLocaleTimeString = OrigDate.prototype.toLocaleTimeString;
   const origSetTime = OrigDate.prototype.setTime;
   const origGetTimezoneOffset = OrigDate.prototype.getTimezoneOffset;
   const origGetUTCFullYear = OrigDate.prototype.getUTCFullYear;
@@ -276,36 +333,13 @@
     }
   };
 
-  const decodePackedBits = (bits) => {
-    const regIdx = bits & 0x1ff;
-    if (regIdx === 0x1ff) {
-      return { enabled: false, fromPresetOnly: false };
-    }
-    const neg = (bits >>> 9) & 1;
-    const tenths = (bits >>> 10) & 0x3fff;
-    const corr = (neg ? -1 : 1) * tenths * 100;
-    const row = regIdx < REG_TABLE.length ? REG_TABLE[regIdx] : null;
-    return {
-      enabled: true,
-      tz: row ? row[0] : 'America/New_York',
-      locale: row ? row[1] : 'en-US',
-      langs: row ? row[2] : ['en-US', 'en'],
-      correctionMs: corr,
-      fromPresetOnly: false
-    };
-  };
-
   const applyNewConfig = (cfg) => {
-    if (!cfg || typeof cfg !== 'object') return;
-    if (typeof cfg.__packedBits === 'number') {
-      cfg = decodePackedBits(cfg.__packedBits >>> 0);
+    if (!cfg.enabled) {
+      spoofActive = geoOnlyActive = false;
+      geoWatchers.clear();
+      return;
     }
-    if (cfg.fromPresetOnly && hasLiveConfig) return;
-    if (!cfg.fromPresetOnly) hasLiveConfig = true;
-    if (typeof cfg.enabled === 'boolean') {
-      spoofActive = Boolean(cfg.enabled && cfg.tzSpoofEnabled !== false && (cfg.tz || activeTz));
-      geoOnlyActive = Boolean(cfg.enabled && (cfg.geoMode === 'custom' || cfg.geoMode === 'block' || geoMode === 'custom' || geoMode === 'block'));
-    }
+    spoofActive = Boolean(cfg.tzSpoofEnabled !== false && (cfg.tz || activeTz));
     if (typeof cfg.tz === 'string' && cfg.tz) activeTz = cfg.tz;
     if (typeof cfg.locale === 'string' && cfg.locale) activeLocale = cfg.locale;
     if (Array.isArray(cfg.langs) && cfg.langs.length) {
@@ -318,6 +352,7 @@
     if (typeof cfg.geoMode === 'string' && cfg.geoMode) {
       if (cfg.geoMode !== geoMode) { geoMode = cfg.geoMode; geoChanged = true; }
     }
+    geoOnlyActive = geoMode === 'custom' || geoMode === 'block';
     if (typeof cfg.geoCustom === 'boolean') {
       geoCustom = cfg.geoCustom;
     }
@@ -393,7 +428,10 @@
     const off1 = getTargetOffsetMinutes(wallUtc);
     const guess1 = wallUtc + off1 * 60000;
     const off2 = getTargetOffsetMinutes(guess1);
-    return wallUtc + off2 * 60000;
+    if (off1 === off2) return guess1;
+    const guess2 = wallUtc + off2 * 60000;
+    // 春季跳时中不存在的本地时间要向前顺延，否则逐小时 setHours 会卡在同一小时。
+    return getTargetOffsetMinutes(guess2) === off2 ? guess2 : Math.max(guess1, guess2);
   };
 
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -433,6 +471,8 @@
   };
 
   const WrappedDate = function Date(...args) {
+    // 由浏览器构造页面定义的子类，保留业务代码的原型和方法。
+    if (new.target && new.target !== WrappedDate) return Reflect.construct(OrigDate, args, new.target);
     if (!spoofActive) {
       if (!new.target) return OrigDate();
       return new OrigDate(...args);
@@ -441,9 +481,7 @@
     if (args.length === 0) return new OrigDate(origDateNow() + clockCorrectionMs);
     if (args.length === 1) {
       const a0 = args[0];
-      if (a0 instanceof OrigDate) return new OrigDate(origGetTime.call(a0));
-      const prim = (typeof a0 === 'object' && a0 !== null) ? a0.valueOf() : a0;
-      return typeof prim === 'string' ? new OrigDate(parseInTargetTz(prim)) : new OrigDate(prim);
+      return typeof a0 === 'string' ? new OrigDate(parseInTargetTz(a0)) : new OrigDate(a0);
     }
     return new OrigDate(constructMultiArg(args));
   };
@@ -451,17 +489,14 @@
   origDefineProperty(WrappedDate, 'length', { value: 7, writable: false, enumerable: false, configurable: true });
   origDefineProperty(WrappedDate, 'name', { value: 'Date', writable: false, enumerable: false, configurable: true });
   origDefineProperty(WrappedDate, 'prototype', { value: OrigDate.prototype, writable: false, enumerable: false, configurable: false });
-  origDefineProperty(OrigDate.prototype, 'constructor', { value: WrappedDate, writable: true, enumerable: false, configurable: true });
+  replaceApi(OrigDate.prototype, 'constructor', { value: WrappedDate, writable: true, enumerable: false, configurable: true });
 
   const wrappedParse = { parse(string) { return spoofActive ? parseInTargetTz(string) : origDateParse(string); } }.parse;
-  cloak(wrappedParse, origFnToString.call(origDateParse));
   const wrappedNow = { now() { return spoofActive ? (origDateNow() + clockCorrectionMs) : origDateNow(); } }.now;
-  cloak(wrappedNow, origFnToString.call(origDateNow));
 
   origDefineProperty(WrappedDate, 'now', { value: wrappedNow, writable: true, enumerable: false, configurable: true });
   origDefineProperty(WrappedDate, 'UTC', { value: origDateUTC, writable: true, enumerable: false, configurable: true });
   origDefineProperty(WrappedDate, 'parse', { value: wrappedParse, writable: true, enumerable: false, configurable: true });
-  cloak(WrappedDate, origFnToString.call(OrigDate));
 
   const getShifted = (self) => {
     const t = origGetTime.call(self);
@@ -478,6 +513,14 @@
     const wallUtc = mutator(sd);
     if (Number.isNaN(wallUtc)) return origSetTime.call(self, NaN);
     return origSetTime.call(self, wallUtcToEpoch(wallUtc));
+  };
+
+  // 保留浏览器对日期、时间各自的默认字段和选项校验，不能都用 DateTimeFormat.format。
+  const localeOptions = (options) => {
+    if (options === null || (options !== undefined && options.timeZone !== undefined)) return options;
+    return Object.create(options === undefined ? null : Object(options), {
+      timeZone: { value: activeTz, configurable: true }
+    });
   };
 
   const protoOverrides = {
@@ -540,32 +583,14 @@
              pad2(origGetUTCSeconds.call(s.sd)) + ' ' +
              formatGmtOffset(s.off) + ' (' + getTzLongName(s.t) + ')';
     },
-    toLocaleString(locales, options) {
-      const t = origGetTime.call(this);
-      if (Number.isNaN(t)) return 'Invalid Date';
-      const loc = locales === undefined ? activeLocale : locales;
-      const opts = options === undefined
-        ? { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: activeTz }
-        : (options && options.timeZone !== undefined ? options : Object.assign({}, options, { timeZone: activeTz }));
-      return new OrigDateTimeFormat(loc, opts).format(t);
+    toLocaleString(locales = activeLocale, options) {
+      return origToLocaleString.call(this, locales, localeOptions(options));
     },
-    toLocaleDateString(locales, options) {
-      const t = origGetTime.call(this);
-      if (Number.isNaN(t)) return 'Invalid Date';
-      const loc = locales === undefined ? activeLocale : locales;
-      const opts = options === undefined
-        ? { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: activeTz }
-        : (options && options.timeZone !== undefined ? options : Object.assign({}, options, { timeZone: activeTz }));
-      return new OrigDateTimeFormat(loc, opts).format(t);
+    toLocaleDateString(locales = activeLocale, options) {
+      return origToLocaleDateString.call(this, locales, localeOptions(options));
     },
-    toLocaleTimeString(locales, options) {
-      const t = origGetTime.call(this);
-      if (Number.isNaN(t)) return 'Invalid Date';
-      const loc = locales === undefined ? activeLocale : locales;
-      const opts = options === undefined
-        ? { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: activeTz }
-        : (options && options.timeZone !== undefined ? options : Object.assign({}, options, { timeZone: activeTz }));
-      return new OrigDateTimeFormat(loc, opts).format(t);
+    toLocaleTimeString(locales = activeLocale, options) {
+      return origToLocaleTimeString.call(this, locales, localeOptions(options));
     }
   };
 
@@ -575,15 +600,14 @@
       if (typeof origMethod === 'function') {
         const spoofFn = protoOverrides[key];
         const replacement = ({ [key](...a) { return spoofActive ? spoofFn.apply(this, a) : origMethod.apply(this, a); } })[key];
-        cloak(replacement, origFnToString.call(origMethod));
-        origDefineProperty(OrigDate.prototype, key, {
+        replaceApi(OrigDate.prototype, key, {
           value: replacement, writable: true, enumerable: false, configurable: true
         });
       }
     } catch (_) {}
   }
 
-  try { globalThis.Date = WrappedDate; } catch (_) {}
+  replaceApi(globalThis, 'Date', { value: WrappedDate, writable: true, configurable: true });
 
   if (typeof Performance !== 'undefined' && Performance.prototype) {
     try {
@@ -592,23 +616,11 @@
         const origToGet = toDesc.get;
         const holder = { get timeOrigin() { return spoofActive ? (origToGet.call(this) + clockCorrectionMs) : origToGet.call(this); } };
         const getter = origGetOwnPropertyDescriptor(holder, 'timeOrigin').get;
-        cloak(getter, origFnToString.call(origToGet));
-        origDefineProperty(Performance.prototype, 'timeOrigin', {
+        replaceApi(Performance.prototype, 'timeOrigin', {
           get: getter, set: undefined, enumerable: toDesc.enumerable, configurable: true
         });
       }
     } catch (_) {}
-  }
-
-  if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
-    document.addEventListener('__claude_env_sync__', (e) => {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      try {
-        const parsed = typeof e.detail === 'string' ? JSON.parse(e.detail) : e.detail;
-        applyNewConfig(parsed);
-      } catch (_) {}
-    }, true);
   }
 
   const wrapIntlCtor = (name, withTimeZone, requiresNew) => {
@@ -616,6 +628,7 @@
     if (typeof OrigCtor !== 'function') return;
 
     const WrappedCtor = function (...args) {
+      if (new.target && new.target !== WrappedCtor) return Reflect.construct(OrigCtor, args, new.target);
       if (!spoofActive) return new.target ? new OrigCtor(...args) : OrigCtor(...args);
       if (requiresNew && !new.target) return OrigCtor(...args);
       const locales = args[0] === undefined ? activeLocale : args[0];
@@ -635,22 +648,20 @@
     if (lenDesc) origDefineProperty(WrappedCtor, 'length', lenDesc);
     origDefineProperty(WrappedCtor, 'name', { value: name, writable: false, enumerable: false, configurable: true });
     origDefineProperty(WrappedCtor, 'prototype', { value: OrigCtor.prototype, writable: false, enumerable: false, configurable: false });
-    origDefineProperty(OrigCtor.prototype, 'constructor', { value: WrappedCtor, writable: true, enumerable: false, configurable: true });
+    replaceApi(OrigCtor.prototype, 'constructor', { value: WrappedCtor, writable: true, enumerable: false, configurable: true });
 
     if (typeof OrigCtor.supportedLocalesOf === 'function') {
       const origSupported = OrigCtor.supportedLocalesOf;
       const wrappedSupported = {
         supportedLocalesOf(locales, options) { return origSupported.call(OrigCtor, locales, options); }
       }.supportedLocalesOf;
-      cloak(wrappedSupported, origFnToString.call(origSupported));
       origDefineProperty(WrappedCtor, 'supportedLocalesOf', {
         value: wrappedSupported, writable: true, enumerable: false, configurable: true
       });
     }
 
-    cloak(WrappedCtor, origFnToString.call(OrigCtor));
     try {
-      origDefineProperty(OrigIntl, name, {
+      replaceApi(OrigIntl, name, {
         value: WrappedCtor, writable: true, enumerable: false, configurable: true
       });
     } catch (_) {}
@@ -673,8 +684,7 @@
         return origNumToLocale.call(this, locales === undefined ? activeLocale : locales, options);
       }
     }.toLocaleString;
-    cloak(wrappedNumToLocale, origFnToString.call(origNumToLocale));
-    origDefineProperty(Number.prototype, 'toLocaleString', {
+    replaceApi(Number.prototype, 'toLocaleString', {
       value: wrappedNumToLocale, writable: true, enumerable: false, configurable: true
     });
   } catch (_) {}
@@ -687,8 +697,7 @@
         const origLangGet = langDesc.get;
         const getLang = { get language() { return spoofActive ? activeLocale : origLangGet.call(this); } };
         const getter = origGetOwnPropertyDescriptor(getLang, 'language').get;
-        cloak(getter, origFnToString.call(origLangGet));
-        origDefineProperty(NavProto, 'language', {
+        replaceApi(NavProto, 'language', {
           get: getter, set: undefined, enumerable: true, configurable: true
         });
       }
@@ -699,8 +708,7 @@
         const origLangsGet = langsDesc.get;
         const getLangs = { get languages() { return spoofActive ? activeLangs : origLangsGet.call(this); } };
         const getter = origGetOwnPropertyDescriptor(getLangs, 'languages').get;
-        cloak(getter, origFnToString.call(origLangsGet));
-        origDefineProperty(NavProto, 'languages', {
+        replaceApi(NavProto, 'languages', {
           get: getter, set: undefined, enumerable: true, configurable: true
         });
       }
@@ -710,71 +718,7 @@
   if (typeof Navigator !== 'undefined') patchNavigatorProto(Navigator.prototype);
   if (typeof WorkerNavigator !== 'undefined') patchNavigatorProto(WorkerNavigator.prototype);
 
-  // 网页的后台线程（Worker）是另一个独立环境，上面的改动管不到，会读到电脑真实的时区和语言。
-  // 网页用 blob 现做的后台线程：先放进同一套设置再运行。只在浏览器自己的时区语言和目标不一样时才动；
-  // 任何一步不行都照原样放行，不影响网页。
-  try {
-    const OrigWorker = globalThis.Worker;
-    const UrlCls = globalThis.URL;
-    if (typeof OrigWorker === 'function' && UrlCls && typeof UrlCls.createObjectURL === 'function' && typeof Blob === 'function') {
-      const selfSrc = origFnToString.call(setupClaudeEnv);
-      const origCreateUrl = UrlCls.createObjectURL;
-      const origRevokeUrl = UrlCls.revokeObjectURL;
-      const OrigBlob = Blob;
-      const later = globalThis.setTimeout;
-      const blobByUrl = new Map();
-      const TT = globalThis.trustedTypes;
-      let ttPolicy = null;
-      // 有的网站只收“受信任的地址”，网页给的是哪种就照样包成哪种
-      const sameKind = (orig, u) => {
-        if (!TT || typeof TT.isScriptURL !== 'function' || !TT.isScriptURL(orig)) return u;
-        if (!ttPolicy) ttPolicy = TT.createPolicy('worker-url', { createScriptURL: (v) => v });
-        return ttPolicy.createScriptURL(u);
-      };
-      const wrappedCreateUrl = {
-        createObjectURL(obj) {
-          const u = origCreateUrl.apply(this, arguments);
-          try {
-            if (obj instanceof OrigBlob && obj.size < 33554432 && !/^(?:image|video|audio|font)\//i.test(obj.type)) blobByUrl.set(u, obj);
-          } catch (_) {}
-          return u;
-        }
-      }.createObjectURL;
-      const wrappedRevokeUrl = {
-        revokeObjectURL(url) {
-          try { blobByUrl.delete(String(url)); } catch (_) {}
-          return origRevokeUrl.apply(this, arguments);
-        }
-      }.revokeObjectURL;
-      cloak(wrappedCreateUrl, origFnToString.call(origCreateUrl));
-      cloak(wrappedRevokeUrl, origFnToString.call(origRevokeUrl));
-      const WrappedWorker = function Worker(...args) {
-        if (!new.target) return OrigWorker(...args);
-        const target = new.target === WrappedWorker ? OrigWorker : new.target;
-        let blob = null;
-        try {
-          if (spoofActive && (activeTz !== origHostTz || activeLocale !== origHostLocale)) blob = blobByUrl.get(String(args[0]));
-        } catch (_) {}
-        if (blob) {
-          try {
-            const cfg = JSON.stringify({ enabled: true, tz: activeTz, locale: activeLocale, langs: activeLangs, correctionMs: clockCorrectionMs });
-            const u = origCreateUrl.call(UrlCls, new OrigBlob(['try{(' + selfSrc + ')(' + cfg + ')}catch(_){}\n;', blob], { type: blob.type || 'text/javascript' }));
-            const w = Reflect.construct(OrigWorker, [sameKind(args[0], u), ...args.slice(1)], target);
-            later(() => { try { origRevokeUrl.call(UrlCls, u); } catch (_) {} }, 60000);
-            return w;
-          } catch (_) {}
-        }
-        return Reflect.construct(OrigWorker, args, target);
-      };
-      origDefineProperty(WrappedWorker, 'length', { value: OrigWorker.length, writable: false, enumerable: false, configurable: true });
-      origDefineProperty(WrappedWorker, 'prototype', { value: OrigWorker.prototype, writable: false, enumerable: false, configurable: false });
-      origDefineProperty(OrigWorker.prototype, 'constructor', { value: WrappedWorker, writable: true, enumerable: false, configurable: true });
-      cloak(WrappedWorker, origFnToString.call(OrigWorker));
-      origDefineProperty(UrlCls, 'createObjectURL', { value: wrappedCreateUrl, writable: true, enumerable: true, configurable: true });
-      origDefineProperty(UrlCls, 'revokeObjectURL', { value: wrappedRevokeUrl, writable: true, enumerable: true, configurable: true });
-      origDefineProperty(globalThis, 'Worker', { value: WrappedWorker, writable: true, enumerable: false, configurable: true });
-    }
-  } catch (_) {}
+  // Worker、Blob URL 和 Trusted Types 都由网页管理。改写脚本前缀会破坏严格模式和原始地址。
 
   // AI 虚拟定位拦截：Geolocation.prototype (getCurrentPosition / watchPosition / clearWatch) + Permissions.prototype.query
   const resolveVirtualCoords = () => {
@@ -826,14 +770,14 @@
       origDefineProperty(coordsObj, k, { value: coordFields[k], enumerable: true, configurable: false, writable: false });
     }
     origDefineProperty(coordsObj, 'toJSON', {
-      value: cloak(function toJSON() { return Object.assign({}, coordFields); }, 'function toJSON() { [native code] }'),
+      value: function toJSON() { return Object.assign({}, coordFields); },
       enumerable: false, configurable: true, writable: true
     });
     const posObj = Object.create(posProto);
     origDefineProperty(posObj, 'coords', { value: coordsObj, enumerable: true, configurable: false, writable: false });
     origDefineProperty(posObj, 'timestamp', { value: ts, enumerable: true, configurable: false, writable: false });
     origDefineProperty(posObj, 'toJSON', {
-      value: cloak(function toJSON() { return { coords: coordsObj.toJSON(), timestamp: ts }; }, 'function toJSON() { [native code] }'),
+      value: function toJSON() { return { coords: coordsObj.toJSON(), timestamp: ts }; },
       enumerable: false, configurable: true, writable: true
     });
     return posObj;
@@ -890,7 +834,7 @@
           setTimeout(() => { try { success(makeVirtualPosition()); } catch (_) {} }, 12);
         }
       }.getCurrentPosition;
-      return cloak(fn, typeof origFn === 'function' ? origFnToString.call(origFn) : 'function getCurrentPosition() { [native code] }');
+      return fn;
     };
 
     const buildWatch = (origFn) => {
@@ -917,7 +861,7 @@
           return id;
         }
       }.watchPosition;
-      return cloak(fn, typeof origFn === 'function' ? origFnToString.call(origFn) : 'function watchPosition() { [native code] }');
+      return fn;
     };
 
     const buildClear = (origFn) => {
@@ -932,18 +876,18 @@
           }
         }
       }.clearWatch;
-      return cloak(fn, typeof origFn === 'function' ? origFnToString.call(origFn) : 'function clearWatch() { [native code] }');
+      return fn;
     };
 
     if (GeoProto) {
       try {
-        origDefineProperty(GeoProto, 'getCurrentPosition', {
+        replaceApi(GeoProto, 'getCurrentPosition', {
           value: buildGetCurrent(GeoProto.getCurrentPosition), writable: true, enumerable: true, configurable: true
         });
-        origDefineProperty(GeoProto, 'watchPosition', {
+        replaceApi(GeoProto, 'watchPosition', {
           value: buildWatch(GeoProto.watchPosition), writable: true, enumerable: true, configurable: true
         });
-        origDefineProperty(GeoProto, 'clearWatch', {
+        replaceApi(GeoProto, 'clearWatch', {
           value: buildClear(GeoProto.clearWatch), writable: true, enumerable: true, configurable: true
         });
       } catch (_) {}
@@ -956,8 +900,7 @@
         };
         const getGeo = { get geolocation() { return fakeGeo; } };
         const getter = origGetOwnPropertyDescriptor(getGeo, 'geolocation').get;
-        cloak(getter, 'function get geolocation() { [native code] }');
-        origDefineProperty(Navigator.prototype, 'geolocation', {
+        replaceApi(Navigator.prototype, 'geolocation', {
           get: getter, set: undefined, enumerable: true, configurable: true
         });
       } catch (_) {}
@@ -988,8 +931,7 @@
             return origQuery.apply(this, arguments);
           }
         }.query;
-        cloak(wrappedQuery, origFnToString.call(origQuery));
-        origDefineProperty(Permissions.prototype, 'query', {
+        replaceApi(Permissions.prototype, 'query', {
           value: wrappedQuery, writable: true, enumerable: true, configurable: true
         });
       } catch (_) {}
@@ -1006,8 +948,7 @@
         const wrappedTzId = {
           timeZoneId() { return spoofActive ? activeTz : origTzId.apply(this, arguments); }
         }.timeZoneId;
-        cloak(wrappedTzId, origFnToString.call(origTzId));
-        origDefineProperty(TNow, 'timeZoneId', {
+        replaceApi(TNow, 'timeZoneId', {
           value: wrappedTzId, writable: true, enumerable: false, configurable: true
         });
       }
@@ -1022,12 +963,12 @@
               return origM.apply(this, arguments);
             }
           })[mName];
-          cloak(wrappedM, origFnToString.call(origM));
-          origDefineProperty(TNow, mName, {
+          replaceApi(TNow, mName, {
             value: wrappedM, writable: true, enumerable: false, configurable: true
           });
         }
       }
     } catch (_) {}
   }
-})();
+  return applyNewConfig;
+});
