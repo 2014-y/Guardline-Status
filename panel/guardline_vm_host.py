@@ -178,17 +178,22 @@ class VMHostMixin:
         return out
 
     @staticmethod
-    def _grade_host(cpus: int, ram: int, avail: float, installed: bool, disk_name: str, disk_free: float, hdd: bool, virt: str, virt_msg: str) -> dict:
-        """把硬件数字换成结论。level: good 流畅 / fair 能用但会慢 / block 不适合，不允许启动。"""
+    def _grade_host(cpus: int, ram: int, avail: float, installed: bool, disk_name: str, disk_free: float,
+                    hdd: bool, virt: str, virt_msg: str, planned_ram: int = 0) -> dict:
+        """首次启动才会解压组件并检测虚拟化。pending 可启动，wait 表示正在检测。"""
         items = []
 
         def add(key, name, have, state, tip=""):
             items.append({"key": key, "name": name, "have": have, "state": state, "tip": tip})
 
-        if virt == "bad":
+        if virt == "error":
+            add("virt", "虚拟化支持", "检测未完成", "block", virt_msg)
+        elif virt == "bad":
             add("virt", "虚拟化支持", "未启用", "block", virt_msg or "需启用虚拟化功能，请参照“更多”中的“使用说明”操作，完成后重启系统。")
         elif virt == "unknown":
             add("virt", "虚拟化支持", "正在检测", "wait")
+        elif virt == "pending":
+            add("virt", "虚拟化支持", "启动时检测" if virt_msg else "首次启动时检测", "pending", virt_msg)
         else:
             add("virt", "虚拟化支持", "已启用", "good")
         if ram < 8:
@@ -201,6 +206,9 @@ class VMHostMixin:
             add("free", "可用内存", f"{avail:g} GB", "fair")   # 总内存不够上面已经说了，这里只如实显示数字
         elif avail < 2.0:
             add("free", "可用内存", f"{avail:g} GB", "block", "可用内存不足，无法启动。请关闭部分软件后点“重新检测”。")
+        elif avail < planned_ram:
+            add("free", "可用内存", f"{avail:g} GB", "fair",
+                f"计划分配 {planned_ram} GB 内存，当前仅有 {avail:g} GB 可用。建议关闭大型软件或调低虚拟机内存。")
         elif avail < 3.5:
             add("free", "可用内存", f"{avail:g} GB", "fair", "可用内存偏低，关闭部分软件可提升流畅度。")
         else:
@@ -220,14 +228,15 @@ class VMHostMixin:
             add("disk", "硬盘", have + "（机械硬盘）", "fair", "机械硬盘启动较慢，建议将虚拟机存放至固态硬盘。")
         else:
             add("disk", "硬盘空间", have, "good")
-        states = [i["state"] for i in items]
-        level = "block" if "block" in states else ("wait" if "wait" in states else ("fair" if "fair" in states else "good"))
+        states = {i["state"] for i in items}
+        level = next((s for s in ("block", "wait", "fair", "pending") if s in states), "good")
         bad = [i for i in items if i["state"] == "block"]
         title = {
-            "good": "本机可流畅运行",
+            "good": "配置检查通过",
             "fair": "本机可以运行，性能受限",
             "wait": "正在检测本机配置…",
-            "block": "本机当前不满足运行条件，已禁止启动",
+            "pending": "首次启动时将检测虚拟化支持",
+            "block": "检测未完成，请重新检测" if virt == "error" else "本机当前不满足运行条件",
         }[level]
         return {"level": level, "title": title, "items": items, "reason": "".join(i["tip"] if i["tip"].endswith("。") else i["tip"] + "。" for i in bad if i["tip"])}
 
@@ -252,15 +261,22 @@ class VMHostMixin:
         if blk:
             virt, msg = "bad", blk
         elif not gos:
-            virt, msg = ("unknown" if self._cage_root is not None else "ok"), ""
-        elif gos.get("hostCheckPassed", True):
+            virt, msg = ("unknown" if self._cage_root is not None else "pending"), ""
+        elif gos.get("probe_error") or self._missing_vm_runtime(gos):
+            virt, msg = "error", self._virt_text(gos)
+        elif "hostCheckPassed" not in gos:
+            virt, msg = "pending", self._virt_text(gos)
+        elif gos.get("hostCheckPassed"):
             virt, msg = "ok", ""
         else:
-            virt, msg = "bad", self._virt_text(gos).replace("点“启用虚拟化”即可启用", "点“启用虚拟化”即可启用")
+            virt, msg = "bad", self._virt_text(gos)
         key = root.upper()
         if key not in self._hdd_cache:
             self._hdd_cache[key] = self._disk_is_hdd(root[:2]) if root else False
-        return self._grade_host(int(os.cpu_count() or 1), hw["host_ram_gib"], hw["avail_ram_gib"], store is not None, name, free, self._hdd_cache[key], virt, msg)
+        # 已运行的虚拟机已经占用了内存，不能再要求宿主机腾出同样的空间。
+        planned_ram = 0 if getattr(self, "_running", False) else self._resource_plan(hw)[2]
+        return self._grade_host(int(os.cpu_count() or 1), hw["host_ram_gib"], hw["avail_ram_gib"],
+                                store is not None, name, free, self._hdd_cache[key], virt, msg, planned_ram)
 
     def _fitness_block(self) -> str:
         """不适合启动时返回原因；已经在运行就不拦。"""
@@ -451,8 +467,8 @@ class VMHostMixin:
     def _resource_limits_path(self) -> Path:
         return self._config_path().parent / "resource-limits.json"
 
-    def resources_read(self) -> dict:
-        hw = self._detect_host_hardware()
+    def _resource_plan(self, hw: dict) -> tuple[dict, int, int]:
+        """预检与设置页共用同一份配置和上限计算，无需请求运行中的控制器。"""
         rp = self._resource_limits_path()
         alloc = {"automatic": True, "cpus": hw["auto_cpus"], "memory_gib": hw["auto_ram_gib"], "disk_gib": 24}
         if rp.is_file():
@@ -474,12 +490,17 @@ class VMHostMixin:
         else:
             eff_cpus = max(1, min(hw["max_manual_cpus"], int(alloc["cpus"])))
             eff_ram = max(2, min(hw["max_manual_ram_gib"], int(alloc["memory_gib"])))
+        return alloc, eff_cpus, eff_ram
+
+    def resources_read(self) -> dict:
+        hw = self._detect_host_hardware()
+        alloc, eff_cpus, eff_ram = self._resource_plan(hw)
         restart_req = False
         if self._is_controller_alive()[0]:
             ok_live, live_doc = self._call_live_controller_api("/api/resources", payload=None, timeout=4.0)
             if ok_live and isinstance(live_doc, dict):
                 restart_req = bool(live_doc.get("restart_required", False))
-        summary = f"自适应 · {eff_cpus}核 / {eff_ram}GB" if alloc["automatic"] else f"手动调配 · {eff_cpus}核 / {eff_ram}GB"
+        summary = f"{'自适应' if alloc['automatic'] else '手动调配'} · {eff_cpus} 线程 / {eff_ram} GB"
         return {
             "ok": True,
             "hardware": hw,
@@ -494,11 +515,12 @@ class VMHostMixin:
     def resources_save(self, automatic: bool = True, cpus: int = 0, memory_gib: int = 0, disk_gib: int = 24) -> dict:
         hw = self._detect_host_hardware()
         is_auto = bool(automatic)
-        cur = self.resources_read().get("allocation") or {}
+        cur, _, _ = self._resource_plan(hw)
         cur_disk = max(16, int(cur.get("disk_gib") or 24))
         req_disk = max(cur_disk, min(512, int(disk_gib or cur_disk)))
         if is_auto:
-            alloc = {"automatic": True, "memory_gib": 0, "cpus": 0}
+            # 自动模式仅调整 CPU 和内存，保留现有磁盘配额，忽略未确认的手动草稿。
+            alloc = {"automatic": True, "memory_gib": 0, "cpus": 0, "disk_gib": cur_disk}
         else:
             c_val = max(1, min(hw["max_manual_cpus"], int(cpus or hw["auto_cpus"])))
             m_val = max(2, min(hw["max_manual_ram_gib"], int(memory_gib or hw["auto_ram_gib"])))
@@ -507,11 +529,9 @@ class VMHostMixin:
         alive, _ = self._is_controller_alive()
         if alive:
             ok_api, api_res = self._call_live_controller_api("/api/resources", payload={"allocation": alloc}, timeout=10.0)
-            if not ok_api:
-                # Fallback to direct private write if VM is idle
-                rp = self._resource_limits_path()
-                _ensure_cage_private_dir(rp.parent)
-                _write_cage_private_json(rp, alloc)
+            if not ok_api or (isinstance(api_res, dict) and api_res.get("ok") is False):
+                # 运行中的控制器可能仍在写入配置，不能绕过它覆盖配置并报告成功。
+                return {"ok": False, "error": "虚拟机未确认配置变更，请稍后重试或停止虚拟机后再保存。"}
         else:
             rp = self._resource_limits_path()
             _ensure_cage_private_dir(rp.parent)
@@ -552,6 +572,13 @@ class VMHostMixin:
     # ---------- 虚拟化支持：给普通人看的说明 + 一键打开
 
     @staticmethod
+    def _missing_vm_runtime(gos: dict) -> bool:
+        """引擎缺少运行文件时也会返回 hostCheckPassed=false。"""
+        detail = str(gos.get("detail") or "").lower()
+        return (gos.get("hostCheckPassed") is False and
+                bool(re.search(r"qemu-system-[\w-]+[^\n]{0,120}(?:not found|no such file)", detail)))
+
+    @staticmethod
     def _virt_firmware_on() -> bool:
         """主板里的虚拟化开关是否打开；读不出来按打开处理。"""
         if not IS_WIN:
@@ -570,11 +597,19 @@ class VMHostMixin:
         """'' 不用处理 / system 可以一键打开 / bios 要进主板设置 / none 这台电脑没办法。"""
         if not gos or gos.get("hostCheckPassed", True):
             return ""
+        if self._missing_vm_runtime(gos):
+            return "none"
         if self._host_unsupported_reason() or not IS_WIN:
             return "none"
         return "system" if self._virt_firmware_on() else "bios"
 
     def _virt_text(self, gos: dict) -> str:
+        if gos.get("probe_error"):
+            return "虚拟化检测未完成，请点“重新检测”。"
+        if self._missing_vm_runtime(gos):
+            return "未找到虚拟机所需的 QEMU 组件。请用完整安装包修复后重新检测。"
+        if "hostCheckPassed" not in gos:
+            return "启动时将检测虚拟化支持。"
         kind = self._virt_fix_kind(gos)
         if not kind:
             return "虚拟化功能已启用。"

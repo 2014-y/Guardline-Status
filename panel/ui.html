@@ -501,7 +501,7 @@ table.tbl{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed
 html[data-ch-780] .tools-left > .tools-login-card{overflow-y:auto}
 html[data-ch-780] .tools-saved-wrap{flex:1 0 124px}
 .tools-pref-scroll{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px}
-.tools-pref-scroll > .wifi-item{min-height:50px;padding:8px 13px;border-radius:9px;flex-shrink:0}
+.tools-pref-scroll > .wifi-item{min-height:50px;padding:8px 13px;border-radius:9px;flex:1 0 auto}
 #pg-conns > .card,#pg-localconns > .card,#pg-devices > .card,#pxBody{flex:1 1 0 !important;min-height:0 !important}
 .even-2x2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
 .kv-list{display:flex;flex-direction:column}
@@ -646,7 +646,7 @@ html[data-ch-780] .tools-saved-wrap{flex:1 0 124px}
 .cf-bento{grid-template-columns:1fr;grid-template-rows:auto;overflow:visible;flex:0 0 auto;height:auto}
 .cf-card{min-height:auto;height:auto;overflow:visible}
 .cf-card > :not(.card-hd){flex:0 0 auto;min-height:auto}
-.dash-grid{grid-template-rows:auto;flex:0 0 auto;min-height:auto;height:auto}
+.dash-grid{grid-template-rows:auto;flex:1 0 auto;min-height:auto;height:auto}
 .dash-grid > .c-6{grid-column:span 12}
 .dash-grid > .c-3{grid-column:span 6}
 .dash-grid > .c-7{grid-column:span 12;height:340px;min-height:340px}
@@ -655,7 +655,7 @@ html[data-ch-780] .tools-saved-wrap{flex:1 0 124px}
 .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 #pg-bridge .kpi-row > .card:first-child{grid-column:1 / -1}
 .two-col,#pg-bridge .two-col,#pg-tools .two-col{grid-template-columns:1fr;flex:0 0 auto;min-height:auto;overflow:visible}
-#pg-bridge .wifi-list{max-height:340px}
+#pg-bridge .two-col{flex:1 0 736px;grid-template-rows:minmax(260px,1fr) minmax(464px,1.4fr)}
 #pg-overview.active,#pg-traffic.active,#pg-tools.active,#pg-bridge.active{overflow-y:auto}
 #pg-tools .two-col{height:auto;grid-template-rows:auto}
 #pg-tools .two-col > .card,.tools-left{height:auto;overflow:visible}
@@ -763,9 +763,9 @@ input.inp.tf-dt{height:30px;padding:0 10px;border-radius:7px;font-size:12px;widt
 .tf-ratio-mini{flex:1;min-width:48px;height:6px;border-radius:99px;background:var(--inset);overflow:hidden;display:flex;gap:1.5px}
 .tf-ratio-mini i.p{height:100%;background:var(--tf-proxy);border-radius:99px}
 .tf-ratio-mini i.d{height:100%;background:var(--tf-direct);border-radius:99px}
-@container main (max-width:980px){.tf-main-split{grid-template-columns:1fr;grid-template-rows:auto;flex:0 0 auto;min-height:auto}
+@container main (max-width:980px){.tf-main-split{grid-template-columns:1fr;grid-template-rows:minmax(280px,3fr) minmax(380px,4fr);flex:1 0 672px}
 .tf-chart-card{min-height:280px;height:auto}
-.tf-tbl-card{height:380px}
+.tf-tbl-card{height:auto}
 }
 #dlgPrivacyConsent{z-index:9999;background:rgba(8,8,11,0.84);backdrop-filter:blur(8px)}
 .modal.priv-modal{width:610px;max-width:calc(100% - 36px);max-height:calc(100% - 36px);gap:12px}
@@ -954,6 +954,8 @@ html[data-ch-680] .cp-bento-grid{height:auto;grid-template-rows:auto 50px auto m
 @container main (max-width:1080px){.ab-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container main (max-width:960px){.ab-mod-grid,.ab-safe-grid,.ab-bottom-grid{grid-template-columns:1fr;height:auto}
+.ab-bottom-grid{flex:1 0 auto;grid-template-rows:repeat(2,minmax(390px,1fr))}
+.ab-bottom-grid > .card{height:auto}
 .ab-eng-pills{grid-template-columns:1fr}
 }
 @container main (max-width:680px){.ab-pillars{grid-template-columns:1fr}
@@ -1036,7 +1038,7 @@ html[data-ch-700] .rm-app-card{height:auto}
 .rm-steps{grid-template-columns:1fr;max-height:none}
 }
 #pg-remote{overflow-y:auto}
-#pg-remote .rm-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;flex:none;align-items:stretch;gap:12px}
+#pg-remote .rm-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;flex:1.5 0 auto;align-items:stretch;gap:12px}
 #pg-remote .rm-app-card{height:auto;padding:16px 16px 14px;gap:12px;justify-content:flex-start}
 #pg-remote .rm-app-logo{width:42px;height:42px;border-radius:8px}
 #pg-remote .rm-app-head{align-items:center;gap:8px}
@@ -1046,17 +1048,17 @@ html[data-ch-700] .rm-app-card{height:auto}
 #pg-remote .rm-app-vendor{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg-remote .rm-badges{flex:none;flex-direction:column;align-items:flex-end;gap:4px}
 #pg-remote .rm-badges .pill{white-space:nowrap}
-#pg-remote .rm-steps{flex:none;min-height:0;gap:6px;grid-template-columns:1fr;grid-template-rows:none}
+#pg-remote .rm-steps{flex:1 0 auto;min-height:0;gap:6px;grid-template-columns:1fr;grid-template-rows:none}
 #pg-remote .rm-step{flex-direction:row;align-items:center;justify-content:flex-start;padding:7px 11px;gap:9px;border-radius:8px}
 #pg-remote .rm-step-num{flex:none;font-size:12px}
 #pg-remote .rm-step-t{flex:none;font-size:13px}
 #pg-remote .rm-step-d{flex:1 1 auto;min-width:0;text-align:right;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
-#pg-remote .rm-meta-box{flex:none;min-height:0;gap:6px}
-#pg-remote .rm-meta-row{flex:none;padding:8px 12px;font-size:13px;border-radius:8px}
+#pg-remote .rm-meta-box{flex:1 0 auto;min-height:0;gap:6px}
+#pg-remote .rm-meta-row{flex:1 0 auto;padding:8px 12px;font-size:13px;border-radius:8px}
 #pg-remote .rm-actions{margin-top:auto}
 #pg-remote .rm-cta-main,#pg-remote .rm-cta-sub{height:36px}
 #pg-remote .rm-tips-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;flex:1 1 auto;gap:10px 12px}
-#pg-remote .rm-tip-card{justify-content:flex-start;padding:13px 15px;gap:6px}
+#pg-remote .rm-tip-card{justify-content:center;padding:13px 15px;gap:6px}
 #pg-remote .rm-tip-hd{font-size:14px}
 #pg-remote .rm-tip-d{font-size:13px;line-height:1.6;color:var(--text-2)}
 .rm-app-card.uuremote .rm-app-glow{background:#10b981}
@@ -1490,12 +1492,16 @@ button.card.ab-mod-card:hover{border-color:var(--border-strong);background:var(-
 .ab-mod-tx .ab-mod-desc{font-size:12px;line-height:1.6;color:var(--text-2);margin:0}
 .ab-mod-go{width:16px;height:16px;margin-top:2px;flex-shrink:0;stroke:var(--text-3);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ab-mod-card:hover .ab-mod-go{stroke:var(--primary)}
-.ab-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.ab-col{min-width:0;display:flex;flex-direction:column}
-.ab-col > .ab-list + .ab-list{margin-top:12px}
-.card.ab-list{display:block;padding:6px 8px 8px}
-.ab-list-t{height:34px;line-height:34px;padding:0 10px;font-size:13px;font-weight:600;color:var(--text)}
-.ab-li{width:100%;height:54px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;color:var(--text);transition:background 0.15s}
+.ab-cols{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ab-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+/* 两列各有七项，按各组的条目数分配余高，短窗口保留最小点击区域。 */
+.card.ab-list{flex:1 0 auto;padding:6px 8px 8px}
+.ab-col:first-child > .ab-list:first-child{flex-grow:5}
+.ab-col:first-child > .ab-list:last-child{flex-grow:2}
+.ab-col:last-child > .ab-list:first-child{flex-grow:4}
+.ab-col:last-child > .ab-list:last-child{flex-grow:3}
+.ab-list-t{flex:none;height:34px;line-height:34px;padding:0 10px;font-size:13px;font-weight:600;color:var(--text)}
+.ab-li{width:100%;flex:1 0 54px;min-height:54px;display:flex;align-items:center;padding:0 10px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;color:var(--text);transition:background 0.15s}
 .ab-li:hover{background:var(--block)}
 .ab-li .ab-mod-ico{width:34px;height:34px;flex-shrink:0;margin:0 12px 0 0;display:flex;align-items:center;justify-content:center;color:var(--primary)}
 .ab-li .ab-mod-ico svg{display:block;width:18px;height:18px}
@@ -1504,8 +1510,8 @@ button.card.ab-mod-card:hover{border-color:var(--border-strong);background:var(-
 .ab-li-tx > span{margin-top:2px;font-size:12px;line-height:17px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-li .ab-mod-go{margin:0 0 0 10px}
 .ab-li:hover .ab-mod-go{stroke:var(--primary)}
-.ab-news{padding:4px 18px}
-.ab-news-row{display:flex;gap:20px;padding:15px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.65;color:var(--text-2)}
+.ab-news{flex:1 0 auto;padding:4px 18px}
+.ab-news-row{flex:1 0 auto;display:flex;align-items:center;gap:20px;padding:15px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.65;color:var(--text-2)}
 .ab-news-row:first-child{border-top:0}
 .ab-news-row b{width:128px;flex-shrink:0;font-weight:600;color:var(--text)}
 @container main (max-width:860px){.ab-mod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1720,10 +1726,73 @@ button.card.ab-mod-card:hover{border-color:var(--border-strong);background:var(-
 .vm-qr > b{font-size:14px;color:var(--text)}
 .vm-qr > div:last-child{display:flex;gap:8px;margin:4px 0 8px}
 .cage-viewport.plain{border:0;background:transparent;border-radius:0}
-.cage-viewport.plain .cage-stage{padding:0 3px 0 0;margin-right:-10px;overflow-y:scroll}
+.cage-viewport.plain .cage-stage{padding:0;overflow-y:auto;overflow-x:hidden}
+.cage-stage .vm-v,.cage-stage .vm-msg,#cageResProxyTxt{white-space:normal;overflow-wrap:anywhere}
+.cage-stage .vm-hd{height:auto;min-height:28px;flex-wrap:wrap;row-gap:6px}
+.vm-row.pending .vm-v{color:var(--text-2)}
+#dlgCageResources .modal{overflow:hidden}
+#cageResBody{min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain}
+#cageResBody>*{flex:none}
+#cageResManualBox input:read-only{color:var(--text-2);background:var(--block)}
+#cageResManualBox input:invalid{border-color:var(--err)}
+#cageResManualBox label{font-variant-numeric:tabular-nums}
+#cageResLimitHint{line-height:1.55;min-height:1.55em}
+@container main (max-width:960px){
+  .cage-stage .tips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cage-stage .vm-row{gap:8px}
+  .cage-stage .vm-hero{padding:14px;gap:12px}
+  .cage-stage .vm-start{min-width:110px;padding:0 14px}
+}
+html[data-ch-820] #cageWelcomeStage{gap:8px}
+html[data-ch-820] #cageWelcomeStage .vm-row{min-height:34px}
+html[data-ch-820] #cageWelcomeStage .vm-hero{padding:12px 16px}
+html[data-ch-820] #cageWelcomeStage .vm-box{padding:10px 13px 5px}
+html[data-ch-820] #cageWelcomeStage .tip,html[data-ch-820] #cageWelcomeStage .step{padding:9px 12px}
 .cage-tabs{flex-wrap:nowrap}
 .cage-tabs .tab-pill:disabled{opacity:0.45;cursor:default}
 body.cage-fullscreen .cage-tabs .tab-pill{height:26px;padding:0 10px}
+#cageFsBridgePill{max-width:155px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cage-topbar .cage-tabs{flex-wrap:wrap}
+.cage-topbar > div:last-child{margin-left:auto;flex-wrap:wrap}
+.cage-stage .vm-set > div:first-child span{white-space:normal;overflow-wrap:anywhere}
+@container main (max-width:1360px){
+  body.cage-fullscreen .cage-tabs{gap:2px}
+  body.cage-fullscreen .cage-tabs .tab-pill{padding:0 5px}
+  body.cage-fullscreen .win-ctrls .win-btn{width:28px}
+  body.cage-fullscreen .cage-fs-bar{gap:4px}
+  #cageFsBridgePill{display:none}
+}
+@container main (max-width:1060px){
+  body.cage-fullscreen .winbar{flex-wrap:wrap;height:auto;min-height:36px;row-gap:3px}
+  body.cage-fullscreen .win-ctrls{height:30px}
+  body.cage-fullscreen .cage-fs-bar{display:contents}
+  body.cage-fullscreen .cage-tabs{flex:0 0 100%;order:2;flex-wrap:wrap}
+  .cage-topbar .cage-tabs{gap:2px}
+  .cage-topbar .cage-tabs .tab-pill{padding:0 7px}
+  .cage-topbar .btn.sm{padding:0 8px}
+  .cage-topbar #vmFpsPill{display:none!important}
+}
+@container main (max-width:900px){
+  .cage-topbar .cage-tabs .tab-pill{padding:0 4px}
+  .cage-topbar #cageRunPill.green{display:none}
+  .cage-topbar > div:last-child{gap:5px!important}
+  html[data-ch-820] #cageWelcomeStage .vm-hero-m p{display:none}
+  html[data-ch-820] #cageWelcomeStage .vm-row{min-height:32px}
+}
+@container main (min-width:780px) and (max-width:1000px){
+  #cageHomeStage .vm-apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #cageHomeStage .vm-go{padding:10px;gap:8px;align-items:center}
+  #cageHomeStage .vm-go .ab-mod-go{display:none}
+  #cageHomeStage .vm-go .ab-mod-ico{width:28px;height:28px}
+  #cageHomeStage .vm-go .ab-mod-desc{line-height:1.4}
+  #cageWelcomeStage .tips{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #cageWelcomeStage .tip > svg{display:none}
+}
+html[data-ch-820] .cage-stage .vm-set{min-height:48px}
+html[data-ch-820] #cageHomeStage{gap:8px}
+html[data-ch-820] #cageWelcomeStage .step{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-content:center;align-items:center}
+html[data-ch-820] #cageWelcomeStage .step i{margin:0}
+html[data-ch-820] #cageWelcomeStage .step span{grid-column:1/-1}
 .nav-item[data-page="config"],.ab-li[data-ico="config"]{--t1:#5aa9ff;--t2:#1f66e8}
 .nav-item[data-page="overview"],.ab-li[data-ico="overview"]{--t1:#52c6ff;--t2:#1b86e2}
 .nav-item[data-page="bridge"],.ab-li[data-ico="bridge"]{--t1:#3fcff2;--t2:#0a8bcd}
@@ -1945,8 +2014,9 @@ html[data-wk-old] #pg-isolation #ccb-pane-browser .two-col{flex:0 0 auto}
 #pg-overview table.tbl,#pg-local table.tbl{min-width:0}
 #pg-overview .tbl th,#pg-overview .tbl td,#pg-local .tbl th,#pg-local .tbl td{padding-left:6px;padding-right:6px}
 }
-@container main (max-width:960px){#pg-coreproxy .cp-bento-grid{flex:0 0 auto;min-height:max-content;overflow:visible}
-#pg-coreproxy .cp-bento-grid > .cp-nodes-bento.c-12{height:380px;min-height:380px;contain:layout paint style}
+@container main (max-width:960px){#pg-coreproxy .cp-bento-grid{flex:1 0 auto;min-height:max-content;overflow:visible}
+#pg-coreproxy .cp-bento-grid > .cp-nodes-bento.c-12{height:auto;min-height:380px;contain:layout paint style}
+#pg-config .cf-bento{grid-template-rows:auto;grid-auto-rows:auto}
 #ccb-pane-aiview,#ccb-pane-inspect{overflow-y:auto}
 #ccb-pane-aiview > *,#ccb-pane-inspect > *{flex-shrink:0}
 #ccb-pane-aiview > .ccb-aiv-matrix{flex:1 0 auto;min-height:max-content;grid-template-rows:repeat(2,minmax(max-content,1fr));overflow:visible}
@@ -1956,7 +2026,7 @@ html[data-wk-old] #pg-isolation #ccb-pane-browser .two-col{flex:0 0 auto}
 #ccb-pane-identities{overflow-y:auto}
 #ccb-pane-browser > .card:first-child > div:first-child{flex:1 1 100% !important}
 #ccb-pane-identities > .card{flex-shrink:0}
-#pg-isolation #ccb-pane-identities .two-col{flex:0 0 auto;grid-template-rows:auto;overflow:visible}
+#pg-isolation #ccb-pane-identities .two-col{flex:1 0 auto;grid-template-rows:auto;overflow:visible}
 #pg-isolation #ccb-pane-identities .two-col > .card{height:auto;min-height:190px}
 }
 html{--g1:47,124,246;--g2:34,190,240;--g3:104,92,255;--gt:176,204,255}
@@ -1992,7 +2062,7 @@ html[data-theme="light"] .modal{box-shadow:inset 1px 1px 0 #ffffff,0 30px 80px r
 .ge-t{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 22px);mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 22px)}
 .ge-b{-webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,0),#000 34px);mask-image:linear-gradient(0deg,rgba(0,0,0,0),#000 34px)}
 .ge-t.ge-b{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 22px,#000 calc(100% - 34px),rgba(0,0,0,0));mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 22px,#000 calc(100% - 34px),rgba(0,0,0,0))}
-#pg-local.active,#pg-about.active{overflow-y:auto}
+#pg-overview.active,#pg-local.active,#pg-about.active{overflow-y:auto}
 html[data-theme]{--nav-on:linear-gradient(180deg,rgba(var(--g1),0.5),rgba(var(--g1),0.24));--nav-rim:inset 1px 1px 0 rgba(255,255,255,0.38),inset -1px -1px 0 rgba(255,255,255,0.14),inset 0 6px 10px -6px rgba(255,255,255,0.3),0 6px 18px rgba(var(--g1),0.26)}
 html[data-theme="light"]{--nav-on:linear-gradient(180deg,rgba(255,255,255,0.92),rgba(var(--g1),0.16));--nav-rim:inset 1px 1px 0 #ffffff,inset -1px -1px 0 rgba(255,255,255,0.7),0 4px 14px rgba(var(--g1),0.2),0 1px 2px rgba(28,52,96,0.1)}
 .sidebar{width:230px;height:auto;margin:10px 0 10px 10px;padding:4px 10px 10px;border-radius:24px;border:1px solid var(--gl-line);background-color:var(--gl-card);background-image:var(--gl-ref),var(--gl-sheen);background-size:var(--lw,100%) var(--lh,100%),auto,auto;background-position:var(--lx,0) var(--ly,0),0 0,0 0;background-repeat:no-repeat;box-shadow:var(--gl-rim)}
@@ -2012,7 +2082,8 @@ html[data-theme] .nav-item.active::before{background:var(--nav-on);box-shadow:va
 .nav-list{margin:0 -10px;padding:0 10px 10px}
 .nav-sec{padding-top:12px}
 .main{margin-bottom:0}
-.main .page{padding-bottom:11px !important}
+/* 主区下沿与侧栏 10px 外边距对齐，扣除主区自身的边框。 */
+.main .page{padding-bottom:9px !important}
 .app-shell{position:relative}
 /* 启动页：窗口较高时各卡片一起撑到底边，不在下面留一截空白；窗口较矮时照常滚动 */
 #cageWelcomeStage > .vm-hero{flex:1 0 auto}
@@ -2034,6 +2105,10 @@ html[data-theme] .nav-item.active::before{background:var(--nav-on);box-shadow:va
 #cageHomeStage .vm-box > .vm-hd{flex:none}
 #cageHomeStage .vm-box > .vm-hd + div:not([id]){flex:1 0 auto;display:flex;flex-direction:column}
 #cageHomeStage .vm-box > .vm-hd + div:not([id]) > .vm-row{flex:1 0 auto}
+#cageAccStage > .vm-box,#vmAccounts,#cageSetStage .vm-box,#vmSub .vm-box{display:flex;flex-direction:column}
+#cageAccStage > .vm-box,#vmAccounts,#vmAccounts > .vm-none,#cageSetStage > .vm-two,#cageSetStage .vm-set,
+#vmSub,#vmSub > .vm-two,#vmSub > .vm-box,#vmSub .vm-none,#vmSub .vm-row{flex:1 0 auto}
+#cageSetStage > .vm-two + div,#vmSub .vm-hd,#vmSub .vm-item{flex:none}
 /* Mac：旧版系统的网页内核会把“自动撑高的网格”误算成整页高度。只有新内核才撑高，其余保持卡片原高，把多余空间分到间距里 */
 @supports not (text-wrap:pretty){
 html[data-mac] #cageWelcomeStage,html[data-mac] #cageHomeStage{justify-content:space-between}
@@ -2137,7 +2212,9 @@ html[data-theme] .tips > .tip > svg{margin-top:0}
 .rp-top-m span{font-size:13px;color:var(--text-2);line-height:1.5}
 .rp-top-a,.rp-hd-a{display:flex;gap:8px;flex:none}
 .rp-grid{flex:1;min-height:0;display:grid;grid-template-columns:252px minmax(0,1fr);gap:12px}
-.rp-menu{padding:8px;overflow-y:auto;display:block}
+.rp-menu{padding:8px;overflow-y:auto;display:flex;flex-direction:column}
+.rp-menu .rp-sec{flex:none}
+.rp-menu .rp-it{flex:1 0 40px;max-height:64px}
 .rp-sec{font-size:12px;font-weight:500;color:var(--text-3);padding:10px 10px 5px}
 .rp-sec:first-child{padding-top:5px}
 .rp-sec.hot{color:var(--err)}
@@ -2224,6 +2301,53 @@ html[data-wk-nogap] #pg-wlan .wl-simple-grid > .card > .card-hd,html[data-wk-nog
 html[data-mac] .main .tbl th{background:rgba(11,11,13,0.97);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.97)}
 .nav-ico[data-pg="repair"],.nav-sort-row[data-navid="repair"],.nav-item[data-page="repair"],.ab-li[data-ico="repair"]{--t1:var(--k4a);--t2:var(--k4b)}
+.cn-panel{gap:12px}
+.cn-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:2px 0 13px;border-bottom:1px solid var(--gl-line)}
+.cn-stats > div{display:flex;align-items:center;gap:12px;padding-left:clamp(12px,2vw,36px);border-left:1px solid var(--gl-line);color:var(--text-2);font-size:12px}
+.cn-stats > div:first-child{border:0;padding-left:4px}
+.cn-symbol{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--primary-soft);color:var(--primary)}
+.cn-symbol svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.cn-stats > div:nth-child(2) .cn-symbol{background:var(--tag-violet-bg);color:var(--tag-violet)}
+.cn-stats > div:nth-child(3) .cn-symbol{background:var(--ok-container);color:var(--on-ok)}
+.cn-stats > div:nth-child(4) .cn-symbol{background:var(--tag-cyan-bg);color:var(--tag-cyan)}
+.cn-stats b{display:block;font-size:21px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600;line-height:1.3}
+.cn-stats small{font-size:12px;font-weight:500;color:var(--text-2);margin-left:5px}
+.cn-controls,.cn-foot,.cn-live{display:flex;align-items:center;gap:10px;flex:none}
+.cn-controls .sel{width:16%;max-width:210px;min-width:0}
+.cn-controls .inp{flex:1;min-width:0}
+.cn-controls .scope-seg button{height:26px;padding:0 14px}
+.cn-live{cursor:pointer;gap:6px;font-size:13px;color:var(--text-2)}
+.cn-live input{accent-color:var(--primary);width:14px;height:14px}
+.cn-foot{font-size:12px;color:var(--text-3);padding-top:9px;border-top:1px solid var(--gl-line)}
+#cnSummary{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cnState{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--text-2)}
+#cnState::before,.cn-via::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--ok)}
+#cnState.paused::before{background:var(--warn)}
+#btnFlushConns{margin-left:auto}
+#cnReset[hidden]{display:none}
+#cnList td{height:50px;padding:8px 11px}
+#cnList .cn-name,#cnList .src-cell,.cn-via{display:flex;gap:8px;align-items:center}
+#cnList .cn-name{font-weight:550;color:var(--text)}
+#cnList .cn-name span,#cnList .src-cell span:last-child,.cn-via span{overflow:hidden;text-overflow:ellipsis}
+.cn-via::before{background:var(--primary)}
+.cn-via.direct::before{background:var(--ok)}
+.cn-via.blocked::before{background:var(--err)}
+#cnList .cn-quiet{color:var(--text-3)}
+#cnList .cn-expand{display:inline-flex;gap:7px;align-items:center;justify-content:flex-end;font:inherit;background:none;border:0;color:var(--primary);cursor:pointer;padding:4px 0}
+.cn-expand svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+#cnList .cn-open td{background:var(--primary-soft)}
+#cnList .cn-open .cn-expand svg{transform:rotate(90deg)}
+#cnList .cn-child td{background:var(--block);height:40px;font-size:12px}
+#cnList .cn-child:hover td{background:var(--block-hover)}
+#cnList .cn-child td:first-child{padding-left:26px}
+#cnList .empty{height:160px;white-space:normal}
+@container main (max-width:1000px){
+.cn-controls,.cn-stats > div{gap:7px}
+.cn-controls .sel{width:15%}
+.cn-controls .scope-seg button{padding:0 9px}
+#cnList th,#cnList td{padding-left:7px;padding-right:7px}
+.cn-stats b{font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -3124,35 +3248,35 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 </div>
 </section>
 <section class="page" id="pg-conns">
-<div class="card" style="flex:1">
-<div class="toolbar" style="margin-bottom:10px">
-<div style="display:flex;align-items:center;gap:10px">
-<span class="pill primary num" id="cnSummary">0 条活跃连接</span>
-<span style="font-size:12px;color:var(--text-3)" class="num" id="cnSpeedTxt"></span>
+<div class="card cn-panel">
+<div class="cn-stats">
+<div><span class="cn-symbol"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="15" height="12" rx="2"/><path d="M10 16v4m-4 0h7"/><rect x="15" y="9" width="7" height="12" rx="1.5"/></svg></span><div><span id="cnDevLabel">连接设备</span><b id="cnDevices">—</b></div></div>
+<div><span class="cn-symbol"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></span><div><span>当前连接</span><b id="cnTotal">—</b></div></div>
+<div><span class="cn-symbol"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><div><span>总下载速度</span><b id="cnDown">—</b></div></div>
+<div><span class="cn-symbol"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><div><span>总上传速度</span><b id="cnUp">—</b></div></div>
 </div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-<select class="sel" id="cnDevSel"><option value="all">全部来源设备</option></select>
-<select class="sel" id="cnNodeSel"><option value="all">全部出口节点</option></select>
-<input class="inp" id="cnSearch" placeholder="过滤域名 / IP / 规则..." style="width:195px">
-<button class="btn" id="btnPauseConn">暂停刷新</button>
-<button class="btn danger" id="btnFlushConns" type="button" title="断开全部连接，应用将自动重新建立">清空连接</button>
+<div class="cn-controls">
+<div class="scope-seg" role="group" aria-label="连接显示方式">
+<button type="button" id="cnModeSimple" class="active" aria-pressed="true">简洁</button>
+<button type="button" id="cnModeRaw" aria-pressed="false">逐条</button>
 </div>
+<input class="inp" type="search" id="cnSearch" aria-label="搜索网站、设备、IP 或规则" placeholder="搜索网站、设备或 IP">
+<select class="sel" id="cnDevSel" aria-label="来源设备"><option value="all">全部设备</option></select>
+<select class="sel" id="cnNodeSel" aria-label="上网线路"><option value="all">全部线路</option></select>
+<label class="cn-live"><input id="cnBusy" type="checkbox">只看有流量</label>
+<button class="btn" type="button" id="btnPauseConn">暂停刷新</button>
 </div>
-<div class="tbl-wrap">
-<table class="tbl">
-<thead>
-<tr>
-<th style="width:15%">来源</th>
-<th style="width:27%">目标</th>
-<th style="width:16%">规则</th>
-<th style="width:15%">出口</th>
-<th class="r" style="width:9%">下载速率</th>
-<th class="r" style="width:9%">上传速率</th>
-<th class="r" style="width:9%">时长</th>
-</tr>
-</thead>
+<div class="tbl-wrap" id="cnList">
+<table class="tbl" aria-label="当前网络连接">
+<thead id="cnHead"></thead>
 <tbody id="cnTbody"></tbody>
 </table>
+</div>
+<div class="cn-foot">
+<span id="cnState">实时更新</span>
+<span id="cnSummary"></span>
+<button class="btn sm" type="button" id="cnReset" hidden>重置筛选</button>
+<button class="btn sm danger" id="btnFlushConns" type="button" title="断开所有设备的连接，包括未显示的连接">断开全部连接</button>
 </div>
 </div>
 </section>
@@ -5305,8 +5429,8 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <div class="vm-hero" id="vmHero">
 <div class="vm-logo" aria-hidden="true"></div>
 <div class="vm-hero-m">
-<b id="cageHeroTitle">安全的 Claude 工作台</b>
-<p id="cageHeroDesc">与本机系统隔离的运行环境，预装 Claude、浏览器与开发工具。</p>
+<b id="cageHeroTitle">Claude 独立工作台</b>
+<p id="cageHeroDesc">在独立环境中使用 Claude、浏览器和开发工具。</p>
 <div class="vm-msg" id="cageStageMsg">正在检测本机配置…</div>
 </div>
 <button class="btn primary vm-start" type="button" id="btnCageHeroStart" onclick="cageRequestStart()"><span id="txtCageHeroStart">启动</span></button>
@@ -5317,7 +5441,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <div id="vmFit"><div class="vm-row" id="vf_virt"><span class="vm-k"><svg class="ic" data-c="4" viewBox="0 0 24 24"><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4-4.9-2-8.4-5.4-8.4-10.4V5.1z" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4z" fill="currentColor" stroke="none"/></svg>虚拟化支持</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="vf_ram"><span class="vm-k"><svg class="ic" data-c="6" viewBox="0 0 24 24"><path d="M6.5 16v4M10.2 16v4M13.8 16v4M17.5 16v4" stroke-width="2.2" opacity=".55"/><path d="M4.7 5.4h14.6a2.6 2.6 0 0 1 2.6 2.6v6.4a2.6 2.6 0 0 1-2.6 2.6H4.7a2.6 2.6 0 0 1-2.6-2.6V8a2.6 2.6 0 0 1 2.6-2.6zM6.3 9v4.4h2.4V9zm4.5 0v4.4h2.4V9zm4.5 0v4.4h2.4V9z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg>内存</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="vf_free"><span class="vm-k"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M12 3.2a9.8 9.8 0 0 1 8.2 15.1 2 2 0 0 1-1.7.9h-13a2 2 0 0 1-1.7-.9A9.8 9.8 0 0 1 12 3.2z" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 14.3l4-5.3" stroke-width="2.5"/><circle cx="12" cy="14.5" r="2.2" fill="currentColor" stroke="none"/></svg>可用内存</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="vf_cpu"><span class="vm-k"><svg class="ic" data-c="6" viewBox="0 0 24 24"><path d="M8.5 2.4v19.2M15.5 2.4v19.2M2.4 8.5h19.2M2.4 15.5h19.2" stroke-width="2" opacity=".5"/><rect x="5" y="5" width="14" height="14" rx="3.2" fill="currentColor" stroke="none"/></svg>处理器</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="vf_disk"><span class="vm-k"><svg class="ic" data-c="n" viewBox="0 0 24 24"><path d="M5.8 4h12.4a3 3 0 0 1 2.9 2.2l1.1 5.3H1.8l1.1-5.3A3 3 0 0 1 5.8 4z" fill="currentColor" stroke="none" opacity=".5"/><path d="M1.8 11h20.4v6a3 3 0 0 1-3 3H4.8a3 3 0 0 1-3-3zm15.5 3.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg>硬盘空间</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="vf_hz"><span class="vm-k"><svg class="ic" data-c="0" viewBox="0 0 24 24"><rect x="2.4" y="3.4" width="19.2" height="13.8" rx="3" fill="currentColor" stroke="none" opacity=".42"/><rect x="5.2" y="6.2" width="13.6" height="8.2" rx="1.5" fill="currentColor" stroke="none"/><path d="M12 17v3.6M8 20.8h8" stroke-width="2.1"/></svg>屏幕刷新率</span><span class="vm-v">检测中…</span></div></div>
 </div>
 <div class="vm-box">
-<div class="vm-hd"><svg class="ic" data-c="7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M13.5 4.3L6.9 13h4.2l-1 6.7 6.9-9.2h-4.3z" fill="currentColor" stroke="none"/></svg><b>自动配置</b><button class="btn sm" type="button" onclick="cageOpenResourcesModal()">调整配置</button></div>
+<div class="vm-hd"><svg class="ic" data-c="7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M13.5 4.3L6.9 13h4.2l-1 6.7 6.9-9.2h-4.3z" fill="currentColor" stroke="none"/></svg><b id="cagePlanTitle">自动配置</b><button class="btn sm" type="button" onclick="cageOpenResourcesModal()">调整配置</button></div>
 <div><div class="vm-row" id="va_res"><span class="vm-k"><svg class="ic" data-c="6" viewBox="0 0 24 24"><path d="M8.5 2.4v19.2M15.5 2.4v19.2M2.4 8.5h19.2M2.4 15.5h19.2" stroke-width="2" opacity=".5"/><rect x="5" y="5" width="14" height="14" rx="3.2" fill="currentColor" stroke="none"/></svg>资源分配</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="va_fps"><span class="vm-k"><svg class="ic" data-c="1" viewBox="0 0 24 24"><rect x="2.4" y="3.4" width="19.2" height="13.8" rx="3" fill="currentColor" stroke="none" opacity=".42"/><path d="M6 11.4l2.8-3.2 3 4 2.6-3.2 3.6 3" stroke-width="2.1"/><path d="M8 20.8h8" stroke-width="2.1"/></svg>画面帧率</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="va_net"><span class="vm-k"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg>代理模式</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="va_br"><span class="vm-k"><svg class="ic" data-c="5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M3 12h18M12 2.8c-5 5.4-5 13 0 18.4M12 2.8c5 5.4 5 13 0 18.4" stroke-width="1.8"/></svg>内置浏览器</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="va_reg"><span class="vm-k"><svg class="ic" data-c="6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 6.8V12l3.6 2.3" stroke-width="2.4"/></svg>地区与时区</span><span class="vm-v">检测中…</span></div><div class="vm-row" id="va_ui"><span class="vm-k"><svg class="ic" data-c="7" viewBox="0 0 24 24"><path d="M12 2.3a9.7 9.7 0 0 0 0 19.4c1.7 0 2.5-1.2 2-2.5-.6-1.6.4-2.8 2-2.8h2.2c2.1 0 3.5-1.5 3.5-3.9 0-5.7-4.4-10.2-9.7-10.2z" fill="currentColor" stroke="none" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="7.3" cy="12" r="1.7"/><circle cx="9.9" cy="7.4" r="1.7"/><circle cx="15.2" cy="7.7" r="1.7"/></g></svg>界面颜色</span><span class="vm-v">检测中…</span></div></div>
 </div>
 </div>
@@ -5328,7 +5452,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 </div>
 <div>
 <div class="tips-hd">常见问题</div>
-<div class="tips"><div class="tip"><svg class="ic" data-c="r" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 6v5.6M8.7 8.7a5 5 0 1 0 6.6 0" stroke-width="2.3"/></svg><div><b>是否自动启动</b><span>否，仅在手动启动后运行。</span></div></div><div class="tip"><svg class="ic" data-c="4" viewBox="0 0 24 24"><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4-4.9-2-8.4-5.4-8.4-10.4V5.1z" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4z" fill="currentColor" stroke="none"/></svg><div><b>是否影响本机系统</b><span>否，仅可访问已共享的文件夹。</span></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg><div><b>提示“外网已关闭”</b><span>在“更多”中点“重新连接网络”，约十余秒恢复。</span></div></div><div class="tip"><svg class="ic" data-c="1" viewBox="0 0 24 24"><path d="M2.4 7a3 3 0 0 1 3-3h3.7a3 3 0 0 1 2.2 1l1.1 1.2h6.2a3 3 0 0 1 3 3V12H2.4z" fill="currentColor" stroke="none" opacity=".5"/><path d="M2.4 9.8h19.2v7.4a3 3 0 0 1-3 3H5.4a3 3 0 0 1-3-3z" fill="currentColor" stroke="none"/></svg><div><b>停止后数据是否保留</b><span>全部保留，下次启动可继续使用。</span></div></div></div>
+<div class="tips"><div class="tip"><svg class="ic" data-c="r" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 6v5.6M8.7 8.7a5 5 0 1 0 6.6 0" stroke-width="2.3"/></svg><div><b>是否自动启动</b><span>否，仅在手动启动后运行。</span></div></div><div class="tip"><svg class="ic" data-c="4" viewBox="0 0 24 24"><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4-4.9-2-8.4-5.4-8.4-10.4V5.1z" fill="currentColor" stroke="none" opacity=".42"/><path d="M12 2l8.4 3.1v6.7c0 5-3.5 8.4-8.4 10.4z" fill="currentColor" stroke="none"/></svg><div><b>是否影响本机系统</b><span>否，仅可访问已共享的文件夹。</span></div></div><div class="tip"><svg class="ic" data-c="2" viewBox="0 0 24 24"><path d="M2.2 9.3a14 14 0 0 1 19.6 0" stroke-width="2.3" opacity=".45"/><path d="M5.6 13a9 9 0 0 1 12.8 0" stroke-width="2.3" opacity=".78"/><circle cx="12" cy="17.6" r="2.5" fill="currentColor" stroke="none"/></svg><div><b>提示“外网已关闭”</b><span>在“更多”中点“重新连接网络”。</span></div></div><div class="tip"><svg class="ic" data-c="1" viewBox="0 0 24 24"><path d="M2.4 7a3 3 0 0 1 3-3h3.7a3 3 0 0 1 2.2 1l1.1 1.2h6.2a3 3 0 0 1 3 3V12H2.4z" fill="currentColor" stroke="none" opacity=".5"/><path d="M2.4 9.8h19.2v7.4a3 3 0 0 1-3 3H5.4a3 3 0 0 1-3-3z" fill="currentColor" stroke="none"/></svg><div><b>停止后数据是否保留</b><span>全部保留，下次启动可继续使用。</span></div></div></div>
 </div>
 </div>
 </div>
@@ -5989,45 +6113,43 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <div class="modal" style="width:min(580px,calc(100% - 36px));gap:10px;padding:18px 22px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-<h3 style="margin:0"><svg class="ic" data-c="6" viewBox="0 0 24 24"><path d="M8.5 2.4v19.2M15.5 2.4v19.2M2.4 8.5h19.2M2.4 15.5h19.2" stroke-width="2" opacity=".5"/><rect x="5" y="5" width="14" height="14" rx="3.2" fill="currentColor" stroke="none"/></svg>Guardline 虚拟机资源与网络设置</h3>
+<h3 style="margin:0"><svg class="ic" data-c="6" viewBox="0 0 24 24"><path d="M8.5 2.4v19.2M15.5 2.4v19.2M2.4 8.5h19.2M2.4 15.5h19.2" stroke-width="2" opacity=".5"/><rect x="5" y="5" width="14" height="14" rx="3.2" fill="currentColor" stroke="none"/></svg>调整虚拟机配置</h3>
 <span class="pill xs primary-soft" id="cageResHostPill">本机硬件检测中…</span>
 </div>
 <button class="ico-btn" type="button" onclick="showModal('dlgCageResources', false)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div style="font-size:12px;color:var(--text-3);line-height:1.5">
-默认按本机硬件自动分配，如需更高性能可手动调整。
-</div>
+<div id="cageResBody">
 <div class="vgeo-mode-grid" id="cageResModeGrid">
 <button type="button" class="vgeo-mode-card active" data-crmode="auto" onclick="cageSelectResMode(true)">
-<div class="vgeo-mode-t"><span>按本机硬件自动适配</span><span class="pill xs green">推荐</span></div>
-<div class="vgeo-mode-d">根据本机硬件自动分配资源</div>
+<div class="vgeo-mode-t"><span>自动分配</span><span class="pill xs green">推荐</span></div>
+<div class="vgeo-mode-d">按本机配置分配处理器和内存</div>
 </button>
 <button type="button" class="vgeo-mode-card" data-crmode="manual" onclick="cageSelectResMode(false)">
-<div class="vgeo-mode-t"><span>手动设置 CPU / 内存 / 磁盘</span><span class="pill xs primary-soft">自定义</span></div>
-<div class="vgeo-mode-d">自定义处理器、内存与磁盘配额</div>
+<div class="vgeo-mode-t"><span>手动设置</span></div>
+<div class="vgeo-mode-d">选择预设或自行调整，可扩充磁盘</div>
 </button>
 </div>
 <div id="cageResManualBox" style="background:var(--block);border:1px solid var(--border);border-radius:8px;padding:11px 14px;display:flex;flex-direction:column;gap:9px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
 <span style="font-size:12px;font-weight:600;color:var(--text)">资源配额</span>
 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(2,4,24)">轻量 2核 / 4GB</button>
-<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(4,8,40)">均衡 4核 / 8GB</button>
-<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(8,12,64)">高性能 8核 / 12GB</button>
+<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(2,4)">轻量 2 线程 / 4 GB</button>
+<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(4,8)">均衡 4 线程 / 8 GB</button>
+<button type="button" class="btn sm" style="height:22px;padding:0 8px;font-size:12px" onclick="cagePickResPreset(8,12)">高性能 8 线程 / 12 GB</button>
 </div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px">
 <div class="field">
-<label style="font-size:12px" id="cageLblCpus">CPU 核心数 (核)</label>
-<input type="number" min="1" max="32" step="1" class="inp mono" id="cageInpCpus" value="4" style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
+<label style="font-size:12px" id="cageLblCpus" for="cageInpCpus">处理器</label>
+<input type="number" min="1" max="32" step="1" class="inp mono" id="cageInpCpus" required style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
 </div>
 <div class="field">
-<label style="font-size:12px" id="cageLblRam">运行内存 (GiB)</label>
-<input type="number" min="2" max="128" step="1" class="inp mono" id="cageInpRam" value="6" style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
+<label style="font-size:12px" id="cageLblRam" for="cageInpRam">内存</label>
+<input type="number" min="2" max="128" step="1" class="inp mono" id="cageInpRam" required style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
 </div>
 <div class="field">
-<label style="font-size:12px">最大虚拟磁盘 (GiB)</label>
-<input type="number" min="16" max="512" step="4" class="inp mono" id="cageInpDisk" value="32" style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
+<label style="font-size:12px" for="cageInpDisk" id="cageLblDisk">磁盘上限</label>
+<input type="number" min="16" max="512" step="1" class="inp mono" id="cageInpDisk" required style="height:32px;font-size:12px" oninput="cageOnResManualInput()">
 </div>
 </div>
 <div style="font-size:12px;color:var(--text-3)" id="cageResLimitHint">正在计算可分配上限…（运行中修改需重启后生效）</div>
@@ -6039,11 +6161,12 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 </div>
 <button class="btn sm" type="button" onclick="showModal('dlgCageResources', false); ccbOpenProxyTuningModal();">设置代理</button>
 </div>
-<div class="modal-foot-sticky" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-<span style="font-size:12px;color:var(--text-3)">设置自动同步到 Guardline 虚拟机 <code class="mono">resource-limits.json</code></span>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<span id="cageResNote" style="font-size:12px;color:var(--text-3)"></span>
 <div style="display:flex;gap:8px;flex-shrink:0">
 <button class="btn" type="button" onclick="showModal('dlgCageResources', false)">取消</button>
-<button class="btn primary" type="button" id="btnCageResSave" onclick="cageSaveResources()">保存资源配置</button>
+<button class="btn primary" type="button" id="btnCageResSave" disabled onclick="cageSaveResources()">保存配置</button>
 </div>
 </div>
 </div>
@@ -7634,7 +7757,7 @@ let pxTab = 'all'; // 'all' | 'grp:<name>' | 'srv:<name>' | 'usage'
 let pxSort = 'default';
 let pxQuery = '';
 let pxOnlyAvail = true;
-let cnFilter = { dev: 'all', node: 'all', q: '', paused: false };
+const cnFilter = { dev: 'all', node: 'all', q: '', paused: false, raw: false, busy: false };
 let dvQuery = '';
 let scanCache = [];
 let lastScanHost = '';
@@ -7672,7 +7795,7 @@ const PAGE_HINTS = {
   proxy: '节点切换、测速与订阅管理',
   coreproxy: '未连接设备时，使用本机代理联网',
   traffic: '代理与直连流量统计',
-  conns: '全部终端的实时连接',
+  conns: '查看设备正在访问的网站和占用的网速',
   isolation: '账号、浏览器与时区管理',
   tools: '设备登录、外观与启动选项',
   remote: '获取远程技术支持',
@@ -11496,56 +11619,218 @@ function renderConfig() {
 }
 
 /* ==================== 5. 实时连接页 ==================== */
-function renderConns(force) {
-  if (cnFilter.paused && !force) return;
-  const X = S.clash || {}, rows = X.conns || [];
-  const devs = [...new Set(rows.map(r => r.src).filter(Boolean))];
-  const nodes = [...new Set(rows.map(r => r.node).filter(Boolean))];
-  const dO = `<option value="all">全部来源设备</option>` + devs.map(d => `<option value="${esc(d)}">${escM(d)}</option>`).join('');
-  const nO = `<option value="all">全部出口节点</option>` + nodes.map(n => `<option value="${esc(n)}">${escM(nodeSay(n))}</option>`).join('');
-  if ($('cnDevSel')._o !== dO) { const v = $('cnDevSel').value; $('cnDevSel').innerHTML = dO; $('cnDevSel')._o = dO; if (v) $('cnDevSel').value = v; }
-  if ($('cnNodeSel')._o !== nO) { const v = $('cnNodeSel').value; $('cnNodeSel').innerHTML = nO; $('cnNodeSel')._o = nO; if (v) $('cnNodeSel').value = v; }
+let cnSeen = null, cnGroups = [], cnExpanded = null, cnRouter = '';
+const cnDevice = c => c.src_ip || c.src || '';
+const cnTarget = c => c.host || c.dst_ip || '';
+const cnRate = n => Number(n) > 0 ? fmtRate(n) : '<span class="cn-quiet">—</span>';
+const cnValue = (id, number, unit) => setHtml(id, `${esc(number)}<small>${esc(unit)}</small>`);
 
-  const list = rows.filter(r =>
-    (cnFilter.dev === 'all' || r.src === cnFilter.dev) &&
-    (cnFilter.node === 'all' || r.node === cnFilter.node) &&
-    (!cnFilter.q || `${r.host} ${r.rule} ${r.payload} ${r.node}`.toLowerCase().includes(cnFilter.q))
-  );
-  setTxt('cnSummary', `${list.length} / ${rows.length} 条活跃连接`);
-  setTxt('cnSpeedTxt', `代理总网速 ↓ ${fmtRate(X.down || 0)} · ↑ ${fmtRate(X.up || 0)}`);
-
-  setHtml('cnTbody', list.slice(0, 120).map(c => {
-    const ch = (c.src || '?').replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, '').charAt(0).toUpperCase() || '?';
-    return `<tr class="click" data-cid="${esc(c.id)}">
-      <td><span class="src-cell"><span class="src-ava">${devIco(c.src)}</span><span>${escM(c.src)}</span></span></td>
-      <td class="mono" title="${escM(c.host)}:${esc(c.port)}"><span class="pill" style="margin-right:5px">${esc((c.network || 'tcp').toUpperCase())}</span>${escM(c.host)}:${esc(c.port)}</td>
-      <td title="${escM(c.payload)}">${esc(c.rule)} <span style="color:var(--text-3)">${escM(c.payload)}</span></td>
-      <td>${escM(nodeSay(c.node))}</td>
-      <td class="r num">${fmtRate(c.ds)}</td>
-      <td class="r num">${fmtRate(c.us)}</td>
-      <td class="r num">${fmtClockAge(c.age)}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="7" class="empty">没有匹配的实时连接</td></tr>`);
+function cnOptions(id, field, title, options) {
+  const sel = $(id);
+  if (!options.has(cnFilter[field])) cnFilter[field] = 'all';
+  setHtml(sel, `<option value="all">${title}</option>` + [...options].sort((a,b) => a[1].localeCompare(b[1])).map(
+    ([key, name]) => `<option value="${esc(key)}">${escM(name)}</option>`).join(''));
+  sel.value = cnFilter[field];
 }
-$('cnDevSel').onchange = e => { cnFilter.dev = e.target.value; renderConns(true); };
-$('cnNodeSel').onchange = e => { cnFilter.node = e.target.value; renderConns(true); };
-$('cnSearch').oninput = e => { cnFilter.q = e.target.value.trim().toLowerCase(); renderConns(true); };
+
+function cnGroupRows(rows) {
+  const groups = new Map();
+  rows.forEach((c, i) => {
+    const src = cnDevice(c), target = cnTarget(c).toLowerCase();
+    const key = src && target && c.node ? JSON.stringify([src, target, c.node]) : 'single:' + (c.id || i);
+    if (!groups.has(key)) groups.set(key, {key, rows: [], down: 0, up: 0});
+    const g = groups.get(key);
+    g.rows.push(c);
+    g.down += Number(c.ds) || 0;
+    g.up += Number(c.us) || 0;
+  });
+  // 展开查看或向下滚动时保持已有行的顺序，避免用户点到另一组。
+  const keepOrder = cnExpanded !== null || $('cnList').scrollTop > 0 || $('cnTbody').contains(document.activeElement);
+  const rank = new Map(cnGroups.map((g,i) => [g.key, i]));
+  return [...groups.values()].sort((a,b) => {
+    if (keepOrder) {
+      const diff = (rank.get(a.key) ?? rank.size) - (rank.get(b.key) ?? rank.size);
+      if (diff) return diff;
+    }
+    return (b.down+b.up) - (a.down+a.up) || a.key.localeCompare(b.key);
+  });
+}
+
+function cnSourceCell(c, devices) {
+  const name = devices.get(cnDevice(c)) || '未知设备';
+  return `<td title="${escM(name)}"><span class="src-cell"><span class="src-ava">${devIco(c.src)}</span><span>${escM(name)}</span></span></td>`;
+}
+function cnRouteCell(c) {
+  const name = nodeSay(c.node) || '未知线路';
+  const kind = c.node === 'DIRECT' ? 'direct' : c.node === 'REJECT' ? 'blocked' : '';
+  return `<td title="${escM(name)}"><span class="cn-via ${kind}"><span>${escM(name)}</span></span></td>`;
+}
+function cnDetailRow(c, devices, nested) {
+  const proto = (c.network || 'TCP').toUpperCase();
+  const rule = [c.rule, c.payload].filter(Boolean).join(' ') || '—';
+  const dest = cnTarget(c) || '未知目标';
+  const port = c.port ? ':' + c.port : '';
+  const label = nested ? `${proto} · 端口 ${c.port || '—'}` : `${proto}  ${dest}${port}`;
+  return `<tr class="click${nested ? ' cn-child' : ''}" data-cid="${esc(c.id)}" tabindex="0" title="查看单条连接">
+    <td title="${escM(label)}">${escM(label)}</td>
+    ${nested ? '' : cnSourceCell(c, devices)}
+    <td title="${escM(rule)}">${escM(rule)}</td>
+    ${nested ? `<td>已连接 ${fmtClockAge(c.age)}</td>` : cnRouteCell(c)}
+    <td class="r num">${cnRate(c.ds)}</td><td class="r num">${cnRate(c.us)}</td>
+    ${nested ? '<td class="r c-primary">详情 ›</td>' : `<td class="r num">${fmtClockAge(c.age)}</td>`}
+  </tr>`;
+}
+function cnGroupRow(group, index, devices) {
+  const c = group.rows[0], target = cnTarget(c) || '未知目标';
+  const open = group.key === cnExpanded, count = group.rows.length;
+  const icon = c.port == 53 ? GICO.route : (/^[\d.]+$|:/.test(target) ? GICO.server : GICO.globe);
+  return `<tr class="click${open ? ' cn-open' : ''}" data-cn-group="${index}">
+    <td title="${escM(target)}"><span class="cn-name"><i class="src-ava">${icon}</i><span>${escM(target)}</span></span></td>
+    ${cnSourceCell(c, devices)}${cnRouteCell(c)}
+    <td class="r num">${cnRate(group.down)}</td><td class="r num">${cnRate(group.up)}</td>
+    <td class="r"><button class="cn-expand" type="button" aria-expanded="${open}" aria-label="${open ? '收起' : '展开'} ${escM(target)} 的 ${count} 条连接">${count} 条<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button></td>
+  </tr>` + (open ? group.rows.map(row=>cnDetailRow(row, devices, true)).join('') : '');
+}
+
+function cnResetFilters() {
+  Object.assign(cnFilter, {dev:'all', node:'all', q:'', busy:false});
+  $('cnSearch').value = '';
+  $('cnBusy').checked = false;
+  cnExpanded = null;
+  $('cnList').scrollTop = 0;
+}
+
+function renderConns(force) {
+  const router = S?.logged_in === false ? '' : String(S?.host || 'current');
+  if (cnRouter !== router) {
+    cnRouter = router;
+    cnSeen = null;
+    cnGroups = [];
+    cnFilter.paused = false;
+    cnResetFilters();
+  }
+  if (cnFilter.paused && !force) return;
+  const X = router && S?.clash || {};
+  if (!cnFilter.paused || !cnSeen) {
+    const rows = Array.isArray(X.conns) ? X.conns : [];
+    cnSeen = {rows, total:Math.max(Number(X.conn_count) || 0, rows.length), down:X.down, up:X.up};
+  }
+  const {rows,total,down,up} = cnSeen;
+  const devices = new Map(), nodes = new Map(), names = new Set(), duplicate = new Set();
+  rows.forEach(c=>{
+    const id = cnDevice(c), name = c.src || id;
+    if (id && !devices.has(id)) {
+      if (names.has(name)) duplicate.add(name);
+      names.add(name);
+      devices.set(id,name);
+    }
+    if (c.node) nodes.set(c.node, nodeSay(c.node));
+  });
+  devices.forEach((name,id)=>{ if (duplicate.has(name)) devices.set(id, name+' · '+id); });
+  cnOptions('cnDevSel','dev','全部设备',devices);
+  cnOptions('cnNodeSel','node','全部线路',nodes);
+  const list = rows.filter(c =>
+    (cnFilter.dev === 'all' || cnDevice(c) === cnFilter.dev) &&
+    (cnFilter.node === 'all' || c.node === cnFilter.node) &&
+    (!cnFilter.busy || c.ds > 0 || c.us > 0) &&
+    (!cnFilter.q || [c.host,c.dst_ip,c.src,c.src_ip,c.port,c.network,c.rule,c.payload,c.node,nodeSay(c.node)].join(' ').toLowerCase().includes(cnFilter.q))
+  );
+  const focus = document.activeElement?.closest('#cnTbody tr');
+  const focusKey = focus && cnGroups[Number(focus.dataset.cnGroup)]?.key;
+  const raw = cnFilter.raw, partial = total > rows.length;
+  cnValue('cnDown', ...fmtRateParts(down));
+  cnValue('cnUp', ...fmtRateParts(up));
+  cnValue('cnDevices', devices.size, '台');
+  setTxt('cnDevLabel', partial ? '列表中的设备' : '连接设备');
+  cnValue('cnTotal', total, '条');
+  cnGroups = raw ? [] : cnGroupRows(list);
+  if (!cnGroups.some(g=>g.key===cnExpanded)) cnExpanded = null;
+
+  const cols = raw ? [['目标与端口',25],['设备',16],['匹配规则',16],['线路',13],['下载',10],['上传',10],['时长',10]]
+                   : [['访问目标',27],['来源设备',21],['上网线路',19],['下载速度',12],['上传速度',12],['连接数',9]];
+  setHtml('cnHead', '<tr>'+cols.map(([title,w],i)=>`<th class="${i>=cols.length-3?'r':''}" style="width:${w}%">${title}</th>`).join('')+'</tr>');
+  const body = raw ? list.map(c=>cnDetailRow(c, devices, false)) : cnGroups.map((g,i)=>cnGroupRow(g, i, devices));
+  const empty = !rows.length ? (total ? '正在获取连接详情…' : '暂无连接，设备访问网络后会显示在这里') :
+      cnFilter.busy && !rows.some(c=>c.ds>0 || c.us>0) ? '当前没有流量，取消“只看有流量”可查看空闲连接' : '没有符合条件的连接，试试重置筛选';
+  setHtml('cnTbody', body.join('') || `<tr><td colspan="${cols.length}" class="empty">${empty}</td></tr>`);
+  if (focus && !focus.isConnected) {
+    const table = $('cnTbody');
+    if (focusKey) {
+      const ix = cnGroups.findIndex(g => g.key === focusKey);
+      table.querySelector(`[data-cn-group="${ix}"] button`)?.focus({preventScroll:true});
+    } else if (focus.dataset.cid) {
+      [...table.rows].find(row=>row.dataset.cid === focus.dataset.cid)?.focus({preventScroll:true});
+    }
+  }
+  setTxt('cnSummary', [raw ? `${list.length} 条连接` : `${cnGroups.length} 组 · ${list.length} 条连接`,
+    partial ? `共 ${total} 条，已获取 ${rows.length} 条` : '', list.length ? (raw ? '点击查看详情' : '点击一行展开明细') : ''].filter(Boolean).join('　'));
+  $('cnReset').hidden = !(cnFilter.busy || cnFilter.dev!=='all' || cnFilter.node!=='all' || cnFilter.q);
+  setTxt('cnState', cnFilter.paused ? '已暂停' : '实时更新');
+  $('cnState').classList.toggle('paused',cnFilter.paused);
+  setTxt('btnPauseConn', cnFilter.paused ? '继续刷新' : '暂停刷新');
+  $('btnPauseConn').classList.toggle('primary',cnFilter.paused);
+  $('btnFlushConns').disabled = total===0;
+}
+function cnRefilter() {
+  cnExpanded = null;
+  $('cnList').scrollTop = 0;
+  renderConns(true);
+}
+function cnMode(raw) {
+  cnFilter.raw = raw;
+  for(const [id,on] of [['cnModeSimple',!raw],['cnModeRaw',raw]]) {
+    $(id).classList.toggle('active',on);
+    $(id).setAttribute('aria-pressed',String(on));
+  }
+  cnRefilter();
+}
+$('cnModeSimple').onclick = () => cnMode(false);
+$('cnModeRaw').onclick = () => cnMode(true);
+$('cnDevSel').onchange = e => { cnFilter.dev = e.target.value; cnRefilter(); };
+$('cnNodeSel').onchange = e => { cnFilter.node = e.target.value; cnRefilter(); };
+$('cnBusy').onchange = e => { cnFilter.busy = e.target.checked; cnRefilter(); };
+$('cnSearch').oninput = e => { cnFilter.q = e.target.value.trim().toLowerCase(); cnRefilter(); };
+$('cnReset').onclick = () => { cnResetFilters(); renderConns(true); };
 $('btnPauseConn').onclick = () => {
   cnFilter.paused = !cnFilter.paused;
-  $('btnPauseConn').textContent = cnFilter.paused ? '继续刷新' : '暂停刷新';
-  $('btnPauseConn').classList.toggle('primary', cnFilter.paused);
-  if (!cnFilter.paused) renderConns(true);
+  if(cnFilter.paused && cnSeen) cnSeen.rows = cnSeen.rows.map(c=>({...c}));
+  renderConns(true);
 };
 $('btnFlushConns').onclick = () => askConfirm(
-  '清空全部活跃连接',
-  '确定断开全部连接吗？应用将自动重新建立连接，通常不影响使用。',
+  '断开所有设备的连接？',
+  '所有设备当前的连接都会断开，包括被筛选隐藏的连接。下载、通话等可能中断。',
   async () => {
     const r = await api().flush_clash_connections('');
-    if (!r?.ok) toast(r?.error || '清空连接失败');
-    else { await fetchAppState(true); render(); toast('已清空全部活跃连接'); }
+    if (!r?.ok) toast(r?.error || '断开失败');
+    else { cnFilter.paused=false; await fetchAppState(true); render(); toast('已断开全部连接'); }
   }
 );
-$('cnTbody').addEventListener('click', e => { const r = e.target.closest('[data-cid]'); if (r) openDrawer({ kind: 'conn', id: r.dataset.cid }); });
+$('cnTbody').addEventListener('click', e => {
+  const row = e.target.closest('tr');
+  if (!row) return;
+  if (row.hasAttribute('data-cn-group')) {
+    const group = cnGroups[Number(row.dataset.cnGroup)];
+    if (!group) return;
+    const y = row.getBoundingClientRect().top;
+    cnExpanded = cnExpanded === group.key ? null : group.key;
+    renderConns(true);
+    const next = $('cnTbody').querySelector(`tr[data-cn-group="${row.dataset.cnGroup}"]`);
+    if(next) {
+      $('cnList').scrollTop += next.getBoundingClientRect().top - y;
+      next.querySelector('button').focus({preventScroll:true});
+      if(cnExpanded) next.nextElementSibling?.scrollIntoView({block:'nearest'});
+    }
+  } else if (row.dataset.cid) {
+    const c = cnSeen.rows.find(item=>String(item.id)===row.dataset.cid);
+    if(c) openDrawer({kind:'conn',id:c.id,snap:c,frozen:cnFilter.paused});
+  }
+});
+$('cnTbody').addEventListener('keydown', e=>{
+  if (e.target.matches('tr[data-cid]') && (e.key==='Enter'||e.key===' ')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
 
 /* ==================== 5b. 本机访问页（只看这台电脑） ==================== */
 function needLocal() {
@@ -12615,7 +12900,7 @@ function renderDrawer() {
     const nw = $('drawer').querySelector('.tbl-wrap');
     if (nw) nw.scrollTop = prevWrapTop;
   } else {
-    const c = (X.conns || []).find(x => x.id === drawerState.id) || drawerState.snap;
+    const c = (!drawerState.frozen && drawerState.id && (X.conns || []).find(x => x.id === drawerState.id)) || drawerState.snap;
     if (!c) return closeDrawer();
     drawerState.snap = c;
     setHtml('drawer', `<div class="card-hd"><h3 style="font-size:16px;font-weight:600"><svg class="ic" data-c="5" viewBox="0 0 24 24"><path d="M12 5.4L5 18.4h14z" stroke-width="2" opacity=".5"/><g fill="currentColor" stroke="none"><circle cx="12" cy="5.4" r="3.3"/><circle cx="5" cy="18.4" r="3.1"/><circle cx="19" cy="18.4" r="3.1"/></g></svg>连接详情</h3>
@@ -12625,14 +12910,14 @@ function renderDrawer() {
       </div></div>
       <div class="kv-list">
         ${kvHtml([
-          ['访问目标', `<b class="mono">${escM(c.host)}:${esc(c.port)}</b>`],
+          ['访问目标', `<b class="mono">${escM(cnTarget(c) || '未知目标')}${c.port ? ':' + esc(c.port) : ''}</b>`],
           ['远端目标 IP', `<span class="mono">${escM(c.dst_ip || '—')}</span>`],
           ['传输协议 / 入口', `${esc((c.network || '').toUpperCase())} · ${esc(c.inbound)}`],
           ['来源局域网终端', `${escM(c.src)} (${escM(c.src_ip)})`],
           ['命中分流规则', `${esc(c.rule)} ${escM(c.payload)}`],
-          ['策略决策路径', esc((c.chain || []).join(' → '))],
+          ['策略决策路径', escM((c.chain || []).join(' → '))],
           ['最终出口节点', `<b>${escM(c.node)}</b>`],
-          ['实时下载 / 上传', `${fmtRate(c.ds)} / ${fmtRate(c.us)}`],
+          [drawerState.frozen ? '暂停时下载 / 上传' : '实时下载 / 上传', `${fmtRate(c.ds)} / ${fmtRate(c.us)}`],
           ['累计流量 / 时长', `${fmtBytes((c.down || 0) + (c.up || 0))} · ${fmtClockAge(c.age)}`]
         ])}
       </div>`);
@@ -12846,7 +13131,8 @@ async function switchNodeInDrawer(grpName, nodeName) {
 }
 
 async function closeSingleConn(cid) {
-  const r = await api().flush_clash_connections(cid || '');
+  if (typeof cid !== 'string' || !cid.trim()) return toast('未找到此连接，请刷新后重试');
+  const r = await api().flush_clash_connections(cid);
   if (!r?.ok) toast(r?.error || '断开连接失败');
   else { closeDrawer(); await fetchAppState(true); render(); toast('已断开该连接'); }
 }
@@ -16919,7 +17205,7 @@ const CAGE = {
   controller_alive: false,
   url_port: 0,
   virt_checked: false,
-  virt_passed: true,
+  virt_passed: false,
   virt_detail: '',
   last_error: '',
   fullscreen: false,
@@ -16975,7 +17261,7 @@ async function cageFloat(on) {
 }
 function cageOnFloat(v) {
   if (CAGE.floating && !v && CAGE.running) toast('画面已返回面板');
-  CAGE.floating = !!v; CAGE._lastBoundsSig = ''; CAGE._lastVisSent = null;
+  CAGE.floating = !!v; CAGE._lastBoundsSig = '';
   cageRenderNav();
   cageSyncViewportBounds();
 }
@@ -17048,10 +17334,10 @@ window.cageOnNavState = cageOnNavState;
 function vmPhase() {
   const n = cageNavState(), m = n.vm;
   if (!CAGE.running) return '';
-  if (CAGE.first_run && !(m && m.run)) return m && m.busy ? 'setup' : 'new';
+  if (m?.busy && m.kind === 'stop') return 'stop';
+  if (CAGE.first_run && !m?.run) return m?.busy ? 'setup' : m?.err || CAGE.bootErr ? 'fail' : 'new';
   const fresh = CAGE.bootAt && Date.now() - CAGE.bootAt < 90000;
   if (!m) return fresh ? 'boot' : '';
-  if (m.busy && m.kind === 'stop') return 'stop';
   if (m.busy && (m.kind === 'start' || !m.run)) return 'boot';
   if (m.run && m.ready) return '';
   if (CAGE.bootErr) return 'fail';
@@ -17082,7 +17368,17 @@ async function cageBoot() {
   if (r && r.no_egress) { CAGE.bootAt = 0; CAGE.bootErr = r.error; CAGE._ph = ''; renderCage(); return egressDlg(r); }
   if (!r || !r.ok) cageOnBoot((r && r.error) || '启动失败，请重试。');
 }
-function cageMain() { const p = vmPhase(); if (p === 'off' || p === 'fail') cageBoot(); else if (!p) cageGo('browser'); }
+function cageMain() {
+  const p = vmPhase();
+  if (p === 'new' || p === 'setup') {
+    // 直接展示安装向导，避免向还没装好的工作台发送浏览器或终端操作。
+    CAGE.view = 'setup';
+    if (CAGE.floating) ccbCall('cage_float_focus').catch(() => {});
+    cageRenderNav();
+    cageSyncViewportBounds();
+  } else if (p === 'off' || p === 'fail') cageBoot();
+  else if (!p) cageGo('browser');
+}
 // 线路可用、虚拟机却没联网时自动重新连接；用户自己关掉外网的不管。最多 4 次，间隔逐次拉长，联网或换线路后重新计
 function vmHeal() {
   const m = cageNavState().vm, v = S?.env_live, now = Date.now(), id = v?.route?.id;
@@ -17098,6 +17394,16 @@ function cageRenderBoot() {
   const p = vmPhase(), m = cageNavState().vm || {}, b = $('btnVmMain');
   if (p !== 'boot') CAGE.bootFrom = 0; else if (!CAGE.bootFrom) CAGE.bootFrom = Date.now();
   const s = p === 'boot' ? Math.round((Date.now() - CAGE.bootFrom) / 1000) : 0;
+  if (p === 'new' || p === 'setup') {
+    const installing = p === 'setup';
+    setTxt('cageHomeT', installing ? '正在安装独立环境' : '首次使用需要完成安装');
+    setTxt('cageHomeP', installing ? '安装完成后会继续启动，期间请保持面板打开。' : '请选择空文件夹，至少预留 20 GB 可用空间。');
+    setCls('cageHomeMsg', 'vm-msg');
+    setTxt('cageHomeMsg', installing ? '可以随时查看安装进度。' : '点“继续安装”打开安装向导。');
+    if (b) { setTxt(b, installing ? '查看进度' : '继续安装'); b.disabled = false; }
+    for (const k of ['vh_net','vh_ip']) setTxt($(k).querySelector('.vm-v'), '安装后显示');
+    return;
+  }
   setTxt('cageHomeT', { boot: '正在启动', fail: '启动失败', off: '虚拟机未启动', stop: '正在停止' }[p] || '虚拟机正在运行');
   setTxt('cageHomeP', { boot: '通常约 1 分钟，更新后首次启动耗时较长。期间可使用面板的其他功能。', fail: '虚拟机数据完整保留。', off: '点“启动”开始使用。', stop: '正在保存并关闭，请稍候。' }[p] || '选择要使用的功能，所有操作均与本机系统隔离。');
   if (b) { setTxt(b, { boot: '正在启动…', fail: '重试', off: '启动', stop: '请稍候…' }[p] || '打开浏览器'); if (p) b.disabled = p === 'boot' || p === 'stop'; }
@@ -17109,6 +17415,7 @@ function cageRenderBoot() {
   put('vh_net', '启动后显示'); put('vh_ip', '启动后显示');
 }
 function cageRenderNav() {
+  if (CAGE.view === 'setup' && !['new','setup'].includes(vmPhase())) CAGE.view = 'home';
   const n = cageNavState(), run = !!CAGE.running, ready = run && !!n.ready, v = CAGE.view || 'home', stage = cageNative(), home = stage === 'cageHomeStage';
   const sig = JSON.stringify([ready, v, n.off]), cur = vmTab(v);
   if (CAGE._tabSig !== sig) {
@@ -17143,7 +17450,7 @@ function cageRenderNav() {
   put('vh_tz', i.tz || '联网后显示');
   put('vh_via', maskSens(viaShort() || '正在检查…'), CAGE.bridge_mode === 'blocked' ? 'fair' : 'good');
   const r = CAGE.resources || {}, a = r.effective || r.allocation || {}, c = r.effective_cpus || a.cpus, m = r.effective_memory_gib || a.memory_gib;
-  put('vh_res', c && m ? `${m} GB 内存 · ${c} 线程` : '自动');
+  put('vh_res', c && m ? `${m} GB 内存 · ${c} 线程` + (r.restart_required ? '（重启生效）' : '') : '等待读取');
   setCls('cageHomeMsg', 'vm-msg ' + (ok ? 'good' : bad ? 'block' : ''));
   setTxt('cageHomeMsg', ok ? '网络正常' : bad && CAGE.bridge_mode === 'blocked' ? `无法联网：${CAGE.bridge_label}` : bad ? '无法联网，请点“网络”中的“重新连接”' : '正在检查网络，请稍候');
   $('btnVmMain').disabled = (n.off || []).includes('browser');
@@ -17331,7 +17638,6 @@ function cageFillSettings() {
   const s = CAGE.vmset || {}, on = !!CAGE.vmset;
   document.querySelectorAll('[data-vmset]').forEach(e => { e.disabled = !on; const v = s[e.dataset.vmset]; if (e.type === 'checkbox') e.checked = !!v; else if (document.activeElement !== e) e.value = v || ''; });
   document.querySelectorAll('[data-vmseg]').forEach(g => { const v = s[g.dataset.vmseg], k = v === true ? '1' : v === false ? '0' : String(v || 'native'); g.querySelectorAll('button').forEach(b => { b.disabled = !on; b.classList.toggle('active', on && b.dataset.v === k); b.onclick = () => cageSaveSeg(g, b); }); });
-  setTxt('vsRes', $('vh_res').querySelector('.vm-v').textContent);
   setTxt('vsNet', $('vh_via').querySelector('.vm-v').textContent);
   setTxt('vsReg', $('va_reg').querySelector('.vm-v').textContent);
   setTxt('vsStore', CAGE.vmstore ? maskSens(CAGE.vmstore) : (on ? '默认位置' : '读取中…'));
@@ -17363,25 +17669,34 @@ function cageSyncViewportBounds() {
   const vp = $('cageViewport');
   const anyOverlay = !!document.querySelector('.mask.show') || !!document.querySelector('.ccb-pop.show');
   const vis = (curPage === 'cage') && !!CAGE.running && !CAGE.floating && !cageNative() && !cageLoading() && !anyOverlay && !!vp;
-  if (!vis) {
-    if (CAGE._lastVisSent !== false) {
-      CAGE._lastVisSent = false;
-      ccbCall('cage_sync_bounds', false, 0, 0, 0, 0).catch(() => {});
-    }
-    return;
+  // 原生窗口的移动和显隐按序发出。连续缩放只跟进最后一次布局。
+  if (CAGE._boundsBusy) { CAGE._boundsDirty = true; return; }
+  let args = [false, 0, 0, 0, 0], sig = 'hidden';
+  if (vis) {
+    const br = document.body.getBoundingClientRect();
+    const r = vp.getBoundingClientRect();
+    if (br.width < 100 || br.height < 100 || r.width < 40 || r.height < 40) return;
+    const fx = Math.max(0, (r.left - br.left) / br.width);
+    const fy = Math.max(0, (r.top - br.top) / br.height);
+    args = [true, fx, fy, Math.min(1 - fx, r.width / br.width), Math.min(1 - fy, r.height / br.height)];
+    sig = [br.width, br.height, devicePixelRatio, ...args.slice(1)].join(',');
   }
-  const br = document.body.getBoundingClientRect();
-  const r = vp.getBoundingClientRect();
-  if (br.width < 100 || br.height < 100 || r.width < 40 || r.height < 40) return;
-  const fx = Math.max(0, (r.left - br.left) / br.width);
-  const fy = Math.max(0, (r.top - br.top) / br.height);
-  const fw = Math.min(1 - fx, r.width / br.width);
-  const fh = Math.min(1 - fy, r.height / br.height);
-  const sig = `${vis}:${fx.toFixed(4)},${fy.toFixed(4)},${fw.toFixed(4)},${fh.toFixed(4)}`;
-  if (CAGE._lastBoundsSig === sig && CAGE._lastVisSent === true) return;
-  CAGE._lastBoundsSig = sig;
-  CAGE._lastVisSent = true;
-  ccbCall('cage_sync_bounds', true, fx, fy, fw, fh).catch(() => {});
+  if (CAGE._lastBoundsSig === sig) return;
+  clearTimeout(CAGE._boundsTimer);
+  CAGE._boundsBusy = true;
+  ccbCall('cage_sync_bounds', ...args).catch(() => null).then(r => {
+    CAGE._boundsBusy = false;
+    CAGE._lastBoundsSig = r?.ok ? sig : '';
+    if (r?.ok) CAGE._boundsTries = 0;
+    if (CAGE._boundsDirty) {
+      CAGE._boundsDirty = false;
+      cageSyncViewportBounds();
+    } else if (!r?.ok && (CAGE._boundsTries || 0) < 3) {
+      const delay = 120 * 2 ** (CAGE._boundsTries || 0);
+      CAGE._boundsTries = (CAGE._boundsTries || 0) + 1;
+      CAGE._boundsTimer = setTimeout(cageSyncViewportBounds, delay);
+    }
+  });
 }
 
 (function bindCageViewportObserver() {
@@ -17433,23 +17748,6 @@ function renderCage() {
   }
 
   const cageUnsupported = CAGE.virt_support === 'unsupported-host';
-  const vpPill = $('cageVirtPill');
-  if (vpPill) {
-    if (cageUnsupported) {
-      setTxt(vpPill, isMacCage ? '需 macOS 14 或更新' : '当前系统版本不支持');
-      setCls(vpPill, 'pill xs amber');
-    } else if (!CAGE.virt_checked) {
-      setTxt(vpPill, '虚拟化就绪');
-      setCls(vpPill, 'pill xs primary-soft');
-    } else if (CAGE.virt_passed) {
-      setTxt(vpPill, '硬件支持');
-      setCls(vpPill, 'pill xs green');
-    } else {
-      setTxt(vpPill, isMacCage ? '需 macOS 虚拟化支持' : '需开启 Windows 虚拟化');
-      setCls(vpPill, 'pill xs amber');
-    }
-  }
-
   const runPill = $('cageRunPill');
   if (runPill) {
     if (CAGE.starting) {
@@ -17465,17 +17763,12 @@ function renderCage() {
     }
   }
 
-  const bPill = $('cageBridgePill');
-  if (bPill) {
-    const bMode = CAGE.bridge_mode || 'router';
-    const bTxt = String(CAGE.bridge_label || 'Guardline 网络已就绪').replace('专线', '网络');
-    const selTag = CAGE.bridge_selected ? ' · 已连接' : '';
-    setTxt(bPill, `${bTxt}${selTag}`);
-    setCls(bPill, 'pill xs ' + (bMode === 'blocked' ? 'amber' : 'green'));
-    if ($('cageFsBridgePill')) {
-      setTxt('cageFsBridgePill', `${bTxt}${selTag}`);
-      setCls('cageFsBridgePill', 'pill xs ' + (bMode === 'blocked' ? 'amber' : 'green'));
-    }
+  const bridge = $('cageFsBridgePill');
+  if (bridge) {
+    const label = maskSens(viaShort() || '正在检查网络');
+    setTxt(bridge, label);
+    bridge.title = label;
+    setCls(bridge, 'pill xs ' + (CAGE.bridge_mode === 'blocked' ? 'amber' : CAGE.bridge_label ? 'green' : ''));
   }
   if ($('cageFsPortTxt')) {
     setTxt('cageFsPortTxt', CAGE.running ? '运行中' : '未启动');
@@ -17497,158 +17790,150 @@ function renderCage() {
 
   // Sync modal virtualization section
   if ($('cageGuideVirtDetail')) {
-    const f = CAGE.fitness || {}, bad = (f.items || []).filter(i => i.state === 'block' && i.key !== 'virt');
-    const lock = cageUnsupported || f.level === 'block', wait = !CAGE.virt_checked && !lock;
+    const f = CAGE.fitness || {}, bad = (f.items || []).filter(i => i.state === 'block' && (i.key !== 'virt' || !CAGE.virt_checked));
+    const lock = cageUnsupported || f.level === 'block';
+    const pending = (f.items || []).some(i => i.key === 'virt' && i.state === 'pending');
+    const wait = !CAGE.virt_checked && !lock && !pending;
     const virtBad = CAGE.virt_checked && !CAGE.virt_passed;
     let msg = wait ? '正在检测…' : [virtBad ? CAGE.virt_detail : '', ...bad.map(i => i.tip)].filter(Boolean).join('');
     if (!msg) msg = cageUnsupported ? (CAGE.virt_detail || '当前系统版本不支持。') : (f.level === 'fair' ? '可以运行，但性能可能受限。' : '可以运行，请点“启动”。');
-    setTxt('cageGuideVirtDetail', msg);
+    if (pending && !lock) msg = '启动时会检查虚拟化支持。' + (f.level === 'fair' ? msg : '');
+    setTxt('cageGuideVirtDetail', CAGE._statusIssue || msg);
     $('cageGuideCmdRow').style.display = virtBad && CAGE.virt_fix === 'system' ? 'flex' : 'none';
     const go = $('btnCageGuideConfirmStart');
     go.style.display = lock && !CAGE.running ? 'none' : '';
+    go.disabled = !CAGE.running && (wait || !!CAGE._statusIssue || CAGE.starting);
     setTxt('btnCageGuideConfirmStart', CAGE.running ? '返回' : '启动');
     setTxt('btnCageGuideLater', lock || CAGE.running ? '关闭' : '稍后启动');
   }
-  cageRenderResourcesPill();
   cageSyncViewportBounds();
 }
 
-const CAGE_RES_DRAFT = {
-  automatic: true,
-  cpus: 4,
-  memory_gib: 6,
-  disk_gib: 32,
-  host: null
-};
-
-function cageRenderResourcesPill() {
-  const pill = $('cageResPill');
-  if (!pill) return;
-  const res = CAGE.resources || {};
-  const alloc = res.allocation || {};
-  const eff = res.effective || alloc || {};
-  const auto = alloc.automatic !== false;
-  const c = res.effective_cpus || eff.cpus || alloc.cpus || '';
-  const m = res.effective_memory_gib || eff.memory_gib || alloc.memory_gib || '';
-  if (c && m) {
-    setTxt(pill, auto ? `自动 · ${c}核 / ${m}GB` : `手动 · ${c}核 / ${m}GB`);
-    setCls(pill, 'pill xs ' + (auto ? 'primary-soft' : 'green'));
-  } else {
-    setTxt(pill, auto ? '资源自动分配' : '手动配额');
-    setCls(pill, 'pill xs primary-soft');
-  }
-}
-
+// 编辑时保留手动草稿，自动模式预览与后端实际采用的值一致。
+let cageDraft;
+const cageInputs = () => ['Cpus','Ram','Disk'].map(k => $('cageInp' + k));
 function cageRenderResModalDraft() {
-  document.querySelectorAll('#cageResModeGrid .vgeo-mode-card').forEach(el => {
-    const isAutoCard = el.dataset.crmode === 'auto';
-    el.classList.toggle('active', isAutoCard === !!CAGE_RES_DRAFT.automatic);
+  const d = cageDraft;
+  if (!d?.hw) return;
+  const {hw, auto, manual, disk} = d;
+  document.querySelectorAll('#cageResModeGrid button').forEach(b => {
+    const active = (b.dataset.crmode === 'auto') === auto;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
   });
-  const h = CAGE_RES_DRAFT.host || CAGE.resources?.hardware || CAGE.resources?.host || {};
-  const hostCores = h.host_cpus || h.cpu_cores || 8;
-  const hostRam = h.host_ram_gib || h.ram_gib || 16;
-  const maxC = h.max_manual_cpus || Math.max(1, hostCores - 2);
-  const maxM = h.max_manual_ram_gib || Math.max(2, hostRam - 4);
-  setTxt('cageResHostPill', `本机硬件：${hostCores} 核 · ${hostRam} GB 内存`);
-  setTxt('cageLblCpus', `CPU 核心数 (1 ~ ${maxC} 核)`);
-  setTxt('cageLblRam', `运行内存 (2 ~ ${maxM} GiB)`);
-  if ($('cageInpCpus')) $('cageInpCpus').max = String(maxC);
-  if ($('cageInpRam')) $('cageInpRam').max = String(maxM);
-  const box = $('cageResManualBox');
-  if (box) box.style.opacity = CAGE_RES_DRAFT.automatic ? '0.68' : '1';
-  const recC = h.auto_cpus || h.recommended_auto_cpus || 4;
-  const recM = h.auto_ram_gib || h.recommended_auto_ram_gib || 6;
-  setTxt('cageResLimitHint', CAGE_RES_DRAFT.automatic
-    ? `已自动分配 ${recC} 核 CPU / ${recM} GiB 内存（修改数值后切换为手动）`
-    : `手动模式安全上限：最多可分配 ${maxC} 核 CPU / ${maxM} GiB 内存（已为系统预留必要资源）`);
-  setTxt('cageResProxyTxt', maskSens(CAGE.bridge_label || ccbGetProxyTuningObj()?.effective?.label || 'Guardline 网络'));
+  const values = auto ? [hw.auto_cpus, hw.auto_ram_gib, disk] : manual;
+  cageInputs().forEach((e, i) => {
+    e.readOnly = auto;
+    e.value = values[i];
+  });
+  cageOnResManualInput();
 }
 
 async function cageOpenResourcesModal() {
+  const d = cageDraft = {};
+  $('btnCageResSave').disabled = true;
+  $('cageResBody').style.display = 'none';
+  setTxt('cageResHostPill','正在读取配置…');
+  setTxt('cageResNote','');
   showModal('dlgCageResources', true);
   const r = await ccbCall('cage_resources_read').catch(() => null);
-  if (r?.ok) {
-    CAGE.resources = r;
-    cageRenderResourcesPill();
+  if (d !== cageDraft || !$('dlgCageResources').classList.contains('show')) return;
+  const h = r?.hardware;
+  if (!r?.ok || !h?.max_manual_cpus || !h.max_manual_ram_gib || !h.auto_cpus || !h.auto_ram_gib || !r.effective_disk_gib) {
+    setTxt('cageResHostPill','读取失败');
+    setTxt('cageResNote',r?.error || '请关闭后重新打开配置窗口。');
+    return;
   }
-  const res = CAGE.resources || {};
-  const hw = res.hardware || res.host || {};
-  const alloc = res.allocation || {};
-  const eff = res.effective || {};
-  CAGE_RES_DRAFT.host = hw;
-  CAGE_RES_DRAFT.automatic = alloc.automatic !== false;
-  CAGE_RES_DRAFT.cpus = Number(res.effective_cpus || alloc.cpus || eff.cpus || hw.auto_cpus || 4);
-  CAGE_RES_DRAFT.memory_gib = Number(res.effective_memory_gib || alloc.memory_gib || eff.memory_gib || hw.auto_ram_gib || 6);
-  CAGE_RES_DRAFT.disk_gib = Number(res.effective_disk_gib || alloc.disk_gib || eff.disk_gib || 24);
-  if ($('cageInpCpus')) $('cageInpCpus').value = String(CAGE_RES_DRAFT.cpus);
-  if ($('cageInpRam')) $('cageInpRam').value = String(CAGE_RES_DRAFT.memory_gib);
-  if ($('cageInpDisk')) $('cageInpDisk').value = String(CAGE_RES_DRAFT.disk_gib);
+  CAGE.resources = r;
+  d.hw = h;
+  d.disk = r.effective_disk_gib;
+  d.auto = r.allocation?.automatic !== false;
+  d.manual = [r.effective_cpus, r.effective_memory_gib, d.disk];
+  $('cageInpCpus').max = h.max_manual_cpus;
+  $('cageInpRam').max = h.max_manual_ram_gib;
+  $('cageInpDisk').min = d.disk;
+  $('cageInpDisk').max = Math.max(d.disk, 512);
+  setTxt('cageResHostPill', `本机 ${h.host_cpus} 线程 · ${h.host_ram_gib} GB 内存 · 可用 ${h.avail_ram_gib} GB`);
+  setTxt('cageLblCpus', `处理器 1–${h.max_manual_cpus} 线程`);
+  setTxt('cageLblRam', `内存 2–${h.max_manual_ram_gib} GB`);
+  setTxt('cageLblDisk', `磁盘上限 (GB)`);
+  setTxt('cageResProxyTxt', maskSens(CAGE.bridge_label || ccbGetProxyTuningObj()?.effective?.label || '等待网络连接'));
+  setTxt('cageResNote', CAGE.running ? '重启虚拟机后生效' : '下次启动时生效');
+  $('cageResBody').style.display = '';
+  $('cageResBody').inert = false;
+  $('cageResBody').scrollTop = 0;
   cageRenderResModalDraft();
 }
 
-function cageSelectResMode(isAuto) {
-  CAGE_RES_DRAFT.automatic = !!isAuto;
+function cageSelectResMode(auto) {
+  cageDraft.auto = auto;
   cageRenderResModalDraft();
 }
 
-function cagePickResPreset(c, m, d) {
-  const h = CAGE_RES_DRAFT.host || CAGE.resources?.hardware || CAGE.resources?.host || {};
-  const maxC = h.max_manual_cpus || 16;
-  const maxM = h.max_manual_ram_gib || 64;
-  CAGE_RES_DRAFT.automatic = false;
-  CAGE_RES_DRAFT.cpus = Math.max(1, Math.min(maxC, Number(c) || 4));
-  CAGE_RES_DRAFT.memory_gib = Math.max(2, Math.min(maxM, Number(m) || 6));
-  CAGE_RES_DRAFT.disk_gib = Math.max(16, Math.min(512, Number(d) || 32));
-  if ($('cageInpCpus')) $('cageInpCpus').value = String(CAGE_RES_DRAFT.cpus);
-  if ($('cageInpRam')) $('cageInpRam').value = String(CAGE_RES_DRAFT.memory_gib);
-  if ($('cageInpDisk')) $('cageInpDisk').value = String(CAGE_RES_DRAFT.disk_gib);
-  cageRenderResModalDraft();
+function cagePickResPreset(c, m) {
+  const {hw, manual} = cageDraft;
+  manual[0] = Math.min(c, hw.max_manual_cpus);
+  manual[1] = Math.min(m, hw.max_manual_ram_gib);
+  cageSelectResMode(false);
 }
 
 function cageOnResManualInput() {
-  CAGE_RES_DRAFT.automatic = false;
-  CAGE_RES_DRAFT.cpus = parseInt($('cageInpCpus')?.value || '4', 10) || 4;
-  CAGE_RES_DRAFT.memory_gib = parseInt($('cageInpRam')?.value || '6', 10) || 6;
-  CAGE_RES_DRAFT.disk_gib = parseInt($('cageInpDisk')?.value || '32', 10) || 32;
-  cageRenderResModalDraft();
+  const d = cageDraft;
+  const inputs = cageInputs();
+  if (!d.auto) d.manual = inputs.map(e => e.value);
+  const bad = inputs.find(e => !e.validity.valid);
+  const low = !CAGE.running && inputs[1].valueAsNumber > d.hw.avail_ram_gib;
+  const hint = $('cageResLimitHint');
+  hint.style.color = bad ? 'var(--err)' : low ? 'var(--warn)' : 'var(--text-3)';
+  setTxt(hint, bad ? `${bad.labels[0].textContent.split(' ')[0]}请输入 ${bad.min} 到 ${bad.max} 之间的整数。`
+    : low ? '可用内存不足，建议关闭大型软件或降低分配的内存。'
+    : d.auto ? `自动分配处理器和内存，磁盘上限保持 ${d.disk} GB。`
+    : `预设会按本机上限调整。磁盘当前为 ${d.disk} GB，只能扩容。`);
+  $('btnCageResSave').disabled = !!bad || !!d.saving;
 }
 
 async function cageSaveResources() {
-  const btn = $('btnCageResSave');
-  if (btn) btn.disabled = true;
+  const d = cageDraft;
+  if (!d?.hw || d.saving || $('btnCageResSave').disabled) return;
+  d.saving = $('btnCageResSave').disabled = $('cageResBody').inert = true;
   try {
-    const cpus = parseInt($('cageInpCpus')?.value || String(CAGE_RES_DRAFT.cpus || 4), 10) || 4;
-    const ram = parseInt($('cageInpRam')?.value || String(CAGE_RES_DRAFT.memory_gib || 6), 10) || 6;
-    const disk = parseInt($('cageInpDisk')?.value || String(CAGE_RES_DRAFT.disk_gib || 32), 10) || 32;
-    const r = await ccbCall('cage_resources_save', !!CAGE_RES_DRAFT.automatic, cpus, ram, disk);
-    if (!r?.ok) {
-      toast(r?.error || '保存 Guardline 虚拟机资源配置失败', 3800);
-      return;
-    }
+    const r = await ccbCall('cage_resources_save', d.auto, ...cageInputs().map(e => e.valueAsNumber));
+    if (!r?.ok) return toast(r?.error || '配置保存失败，请重试', 3800);
     CAGE.resources = r;
-    cageRenderResourcesPill();
-    showModal('dlgCageResources', false);
-    toast(r.message || 'Guardline 虚拟机硬件资源配置已保存', 4200);
+    if (d === cageDraft) showModal('dlgCageResources', false);
+    renderCage();
+    cageRefreshStatus(false);
+    toast(r.message || '虚拟机配置已保存', 4200);
+  } catch (e) {
+    toast(e?.message || '配置保存失败，请重试', 3800);
   } finally {
-    if (btn) btn.disabled = false;
+    if (d === cageDraft) {
+      d.saving = $('cageResBody').inert = false;
+      cageOnResManualInput();
+    }
   }
 }
 
+// 忽略启动、停止或保存之前发出的旧查询，避免迟到的结果覆盖新状态。
+let cageStatusSeq = 0;
 async function cageRefreshStatus(probeVirt = false) {
-  const r = await ccbCall('cage_status', !!probeVirt);
+  const seq = ++cageStatusSeq;
+  const r = await ccbCall('cage_status', !!probeVirt).catch(() => null);
+  if (seq !== cageStatusSeq) return;
+  CAGE._statusIssue = r?.ok ? '' : '暂时无法读取虚拟机状态，请点“重新检测”。';
   if (r?.ok) {
     if (!r.nav || !r.running) r.nav = r.running ? (CAGE.nav || {}) : {};
     if (!r.running) CAGE.view = 'home';
     Object.assign(CAGE, r, { guideAccepted: !!r.guide_accepted });
-    renderCage();
   }
+  renderCage();
   return r;
 }
 
 async function cageEnterPage() {
   setTimeout(cageCheckHz, 700);
   renderCage();
-  const r = await cageRefreshStatus(!CAGE.virt_checked);
+  const r = await cageRefreshStatus(!CAGE.virt_checked && !CAGE.inited);
   if (!CAGE.inited) {
     CAGE.inited = true;
     if (!CAGE.pollTimer) {
@@ -17658,7 +17943,7 @@ async function cageEnterPage() {
     }
   }
   // 首次进入 Cage 菜单时自动弹出必读使用说明弹窗
-  if (!CAGE.guideAccepted && !CAGE.sessionGuideConfirmed && !CAGE.running) {
+  if (r?.ok && curPage === 'cage' && !CAGE.guideAccepted && !CAGE.sessionGuideConfirmed && !CAGE.running) {
     cageOpenGuideModal(false);
   }
   return r;
@@ -17672,9 +17957,7 @@ function cageOpenGuideModal(startOnConfirm = false) {
   renderCage();
   showModal('dlgCageGuide', true);
   if ($('cageGuideBox')) $('cageGuideBox').scrollTop = 0;
-  if (!CAGE.virt_checked) {
-    cageRefreshStatus(true).catch(() => {});
-  }
+  if (!CAGE.virt_checked && !CAGE.fitness) cageRefreshStatus(true);
 }
 
 async function cageConfirmGuide(andStart = false) {
@@ -17705,8 +17988,11 @@ function cageRenderFit(unsupported) {
   });
   const put = (k, v, st) => { const el = $('va_' + k); if (el) { setCls(el, 'vm-row ' + (st || 'good')); setTxt(el.querySelector('.vm-v'), v); el.title = v; } };
   const res = CAGE.resources || {}, al = res.allocation || {}, ef = res.effective || al;
+  setTxt('cagePlanTitle', al.automatic === false ? '手动配置' : '自动配置');
   const c = res.effective_cpus || ef.cpus || al.cpus, m = res.effective_memory_gib || ef.memory_gib || al.memory_gib;
-  put('res', c && m ? `${m} GB 内存 · ${c} 线程` : '自动');
+  const plan = c && m ? `${m} GB 内存 · ${c} 线程` : '等待读取';
+  put('res', plan);
+  setTxt('vsRes', (al.automatic === false ? '手动 · ' : '自动 · ') + plan + (res.restart_required ? '（重启生效）' : ''));
   const off = CAGE.bridge_mode === 'blocked';
   cageRenderFps();
   put('net', CAGE.bridge_label ? maskSens(viaShort()) : '检测中…', off ? 'fair' : 'good');
@@ -17716,19 +18002,22 @@ function cageRenderFit(unsupported) {
   put('reg', b.state === 'pending' ? '已保存，重启虚拟机后生效' : (b.mode === 'fixed' && where ? `与本机环境一致：${where}` : (where ? `自动跟随：${where}` : '自动跟随，联网后识别')), b.state === 'pending' ? 'fair' : 'good');
   put('ui', '跟随面板');
 
-  const lock = unsupported || f.level === 'block', wait = !CAGE.inited && !CAGE.fitness || f.level === 'wait';
+  const lock = unsupported || f.level === 'block', wait = !CAGE.fitness || f.level === 'wait';
   const btn = $('btnCageHeroStart'), opening = !!CAGE.starting || cageLoading();
   if (btn) {
-    btn.disabled = opening || lock || wait;
-    setTxt('txtCageHeroStart', opening ? '正在启动…' : lock ? '无法启动' : wait ? '检测中…' : '启动');
+    btn.disabled = opening || lock || wait || !!CAGE._statusIssue;
+    setTxt('txtCageHeroStart', opening ? '正在启动…' : CAGE._statusIssue ? '等待检测' : lock ? '无法启动' : wait ? '检测中…' : '启动');
   }
   const bad = (f.items || []).filter(i => i.state === 'block'), soft = (f.items || []).filter(i => i.state === 'fair');
   let msg = '正在检测本机配置…', cls = '';
   if (opening) msg = '正在启动，首次启动耗时较长，请稍候…';
+  else if (CAGE._statusIssue) { cls = 'block'; msg = CAGE._statusIssue; }
   else if (lock) { cls = 'block'; msg = bad.length ? bad.map(i => i.tip).join('') : (CAGE.virt_detail || '当前系统版本不支持。'); }
   else if (CAGE.last_error) { cls = 'block'; msg = CAGE.last_error; }
-  else if (f.level === 'fair') { cls = 'fair'; msg = '可以运行，但性能可能受限。' + (soft[0] ? soft[0].tip.replace(/^可以运行，[^。]*。/, '') : ''); }
-  else if (f.level === 'good') { cls = 'good'; msg = '本机可流畅运行，请点“启动”。'; }
+  else if (f.level === 'fair') { cls = 'fair'; msg = (by.free?.state === 'fair' && by.free.tip) || soft[0]?.tip || '可以运行，但性能可能受限。'; }
+  else if (off) { cls = 'fair'; msg = '当前无法联网，点击“启动”可查看连接选项。'; }
+  else if (f.level === 'pending') msg = by.virt?.tip || '首次启动时会检查虚拟化支持，安装可能需要几分钟。';
+  else if (f.level === 'good') { cls = 'good'; msg = '配置检查通过，可以启动。'; }
   setCls('cageStageMsg', 'vm-msg ' + cls);
   setTxt('cageStageMsg', msg);
   if ($('btnVmVirtGo')) $('btnVmVirtGo').style.display = CAGE.virt_checked && !CAGE.virt_passed && CAGE.virt_fix === 'system' ? '' : 'none';
@@ -17738,7 +18027,7 @@ async function cageRecheck() {
   const b = $('btnVmRecheck');
   if (b) { b.disabled = true; b.textContent = '检测中…'; }
   CAGE.last_error = '';
-  try { await cageRefreshStatus(true); toast(CAGE.fitness && CAGE.fitness.title || '检测完成'); }
+  try { const r = await cageRefreshStatus(true); if (r !== undefined) toast(CAGE._statusIssue || CAGE.fitness?.title || '检测完成'); }
   finally { if (b) { b.disabled = false; b.textContent = '重新检测'; } }
 }
 
@@ -17779,7 +18068,8 @@ async function cageSyncGuardlineBridge() {
 }
 
 async function cageStartEmbedded() {
-  if (CAGE.starting) return;
+  if (CAGE.starting || CAGE._statusIssue || CAGE.fitness?.level === 'wait') return;
+  ++cageStatusSeq;
   CAGE.starting = true;
   CAGE.last_error = '';
   renderCage();
@@ -17816,6 +18106,7 @@ function cageStopEnv() {
     async () => {
       toast('正在停止 Guardline 虚拟机…');
       const r = await ccbCall('cage_stop');
+      ++cageStatusSeq;
       if (r?.ok) {
         Object.assign(CAGE, r, { running: false, controller_alive: false, bootAt: 0, bootErr: '', nav: {} });
         if (CAGE.fullscreen) toggleCageFullscreen(false);

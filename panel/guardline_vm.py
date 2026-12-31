@@ -67,6 +67,7 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         self._unpack_err: str = ""
         self._guest_os_cache: dict | None = None
         self._guest_os_ts: float = 0.0
+        self._probe_lock = threading.Lock()
 
         self._workbench_url: str = ""
         self._expected_port: int = 0
@@ -336,6 +337,22 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         except OSError:
             return False
 
+    def _probe_host(self, force: bool) -> None:
+        # 同一时刻只运行一次检测。手动重试不受后台轮询的冷却时间限制。
+        previous = self._guest_os_cache
+        with self._probe_lock:
+            if self._guest_os_cache is not previous:
+                return
+            if not force and self._guest_os_cache is not None:
+                if not self._guest_os_cache.get("probe_error") or time.monotonic() - self._guest_os_ts < 30:
+                    return
+            rc, doc, _ = self._run_cage_json(["guest-os", "--json"], timeout=12.0)
+            if not doc or (rc and "hostCheckPassed" not in doc and not doc.get("workbenchSupport")):
+                # 超时和空响应不能说明 Windows 功能被关闭。
+                doc = {"probe_error": True}
+            self._guest_os_cache = doc
+            self._guest_os_ts = time.monotonic()
+
     def status(self, probe_virt: bool = False) -> dict:
         root = self._find_or_unpack_engine(allow_unpack=False)
         bundled_ready = (root is not None) or self._has_bundled_zip()
@@ -356,14 +373,8 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
             if self._floating:
                 self._gui_invoke(self._ui_hide_panel)
 
-        now = time.monotonic()
-        if (probe_virt or self._guest_os_cache is None) and root and (now - self._guest_os_ts > 30.0):
-            self._guest_os_ts = now
-            rc, doc, _ = self._run_cage_json(["guest-os", "--json"], timeout=12.0)
-            if doc:
-                self._guest_os_cache = doc
-            elif rc != 0:
-                self._guest_os_cache = {"hostCheckPassed": False, "detail": "未能完成虚拟化环境检测"}
+        if root:
+            self._probe_host(probe_virt)
 
         gos = self._guest_os_cache or {}
         _mac_block = _mac_cage_unsupported_reason()
@@ -372,7 +383,6 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
         way = self.egress_now()
         b_mode, b_label = way["mode"], way["label"]
         res_info = self.resources_read()
-        def_virt_msg = "虚拟机组件已就绪"
         return {
             "ok": True,
             "platform": "macos" if IS_MAC else "windows",
@@ -386,10 +396,10 @@ class GuardlineVM(VMNetworkMixin, VMHostMixin, VMViewMixin, VMFloatMixin, VMCont
             "starting": self._starting,
             "floating": self._floating,
             "url_port": self._expected_port if self._running else 0,
-            "virt_checked": bool(gos),
-            "virt_passed": bool(gos.get("hostCheckPassed", True)),
+            "virt_checked": "hostCheckPassed" in gos,
+            "virt_passed": bool(gos.get("hostCheckPassed")),
             "virt_support": str(gos.get("workbenchSupport") or ""),
-            "virt_detail": self._virt_text(gos) if gos else def_virt_msg,
+            "virt_detail": self._virt_text(gos),
             "virt_fix": self._virt_fix_kind(gos),
             "bridge_port": self._socks_bridge.port,
             "bridge_mode": b_mode,

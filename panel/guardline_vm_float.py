@@ -163,27 +163,40 @@ class VMFloatMixin:
         except Exception:
             pass
 
-    def _float_rect(self, form):
-        """上次的位置；没有记录，或那块屏幕不在了，就放在面板所在屏幕的中间。"""
+    def _float_destination(self, form):
+        """按保存时的标题栏找到原屏幕，屏幕已移除则改用面板所在屏幕。"""
         from System.Drawing import Rectangle
         from System.Windows.Forms import Screen
-        k = max(1.0, form.DeviceDpi / 96.0)
         try:
             d = json.loads(self._float_file().read_text("utf-8"))
-            r = Rectangle(int(d["x"]), int(d["y"]), max(int(MIN_W * k), int(d["w"])), max(int(MIN_H * k), int(d["h"])))
-            top = Rectangle(r.X + r.Width // 4, r.Y, r.Width // 2, int(30 * k))  # 标题栏中段要看得见，才拖得动
-            for s in Screen.AllScreens:
-                if s.WorkingArea.Contains(top):
-                    return Rectangle(r.X, r.Y, min(r.Width, s.WorkingArea.Width), min(r.Height, s.WorkingArea.Height))
+            r = Rectangle(int(d["x"]), int(d["y"]), int(d["w"]), int(d["h"]))
+            if r.Width > 0 and r.Height > 0:
+                for s in Screen.AllScreens:
+                    if s.WorkingArea.Contains(r.X + r.Width // 2, r.Y):
+                        return s.WorkingArea, r
         except Exception:
             pass
-        a = Screen.FromControl(form).WorkingArea
-        w, h = min(int(1280 * k), int(a.Width * 0.9)), min(int(840 * k), int(a.Height * 0.9))
-        return Rectangle(a.X + (a.Width - w) // 2, a.Y + (a.Height - h) // 2, w, h)
+        return Screen.FromControl(form).WorkingArea, None
+
+    @staticmethod
+    def _float_layout(area, saved, dpi):
+        """先限制最小尺寸及窗口大小，再按工作区的实际原点收回越界部分。"""
+        from System.Drawing import Rectangle, Size
+        k = max(1.0, dpi / 96.0)
+        minimum = Size(min(int(MIN_W * k), area.Width), min(int(MIN_H * k), area.Height))
+        if saved is None:
+            w = max(minimum.Width, min(int(1280 * k), int(area.Width * 0.9)))
+            h = max(minimum.Height, min(int(840 * k), int(area.Height * 0.9)))
+            x, y = area.X + (area.Width - w) // 2, area.Y + (area.Height - h) // 2
+        else:
+            w = min(area.Width, max(minimum.Width, saved.Width))
+            h = min(area.Height, max(minimum.Height, saved.Height))
+            x = max(area.X, min(saved.X, area.X + area.Width - w))
+            y = max(area.Y, min(saved.Y, area.Y + area.Height - h))
+        return minimum, Rectangle(x, y, w, h)
 
     def _ui_float_open_win(self) -> None:
-        from System.Drawing import Size
-        from System.Windows.Forms import DockStyle, Form, FormStartPosition
+        from System.Windows.Forms import DockStyle, Form, FormStartPosition, FormWindowState
         main = self._main_win.native
         w = self._float_win
         if w is None or w.IsDisposed:
@@ -191,9 +204,6 @@ class VMFloatMixin:
             w.Text = TITLE
             w.StartPosition = FormStartPosition.Manual
             w.Icon = main.Icon
-            k = max(1.0, main.DeviceDpi / 96.0)
-            w.MinimumSize = Size(int(MIN_W * k), int(MIN_H * k))
-            w.Bounds = self._float_rect(main)
 
             def closing(_s, e):
                 # 只有面板退出或电脑关机才真的关；别的情况都是收回，否则画面会跟着窗口一起没了
@@ -204,7 +214,15 @@ class VMFloatMixin:
 
             w.FormClosing += closing
             self._float_win = w
+        # 收回后再次分离时，屏幕和工作区也可能已变化。
+        normal = w.WindowState == FormWindowState.Normal
+        if normal:
+            area, saved = self._float_destination(main)
+            w.MinimumSize, w.Bounds = self._float_layout(area, saved, main.DeviceDpi)
         self._ui_float_paint()
+        # 创建窗口句柄或移到另一台显示器后，按目标屏幕的实际 DPI 校正。
+        if normal and w.DeviceDpi != main.DeviceDpi:
+            w.MinimumSize, w.Bounds = self._float_layout(area, saved, w.DeviceDpi)
         w.Controls.Add(self._host_panel)
         self._host_panel.Dock = DockStyle.Fill
         self._host_panel.Visible = True

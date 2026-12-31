@@ -376,20 +376,26 @@ _JS = r"""
   // 画面帧率：量出屏幕刷新率，随窗口尺寸一起告诉虚拟机，并统计真正显示出来的帧数
   let hz = +(localStorage.getItem('gl-hz') || 0) || 0, bat = false, lastSize = null, shown = 0, due = false, moving = 0;
   // 显示端跟不上时自动降一档，稳住一阵再试着升回去；每台电脑按自己的实际表现来
-  const Fit = () => {
-    let of = 0, list = [60], i = 0, bad = 0, good = 0, hold = 60, upAt = -1, t = 0;
+  const Fit = hz => {
+    const list = [];
+    for (let n = 1; n <= 10; n++) {
+      const v = Math.round(hz / n);
+      if (v < 70) break;
+      if (v <= 165) list.push(v);
+    }
+    list.push(60);
+    let i = 0, bad = 0, good = 0, hold = 60, upAt = -1, t = 0;
     return {
       get lim() { return i ? list[i] : 0; },
-      // 每秒一次：hz 屏幕刷新率，pace 画面在动时页面每秒实际能刷新几次
-      feed(hz, pace) {
-        if (hz !== of) { of = hz; list = []; for (let n = 1; n <= 10; n++) { const v = Math.round(hz / n); if (v < 70) break; if (v <= 165) list.push(v); } list.push(60); i = bad = good = 0; hold = 60; upAt = -1; }
+      // 每秒一次，pace 表示画面在动时页面每秒实际能刷新几次
+      feed(pace) {
         t++; const was = i;
         if (pace < list[i] * .9) { good = 0; if (++bad >= 3 && i < list.length - 1) { if (upAt >= 0 && t - upAt < 20) hold = Math.min(1800, hold * 2); i++; bad = 0; } }
         else { bad = 0; if (i && pace >= Math.min(list[i - 1] * 1.1, hz * .95)) { if (++good >= hold) { i--; good = 0; upAt = t; } } else good = 0; }
         return i !== was;
       } };
   };
-  const fit = Fit();
+  let fit = Fit(hz);
   const rawFetch = window.fetch.bind(window);
   // 画面越大每帧要画的点越多。默认按原尺寸画，保证文字清楚，超过上限时改用 60 帧（再高虚拟机画不过来，反而更卡）；
   // 选“流畅优先”才让虚拟机画小一点、由这边放大
@@ -474,7 +480,10 @@ _JS = r"""
     const v = await nextHz(hz); busyHz = false;
     // 画面正忙时量出来会偏低，不算数
     if (v === hz || v < hz && performance.now() - moving < 8000) return;
-    hz = v; try { localStorage.setItem('gl-hz', String(v)); } catch (_) {}
+    // 换屏后先清掉旧屏的限帧和升降档计数，静止画面也能立即按新刷新率重发。
+    hz = v;
+    fit = Fit(hz);
+    try { localStorage.setItem('gl-hz', String(v)); } catch (_) {}
     resend();
   };
   setTimeout(checkHz, 1200); setInterval(checkHz, 30000);
@@ -490,8 +499,14 @@ _JS = r"""
     if (n >= 30) moving = now;
     // 窗口不在前台时系统会给页面限速，那时量的不算
     if (n >= 30 && hz && !bat && !document.hidden && document.hasFocus()) {
+      const sampleFit = fit;
       let k = 0, t0 = 0;
-      const f = x => { if (!t0) t0 = x; else k++; if (x - t0 < 600) return requestAnimationFrame(f); if (document.hasFocus() && fit.feed(hz, k * 1000 / (x - t0))) resend(); };
+      const f = x => {
+        if (sampleFit !== fit) return; // 采样中途换了屏，丢弃混合样本
+        if (!t0) t0 = x; else k++;
+        if (x - t0 < 600) return requestAnimationFrame(f);
+        if (document.hasFocus() && fit.feed(k * 1000 / (x - t0))) resend();
+      };
       requestAnimationFrame(f);
     }
     const lim = bat ? 0 : big && hz > 60 ? 60 : fit.lim, v = JSON.stringify([n, hz, bat, lim]); if (v === sent) return; sent = v;
