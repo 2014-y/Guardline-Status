@@ -4,7 +4,7 @@
 
 <br>
 
-[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.8-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
+[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.9-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
 [**下载**](#下载)　·　[功能](#功能)　·　[工作原理](#工作原理)　·　[核心技术](#核心技术)　·　[系统架构](#系统架构)　·　[快速开始](#快速开始)　·　[使用指南](#使用指南)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
 
@@ -666,14 +666,16 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 | 系统 | 安装包 | 大小 |
 | :--- | :--- | ---: |
-| **Windows** 10 / 11（64 位） | [`Guardline-Status-v3.4.8-Setup.exe`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-v3.4.8-Setup.exe) | 884 MB |
-| **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.8-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/latest/download/Guardline-Status-macOS-v3.4.8-Universal2.dmg) | 805 MB |
-| **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.2.zip`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.8/Claude-Region-Plugin-v2.2.2.zip) | 80 KB |
+| **Windows** 10 / 11（64 位） | [`Guardline-Status-v3.4.9-Setup.exe`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.9/Guardline-Status-v3.4.9-Setup.exe) | 884 MB |
+| **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.8-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.8/Guardline-Status-macOS-v3.4.8-Universal2.dmg) | 805 MB |
+| **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.2.zip`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.9/Claude-Region-Plugin-v2.2.2.zip) | 80 KB |
 
-桌面安装包已内置插件。**浏览器插件 v2.2.2** 单独发布，修复了部分网页的脚本兼容性和插件开关问题。使用 Chrome 或 Edge 的用户可下载上方 ZIP，解压后在扩展管理页加载或更新，再刷新已打开的网页。
+> **升级提示** 如果原安装包带有设备管理员密钥或部署方专用组件，请使用原部署方的升级包，以保留原有登录方式。
+
+Windows v3.4.9 已内置**浏览器插件 v2.2.2**，修复了部分网页的脚本兼容性和插件开关问题。使用 Chrome 或 Edge 的用户可下载上方 ZIP，解压后在扩展管理页加载或更新，再刷新已打开的网页。
 
 > [!NOTE]
-> 各版本的 SHA‑256 校验值见对应的 [版本说明](https://github.com/2014-y/Guardline-Status/releases/latest)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
+> SHA‑256 校验值见 [Windows 与插件版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.9) 和 [macOS 版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.8)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
 
 <details>
 <summary><b>系统要求</b></summary>
@@ -1043,7 +1045,18 @@ v3.4.8 的安装包在发布前完成以下检查：
 
 ## 更新日志
 
-最新版本 **v3.4.8**：全新界面、修复中心、公共网络认证，节点更新失败时自动恢复。
+Windows 最新版为 **v3.4.9**，macOS 最新版为 **v3.4.8**。
+
+<details open>
+<summary><b>v3.4.9 更新内容（Windows）</b></summary>
+<br>
+
+- **连接监控**默认合并同一设备访问相同网站、使用相同线路的连接，支持展开明细和暂停后搜索。
+- **面板布局**减少底部留白，改善字号放大时的卡片布局和全屏工具栏。
+- **独立环境**修复安装进度和启动检测提示，自动分配时保留磁盘配额。分离窗口会适应目标屏幕，换屏后重新计算帧率限制。
+- **浏览器插件**内置 v2.2.2，修复部分网页脚本兼容性与开关状态问题。
+
+</details>
 
 <details>
 <summary><b>v3.4.8 更新内容</b></summary>
