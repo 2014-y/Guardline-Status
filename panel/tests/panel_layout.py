@@ -93,6 +93,21 @@ def run():
         page.route("**/*", lambda route: route.fulfill(body=html, content_type="text/html; charset=utf-8")
                    if route.request.url == URL else route.abort())
         page.goto(URL)
+        for state, label in {
+            "ext_detected": "已安装", "ext_unknown": "待确认", "ext_disabled": "已停用",
+            "need_ext": "待安装", "aligned": "已同步", "off": "待启用",
+            "need_restart": "待重启", "policy_conflict": "策略冲突",
+        }.items():
+            page.evaluate("ec => ccbRenderExternalChromeState(ec)", {
+                "installed": True, "state": state, "badge": "Chrome " + label, "summary": "说明 " + label,
+            })
+            assert page.locator("#ccbQuickChromePill").text_content() == label
+            assert page.locator("#ccbChromeStatePill").text_content() == "Chrome " + label
+            assert page.locator("#ccbQuickChromeDesc").text_content() == "说明 " + label
+        page.evaluate("ccbRenderExternalChromeState({ installed: false })")
+        for name in ("ccbQuickChromePill", "ccbChromeStatePill"):
+            assert page.locator("#" + name).evaluate("el => el.style.display") == "none"
+        print("PASS Chrome 扩展状态与快捷卡片")
         page.add_style_tag(content="* { transition: none !important; animation: none !important }")
         page.evaluate("document.fonts.ready")
         for width, height in [(1403, 851), (1920, 1080), (1000, 650)]:

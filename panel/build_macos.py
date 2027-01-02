@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Universal2 (Apple Silicon arm64 + Intel x86_64) macOS DMG Builder for Guardline Status (v3.4.9).
+Universal2 (Apple Silicon arm64 + Intel x86_64) macOS DMG Builder for Guardline Status.
 - Encrypts ui.html -> ui.dat (GLUI1\0 AES-256-CBC + HMAC-SHA256)
 - Optionally embeds deployer-supplied private assets (not part of this repository)
 - Compiles router_panel.py + local_monitor.py + audit_client.py into stripped Universal2 Cython .so binaries
@@ -13,6 +13,7 @@ import hmac
 import importlib.metadata as im
 import inspect
 import os
+import platform
 import secrets
 import shutil
 import subprocess
@@ -26,7 +27,7 @@ from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 HERE = Path(__file__).resolve().parent
-APP_VERSION = "3.4.9"
+APP_VERSION = "3.4.10"
 APP_NAME = "Guardline Status"
 
 if sys.platform == "darwin" and "SSL_CERT_FILE" not in os.environ:
@@ -402,7 +403,7 @@ def prepare_bundled_mac_engines(out_dir: Path) -> Path:
 
     def _dl(url: str, dst: Path, label: str):
         print(f"[MacEngines] Downloading {label}: {url} ...", flush=True)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Guardline-MacBuilder/3.4.9"})
+        req = urllib.request.Request(url, headers={"User-Agent": f"Mozilla/5.0 Guardline-MacBuilder/{APP_VERSION}"})
         tmp = dst.with_suffix(dst.suffix + ".part")
         with urllib.request.urlopen(req, timeout=180, context=ctx) as resp, tmp.open("wb") as fp:
             while True:
@@ -522,8 +523,13 @@ def main():
 
     patch_pywebview_cocoa()
     universal2 = ensure_universal2_site_packages()
-    arch_tag = "Universal2" if universal2 else "x86_64"
-    dmg_name = f"Guardline Status-macOS-v{APP_VERSION}-{arch_tag}.dmg"
+    arch_tag = "Universal2" if universal2 else platform.machine()
+    dmg_name = f"Guardline-Status-macOS-v{APP_VERSION}-{arch_tag}.dmg"
+    mihomo_src = HERE / "mihomo_core.py"
+    if not mihomo_src.is_file():
+        mihomo_src = HERE.parent / "mihomo-core" / "mihomo_core.py"
+    if not mihomo_src.is_file():
+        raise FileNotFoundError(f"缺少本机代理模块 {mihomo_src}，请从完整仓库构建")
 
     build_dir = Path(tempfile.mkdtemp(prefix="rp_mac_u2_"))
     try:
@@ -575,7 +581,7 @@ def main():
                 ("net_portal_dev", HERE / "net_portal_dev.py"),
                 ("guardline_vm_ctl", HERE / "guardline_vm_ctl.py"),
                 ("float_hud", HERE / "float_hud.py"),
-                ("mihomo_core", HERE / "mihomo_core.py"),
+                ("mihomo_core", mihomo_src),
             ],
             universal2=universal2,
         )
@@ -639,7 +645,15 @@ def main():
             "--name", APP_NAME,
             "--osx-bundle-identifier", "com.guardline.status",
             "--specpath", str(spec_dir),
+            "--paths", str(mihomo_src.parent),
         ]
+        # python.org 的 macOS 发行版可能放在非默认目录。显式收集 _ssl 和
+        # _hashlib 依赖的库，避免 PyInstaller 只去 /Library/Frameworks 里找。
+        ssl_libs = [Path(sys.base_prefix) / "lib" / name
+                    for name in ("libssl.3.dylib", "libcrypto.3.dylib")]
+        for lib in ssl_libs:
+            if lib.is_file():
+                cmd_spec += ["--add-binary", f"{lib}:."]
         if universal2:
             cmd_spec += ["--target-arch", "universal2"]
         if icns_p:
@@ -710,6 +724,14 @@ def main():
             info_plist.write_bytes(plistlib.dumps(pl))
         main_bin = app_bundle / "Contents" / "MacOS" / APP_NAME
         print(f"[VERIFY] Main executable archs: {get_archs(main_bin)}")
+        frameworks = app_bundle / "Contents" / "Frameworks"
+        for lib in ssl_libs:
+            if lib.is_file() and not (frameworks / lib.name).is_file():
+                raise RuntimeError(f"安装包缺少 {lib.name}")
+        if universal2:
+            for item in (main_bin, *frameworks.rglob("*.so"), *frameworks.rglob("*.dylib")):
+                if not {"x86_64", "arm64"}.issubset(get_archs(item)):
+                    raise RuntimeError(f"缺少 Universal2 架构：{item.name}")
 
         if mac_engines_stage and mac_engines_stage.is_dir():
             dst_be = app_bundle / "Contents" / "Resources" / "bundled_engines"
@@ -720,6 +742,8 @@ def main():
 
         subprocess.run(["xattr", "-cr", str(app_bundle)], check=False)
         subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app_bundle)], check=True)
+        subprocess.run(["codesign", "--verify", "--deep", "--strict", "--all-architectures",
+                        str(app_bundle)], check=True)
 
         dmg_stage = build_dir / "dmg_stage"
         dmg_stage.mkdir(parents=True, exist_ok=True)
@@ -728,12 +752,10 @@ def main():
         (dmg_stage / "首次打开说明.txt").write_text(
             "【Guardline Status 苹果 Mac 安装与首次打开说明】\n\n"
             "1. 将左侧『Guardline Status』图标拖入右侧『Applications (应用程序)』文件夹。\n"
-            "2. 本安装包为 Universal2 双架构通用版，原生支持 Apple Silicon (M1/M2/M3/M4) 与 Intel 全系 Mac。\n"
-            "3. 首次打开如遇 macOS 提示『无法验证开发者』或『已损坏』：\n"
-            "   • macOS 14 及更早：在『访达 -> 应用程序』中右键点击『Guardline Status』选择『打开』。\n"
-            "   • macOS 15 及以上：双击弹出提示点取消后，打开『系统设置 -> 隐私与安全性』拉到底部点击『仍要打开』。\n"
-            "   • 或打开『终端 (Terminal)』粘贴执行以下命令一键放行：\n"
-            "     xattr -dr com.apple.quarantine \"/Applications/Guardline Status.app\"\n",
+            f"2. 版本 v{APP_VERSION}，架构 {arch_tag}。此安装包采用本地签名，未经 Apple 公证。\n"
+            "3. 若 macOS 无法验证开发者，请先核对下载来源和发布页上的 SHA-256。\n"
+            "   确认可信后，可到『系统设置 → 隐私与安全性』中为 Guardline Status 选择『仍要打开』。\n"
+            "   如果文件损坏或校验值不符，请停止安装，重新下载。\n",
             encoding="utf-8",
         )
 

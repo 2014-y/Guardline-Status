@@ -968,6 +968,7 @@ class LocalSysProbe:
     def __init__(self, router_exit_provider=None):
         self._router_exit_provider = router_exit_provider
         self._lock = threading.Lock()
+        self._closing = threading.Event()
         self._pool = ThreadPoolExecutor(max_workers=12, thread_name_prefix="local-http")
         self._hist = deque(maxlen=60)
         self._prev = None  # (t, rx, tx, ifidx)
@@ -994,8 +995,15 @@ class LocalSysProbe:
         self._best_if = 0
         self._started = time.time()
 
+    def shutdown(self):
+        """应用退出时取消排队的探测，等正在使用系统网络库的工作线程退出。"""
+        self._closing.set()
+        self._pool.shutdown(wait=True, cancel_futures=True)
+
     # ---------------------------------------------------- 周期任务（由监测线程驱动）
     def tick(self, active: bool):
+        if self._closing.is_set():
+            return
         now = time.time()
         mem, times = _mem_cpu_times()
         self._mem = mem
@@ -1028,6 +1036,8 @@ class LocalSysProbe:
             threading.Thread(target=self._probe_services, name="local-svc-probe", daemon=True).start()
 
     def recheck(self, svc: bool = True, invalidate: bool = False):
+        if self._closing.is_set():
+            return
         should_start = False
         gen = 0
         with self._lock:
@@ -1227,7 +1237,8 @@ class LocalSysProbe:
                         break
                     if (now_m - quorum_at) >= 0.85:
                         break
-                time.sleep(0.08)
+                if self._closing.wait(0.08):
+                    break
             batch_res = {}
             for fn, ff in fut_map.items():
                 if ff.done():
@@ -1243,7 +1254,8 @@ class LocalSysProbe:
         ips = [d.get("ip") for d in res.values() if d.get("ip")]
         if not ips:
             # Wi-Fi 瞬时重连/漫游（约 1s）可能导致首批探测全超时：短暂等待后快速重试一次再判定 fail
-            time.sleep(0.8)
+            if self._closing.wait(0.8):
+                return
             res, futs = run_batch(max_wait=3.2, per_req_to=2.8)
             ips = [d.get("ip") for d in res.values() if d.get("ip")]
         # 限流（429/403）的源进入冷却；节流源成功后按间隔暂停，并缓存结果
@@ -1331,6 +1343,8 @@ class LocalSysProbe:
                 self._exit = out
                 self._exit_ts = time.time()
                 self._exit_busy = False
+        if self._closing.is_set():
+            return
         if rerun_gen is not None:
             threading.Thread(target=self._probe_exit, args=(rerun_gen,), name="local-exit-probe", daemon=True).start()
             return
@@ -1373,6 +1387,8 @@ class LocalSysProbe:
             name, abbr, url = item
             best = None
             for _ in range(2):
+                if self._closing.is_set():
+                    break
                 try:
                     _st, _b, ms = self._fetch(url, timeout=6.0, want_body=False)
                     best = ms if best is None else min(best, ms)
@@ -1521,7 +1537,7 @@ class LocalNetMonitor:
 
     # ---------------------------------------------------- 生命周期
     def start(self):
-        if not AVAILABLE or (self._thread and self._thread.is_alive()):
+        if not AVAILABLE or self._sys._closing.is_set() or (self._thread and self._thread.is_alive()):
             return
         self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name="local-net-monitor", daemon=True)
@@ -1529,6 +1545,12 @@ class LocalNetMonitor:
 
     def stop(self):
         self._stop.set()
+
+    def shutdown(self):
+        # stop 仅暂停采样，可再次 start。最终退出还必须等 HTTP 线程停止，
+        # 否则 macOS 可能在这些线程仍在加载证书时卸载网络库。
+        self.stop()
+        self._sys.shutdown()
 
     def touch(self):
         """界面正在查看本机数据：切换到高频采样。"""
@@ -1557,6 +1579,8 @@ class LocalNetMonitor:
         self._sys.recheck(svc=True)
 
     def recheck_exit_now(self, invalidate: bool = False):
+        if self._sys._closing.is_set():
+            return
         self._sys.recheck(svc=False, invalidate=invalidate)
         if not self._sys._net_busy:
             self._sys._net_busy = True

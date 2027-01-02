@@ -32,4 +32,11 @@ rpc_capsule.dat
 *.lib
 panel/vendor/
 panel/.native_pyd_cache/
+panel/.venv-mac/
+/.browser-mac-cache/
+/.cage-mac-cache/
+/.cython-u2-cache/
+/.mihomo-mac-cache/
+.portal_capsule.dat
+.portal_capsule.sha
 tools/

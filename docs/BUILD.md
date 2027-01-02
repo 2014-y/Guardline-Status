@@ -82,7 +82,24 @@ python router_panel.py
 
 ## 编译 macOS 安装包
 
-在 macOS 上运行 `panel/build_macos_dmg.sh`。通用安装包需要 python.org 提供的 Universal 2 版 Python 3.12。
+请使用完整仓库、Xcode 命令行工具和 python.org 提供的 Universal 2 版 Python 3.12。在仓库根目录运行
+
+```bash
+PYTHON_BIN=python3.12 bash panel/build_macos_dmg.sh
+```
+
+通用版会生成 `panel/Guardline-Status-macOS-v<版本>-Universal2.dmg`。如果依赖缺少另一种架构，脚本可能只生成带当前架构名称的安装包。发布前请检查文件名和构建日志，确认主程序及扩展均包含 arm64 和 x86_64。
+
+在 `panel/` 目录可以单独运行下列回归测试。前两项使用临时资料或模拟请求，界面测试需要 Playwright 和已安装的 Google Chrome。
+
+```bash
+.venv-mac/bin/python tests/chrome_extension_status.py
+.venv-mac/bin/python tests/local_monitor_shutdown.py
+.venv-mac/bin/python -m pip install playwright
+.venv-mac/bin/python tests/panel_layout.py
+```
+
+脚本使用本地签名。对外发布前请校验 DMG，挂载并复制应用，在隔离的测试环境下检查启动、程序坞图标和退出。确认公开版没有包含部署方专用文件。
 
 ## 可选配置
 

@@ -3767,7 +3767,7 @@ class Backend:
         self._guard_wake.set()
         self.stop()
         try:
-            self._local.stop()
+            self._local.shutdown()
         except Exception:
             pass
         try:
@@ -7632,7 +7632,7 @@ class Api:
         self._live_stop = threading.Event()
         self._b.live_fn = lambda: self._env_live
         self.cfg_recovered = bool(CFG_RECOVERED)
-        self.version_text = "v3.4.9"
+        self.version_text = "v3.4.10" if IS_MAC else "v3.4.9"
         self._hud = FloatHudController(
             gui_invoke=self._gui_call,
             get_state=self._build_hud_snapshot,
@@ -10756,6 +10756,9 @@ def _bind_mac_app(api, teardown):
             def applicationWillTerminate_(self, note):
                 mark_panel_clean_exit()
                 teardown()
+                # 程序坞和 ⌘Q 直接从 Cocoa 退出，不会回到 entry()。与关闭窗口
+                # 共用同一个退出路径，以免系统卸载运行库时后台线程还在访问它们。
+                _end_now()
 
             def applicationShouldHandleReopen_hasVisibleWindows_(self, app, visible):
                 try:
@@ -11110,6 +11113,12 @@ def run_gui(start_hidden: bool = False):
         torn.append(1)
         threading.Thread(target=lambda: (time.sleep(25), _end_now()), daemon=True).start()  # 某一步卡住也要能退出
 
+        try:
+            fast_srv.shutdown()
+            fast_srv.server_close()
+        except Exception as e:
+            print("teardown:", repr(e))
+
         def _core_down():
             if core is not None:
                 core.shutdown()  # 停止内核并恢复系统代理
@@ -11133,7 +11142,10 @@ def run_gui(start_hidden: bool = False):
 
     try:
         _dbg = False if getattr(sys, "frozen", False) else bool(os.environ.get("PANEL_DEBUG"))
-        _ico = str(ICON) if (IS_WIN and ICON.exists()) else (str(ICON_PNG) if ICON_PNG.exists() else None)
+        # 打包后的 Mac 应用使用 Info.plist 中带留白的 .icns，避免覆盖程序坞图标。
+        _ico = None
+        if not (IS_MAC and getattr(sys, "frozen", False)):
+            _ico = str(ICON) if (IS_WIN and ICON.exists()) else (str(ICON_PNG) if ICON_PNG.exists() else None)
         if is_single and not os.environ.get("PANEL_NO_WATCHDOG"):
             spawn_panel_watchdog()
         if IS_MAC:
@@ -11142,10 +11154,6 @@ def run_gui(start_hidden: bool = False):
         mark_panel_clean_exit()
     finally:
         stop_wake.set()
-        try:
-            fast_srv.shutdown()
-        except Exception:
-            pass
         _teardown()
         if _posix_lock_fp is not None:
             try:

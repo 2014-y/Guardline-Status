@@ -1,6 +1,6 @@
 #!/bin/bash
 # Guardline Status macOS 一键原生编译 + DMG 打包脚本
-# 用法：将 router-panel 目录拷到任意 Mac 电脑，终端运行：bash build_macos_dmg.sh
+# 从完整仓库根目录运行 bash panel/build_macos_dmg.sh
 set -euo pipefail
 export COPYFILE_DISABLE=1
 
@@ -26,10 +26,11 @@ fi
 
 echo "[2/3] 安装/核对打包依赖 (pywebview / paramiko / cryptography / cython / pyinstaller) ..."
 "$VENV_DIR/bin/python" -m pip install --upgrade pip wheel >/dev/null
-"$VENV_DIR/bin/python" -m pip install "pywebview>=5.0" paramiko pyyaml cryptography cython pyinstaller
+# bcrypt 5.1.0 只有 macOS arm64 的 wheel，5.0.0 同时包含 Intel 和 Apple 芯片架构。
+"$VENV_DIR/bin/python" -m pip install "pywebview>=5.0" paramiko "bcrypt==5.0.0" pyyaml cryptography cython pyinstaller certifi
 
 echo "[3/3] 编译 Cython 原生扩展、加密 UI 与管理员密钥仓并打包 DMG ..."
 "$VENV_DIR/bin/python" "$HERE/build_macos.py"
 
-ls -lh "$HERE"/Guardline\ Status-macOS-*.dmg
+ls -lh "$HERE"/Guardline-Status-macOS-*.dmg
 echo "🎉 打包完成！可直接将生成的 .dmg 发给客户或自己安装使用。"

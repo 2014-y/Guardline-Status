@@ -3987,7 +3987,7 @@ html[data-mac][data-theme="light"] .main .tbl th{background:rgba(247,249,252,0.9
 <div>
 <div class="ab-title-row">
 <span class="ab-title">Guard<em>line</em> <span class="ab-title-sans">Status</span></span>
-<span class="pill primary-soft xs mono">v3.4.9</span>
+<span class="pill primary-soft xs mono" id="abVersionPill">v3.4.9</span>
 <span class="pill green xs"><i class="pill-dot"></i>支持设备模式与单机模式</span>
 <span class="pill xs" id="abOsPill">Windows 10 / 11</span>
 </div>
@@ -9183,7 +9183,8 @@ if (/Mac/i.test(navigator.platform || '')) {
   setTxt('abEncDesc', '密码仅存储于本机，其他设备无法解密。');
   setTxt('abSafe6Title', '加密存储与隐私模式');
   setTxt('abSafe6Desc', '登录密码与 Wi‑Fi 密码与本机绑定加密，仅本机可解密。截图前可开启隐私模式，隐藏 IP、MAC 与订阅地址。');
-  setTxt('abSpecVerPill', 'v3.4.9 · Universal2');
+  setTxt('abVersionPill', 'v3.4.10');
+  setTxt('abSpecVerPill', 'v3.4.10 · Universal2');
   setTxt('abArchVal', 'macOS WKWebView + Cython Universal2');
   setTxt('abArchSub', '支持 Apple 芯片与 Intel');
   setTxt('abInstallPath', '/Applications/Guardline Status.app');
@@ -16326,6 +16327,11 @@ function ccbRenderAiViewPane() {
   setTxt('ccbAivSysBrPill', !ec.installed ? '可使用内置浏览器' : (chAligned ? (ec.badge || 'Chrome 已同步') : (ec.badge || '待同步')));
   setCls('ccbAivSysBrPill', 'pill xs ' + (!ec.installed ? '' : (chAligned ? 'green' : 'amber')));
   setTxt('ccbAivSysBrList', bList);
+  if (['ext_detected', 'ext_unknown', 'ext_disabled'].includes(ec.state)) {
+    setTxt('ccbAivSysBrTz', ec.summary);
+    setTxt('ccbAivSysBrProt', '尚未验证');
+    return;
+  }
   setTxt('ccbAivSysBrTz', chAligned ? `${ai.iana_tz} · ${ai.locale}` : (ec.installed ? `未同步（当前读取本机 ${host.iana_tz}，点右上按钮一键同步）` : '—'));
   setTxt('ccbAivSysBrProt', chAligned ? '已防止真实 IP 泄露' : '点击「一键同步 Chrome」，防止真实 IP 泄露');
 }
@@ -16340,8 +16346,10 @@ function ccbRenderExternalChromeState(ec) {
     if (qDesc) setTxt(qDesc, ec?.summary || '将 Chrome 的时区与语言同步至出口地区');
     return;
   }
-  const clsMap = { aligned: 'green', policy_conflict: 'red', need_restart: 'amber', need_ext: 'amber', off: '' };
-  const shortMap = { aligned: '已同步', policy_conflict: '策略冲突', need_restart: '待重启', need_ext: '待安装', off: '待启用' };
+  const clsMap = { aligned: 'green', policy_conflict: 'red', need_restart: 'amber', need_ext: 'amber',
+    ext_detected: 'green', ext_unknown: 'amber', ext_disabled: 'amber', off: '' };
+  const shortMap = { aligned: '已同步', policy_conflict: '策略冲突', need_restart: '待重启', need_ext: '待安装',
+    ext_detected: '已安装', ext_unknown: '待确认', ext_disabled: '已停用', off: '待启用' };
   const cls = clsMap[ec.state] || '';
   if (pill) {
     pill.style.display = 'inline-flex';

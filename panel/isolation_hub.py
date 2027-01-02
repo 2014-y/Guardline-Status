@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import ctypes
+import errno
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
@@ -1516,7 +1517,10 @@ def _open_shared_read(lp_file: str):
             return open(lp_file, "rb")
         except FileNotFoundError:
             return None
-        except PermissionError:
+        except PermissionError as exc:
+            # macOS 隐私保护拒绝读取时，重试不会解除限制。
+            if IS_MAC and exc.errno == errno.EPERM:
+                return None
             if attempt < 2:
                 time.sleep(0.08)
         except OSError:
@@ -2042,6 +2046,7 @@ class IsolationHub:
         self._region_sync_seq: int = 1
         self._sync_mutex_handle = None
         self._sync_mutex_lock = threading.Lock()
+        self._closing = threading.Event()
         self._ip_tz_wake_evt = threading.Event()
         self._region_check_lock = threading.Lock()
         self._region_checked_m: float = -1e9
@@ -2116,10 +2121,14 @@ class IsolationHub:
             self._probe_exit_geo(False)
         except Exception:
             pass
+        if self._closing.is_set():
+            return
         try:
             self._ensure_bundled_engines_unpacked()
         except Exception:
             pass
+        if self._closing.is_set():
+            return
         try:
             self._ensure_kr_ext_staged()
             self._ensure_gecko_kr_ext_staged()
@@ -4887,6 +4896,8 @@ class IsolationHub:
 
     def _probe_exit_geo(self, force: bool = False, max_age: float = 15.0) -> dict:
         """多源并发竞速探测本机当前真实出口 IP 所属国家、城市、经纬度与时区（零硬编码国家兜底）。"""
+        if self._closing.is_set():
+            return {}
         now_m = time.monotonic()
         cached = self._machine_exit_cache
         if not force and cached and cached.get("ip") and cached.get("country") and (now_m - self._machine_exit_ts) < max_age:
@@ -4902,6 +4913,8 @@ class IsolationHub:
         use_socks = bool(eff_px.get("port") and eff_px.get("scheme") == "socks5" and not os.environ.get("PANEL_TEST_GEO_URL"))
 
         def _fetch_text(url: str, timeout: float = 2.8) -> str:
+            if self._closing.is_set():
+                raise InterruptedError("面板正在退出")
             if use_socks:
                 raw_b = self._fetch_url_via_socks5(str(eff_px["host"]), int(eff_px["port"]), url, ua_hdr, timeout=timeout)
                 return raw_b.decode("utf-8", "replace")
@@ -5058,6 +5071,8 @@ class IsolationHub:
         for _s, _u, _p in probes:
             threading.Thread(target=_worker, args=(_s, _u, _p), daemon=True).start()
         win_evt.wait(3.1)
+        if self._closing.is_set():
+            return {}
 
         with win_lock:
             parsed = dict(winner) if winner else None
@@ -6110,6 +6125,9 @@ class IsolationHub:
 
     def shutdown_cleanup(self) -> None:
         """面板退出时清理进程级会话状态（macOS launchctl 环境变量与互斥状态），确保『面板在即生效·退出自动恢复』。"""
+        self._closing.set()
+        self._ip_tz_wake_evt.set()
+        self._ai_cdp_wake_evt.set()
         try:
             self._update_region_sync_mutex(False)
         except Exception:
@@ -6317,9 +6335,11 @@ class IsolationHub:
 
     def _ip_tz_watch_loop(self):
         last_probe_m = 0.0
-        while True:
+        while not self._closing.is_set():
             woke = self._ip_tz_wake_evt.wait(2.0)
             self._ip_tz_wake_evt.clear()
+            if self._closing.is_set():
+                return
             now_m = time.monotonic()
             net_fp = self._local_net_fingerprint()
             fp_changed = bool(self._last_net_fp and net_fp != self._last_net_fp)
@@ -6330,8 +6350,8 @@ class IsolationHub:
                     interval = 4.0  # 刚断网时多看几次，网一恢复就马上接着保护
                 if (now_m - last_probe_m) < interval:
                     continue
-            if woke or fp_changed:
-                time.sleep(0.55)
+            if (woke or fp_changed) and self._closing.wait(0.55):
+                return
             last_probe_m = time.monotonic()
             self._check_exit_region_now()
 
@@ -6898,9 +6918,11 @@ class IsolationHub:
                     pass
 
     def _ai_apps_cdp_loop(self):
-        while True:
+        while not self._closing.is_set():
             self._ai_cdp_wake_evt.wait(3.0)
             self._ai_cdp_wake_evt.clear()
+            if self._closing.is_set():
+                return
             en = self._is_ip_tz_sync_enabled()
             if en:
                 try:
@@ -7624,27 +7646,89 @@ class IsolationHub:
                 pass
         return not self._detect_chrome_policy_conflicts()
 
-    def _inspect_chrome_profiles_ext(self) -> tuple[str, bool, list[Path]]:
+    @staticmethod
+    def _mac_chrome_extension_in_use(profile: Path) -> bool:
+        """只查询本账号 Chrome 是否打开了目标插件的存储锁，不读取存储内容。"""
+        lock = profile / "Local Extension Settings" / KR_EXT_ID / "LOCK"
+        try:
+            if not lock.is_file() or lock.is_symlink():
+                return False
+            check = subprocess.run(
+                ["/usr/sbin/lsof", "-nP", "-a", "-u", str(os.getuid()),
+                 "-c", "/^Google Chrome$/", "-Fp", "--", str(lock)],
+                capture_output=True, text=True, timeout=1,
+            )
+            return check.returncode == 0 and any(
+                row.startswith("p") and row[1:].isdigit() for row in check.stdout.splitlines()
+            )
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+    def _chrome_profile_extension_state(self, profile: Path) -> str:
+        unreadable = False
+        for name in ("Secure Preferences", "Preferences"):
+            path = profile / name
+            data = _read_json_safe(path)
+            if not isinstance(data, dict):
+                try:
+                    unreadable |= path.is_file()
+                except OSError:
+                    unreadable = True
+                continue
+            ext = data.get("extensions")
+            settings = ext.get("settings") if isinstance(ext, dict) else None
+            entry = settings.get(KR_EXT_ID) if isinstance(settings, dict) else None
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("state") == 0 or entry.get("disable_reasons"):
+                return "disabled"
+            path_str = str(entry.get("path") or "").strip()
+            if entry.get("location") == 4 or (path_str and (":" in path_str or path_str.startswith("/"))):
+                if not path_str or not (Path(path_str) / "manifest.json").is_file():
+                    return "missing"
+            return "enabled"
+        # macOS 可能限制浏览器资料的读取。仅当配置不可读时才采用运行中的插件信号。
+        if IS_MAC and unreadable:
+            return "in_use" if self._mac_chrome_extension_in_use(profile) else "unknown"
+        return "missing"
+
+    def _inspect_chrome_profiles_ext(self) -> tuple[str, str, list[Path]]:
         ud = self._chrome_user_data_dir()
+        try:
+            return self._read_chrome_profiles_ext(ud)
+        except (OSError, ValueError):
+            # Chrome 更新资料或 macOS 拒绝访问目录时，不能断言插件未安装。
+            return "Default", "unknown", []
+
+    def _read_chrome_profiles_ext(self, ud: Path) -> tuple[str, str, list[Path]]:
         if not ud.is_dir():
-            return "Default", False, []
+            return "Default", "missing", []
         active_prof = "Default"
         active_list: list[str] = []
-        ls = _read_json_safe(ud / "Local State") or {}
+        ls = _read_json_safe(ud / "Local State")
         pobj = ls.get("profile") if isinstance(ls, dict) else None
         if isinstance(pobj, dict):
             lu = str(pobj.get("last_used") or "").strip()
-            if lu:
+            if lu and Path(lu).name == lu and lu not in (".", ".."):
                 active_prof = lu
             lap = pobj.get("last_active_profiles")
             if isinstance(lap, list):
-                active_list = [str(x) for x in lap if x]
+                active_list = [x for x in lap if isinstance(x, str) and x and Path(x).name == x and x not in (".", "..")]
         prof_dirs: list[Path] = []
         if (ud / "Default").is_dir():
             prof_dirs.append(ud / "Default")
         for sub in sorted(ud.glob("Profile *")):
             if sub.is_dir():
                 prof_dirs.append(sub)
+        if IS_MAC and ls is None and (ud / "Local State").is_file() and len(prof_dirs) > 1:
+            # 多用户且无法读取当前资料名时，不能假设正在用 Default。
+            # 只采用运行中 Chrome 的信号，其他资料里的历史设置不能证明当前已安装。
+            for profile in prof_dirs:
+                if self._mac_chrome_extension_in_use(profile):
+                    state = self._chrome_profile_extension_state(profile)
+                    if state != "missing":
+                        return profile.name, state, prof_dirs
+            return active_prof, "unknown", prof_dirs
         check_names = []
         for nm in [active_prof, *active_list, "Default"]:
             if nm and nm not in check_names and (ud / nm).is_dir():
@@ -7652,25 +7736,14 @@ class IsolationHub:
         if not check_names and prof_dirs:
             check_names.append(prof_dirs[0].name)
 
-        def _prof_has_valid_ext(pdir: Path) -> bool:
-            for fn in ("Secure Preferences", "Preferences"):
-                d = _read_json_safe(pdir / fn)
-                if not isinstance(d, dict):
-                    continue
-                st = ((d.get("extensions") or {}).get("settings") or {}).get(KR_EXT_ID)
-                if not isinstance(st, dict):
-                    continue
-                if st.get("state") == 0 or st.get("disable_reasons"):
-                    return False
-                ep = str(st.get("path") or "").strip()
-                loc = st.get("location")
-                if loc == 4 or (ep and (":" in ep or ep.startswith("/"))):
-                    return Path(ep).is_dir() and (Path(ep) / "manifest.json").is_file()
-                return True
-            return False
-
-        ext_ok = _prof_has_valid_ext(ud / active_prof) if (ud / active_prof).is_dir() else any(_prof_has_valid_ext(ud / n) for n in check_names)
-        return active_prof, ext_ok, prof_dirs
+        if (ud / active_prof).is_dir():
+            return active_prof, self._chrome_profile_extension_state(ud / active_prof), prof_dirs
+        results = [(n, self._chrome_profile_extension_state(ud / n)) for n in check_names]
+        for name, state in results:
+            if state in ("enabled", "in_use"):
+                return name, state, prof_dirs
+        name, state = results[0] if results else (active_prof, "missing")
+        return name, state, prof_dirs
 
     def external_chrome_status(self, procs: list | None = None) -> dict:
         ext_list = self._detect_external_browsers()
@@ -7688,7 +7761,7 @@ class IsolationHub:
                 "badge": "未安装 Chrome",
                 "summary": "未安装 Chrome，可使用面板内置的独立浏览器",
             }
-        active_prof, ext_ok, _pdirs = self._inspect_chrome_profiles_ext()
+        active_prof, ext_state, _pdirs = self._inspect_chrome_profiles_ext()
         conflicts = self._detect_chrome_policy_conflicts()
         main_procs = list(self._iter_external_chrome_procs(main_only=True, procs=procs))
         running = len(main_procs) > 0
@@ -7703,7 +7776,15 @@ class IsolationHub:
             state = "policy_conflict"
             badge = "语言被锁定 · 点此修复"
             summary = "语言被旧设置锁定，点下方按钮修复"
-        elif not ext_ok:
+        elif ext_state == "unknown":
+            state = "ext_unknown"
+            badge = "插件状态待确认"
+            summary = "无法读取 Chrome 配置。请打开 Chrome，在扩展程序中确认插件已启用后刷新"
+        elif ext_state == "disabled":
+            state = "ext_disabled"
+            badge = "插件已停用"
+            summary = "请在 Chrome 的扩展程序中启用插件，然后刷新"
+        elif ext_state == "missing":
             state = "need_ext"
             badge = "未安装插件"
             summary = "点下方按钮，按提示安装插件"
@@ -7711,6 +7792,10 @@ class IsolationHub:
             state = "off"
             badge = "待开启同步"
             summary = "插件已安装，点下方按钮开始同步"
+        elif ext_state == "in_use":
+            state = "ext_detected"
+            badge = "Chrome 插件已安装"
+            summary = "已检测到 Chrome 正在使用插件，尚未验证同步结果"
         elif running and not flags_aligned and not IS_MAC:  # Mac 没有可改的快捷方式；防泄露由插件实时设置，不用重启
             state = "need_restart"
             badge = "重启后生效"
@@ -7724,7 +7809,8 @@ class IsolationHub:
             "path": chrome_item["path"] if chrome_item else "",
             "running": running,
             "flags_aligned": flags_aligned,
-            "ext_installed": ext_ok,
+            "ext_installed": None if ext_state == "unknown" else ext_state != "missing",
+            "ext_state": ext_state,
             "policy_conflicts": conflicts,
             "active_profile": active_prof,
             "state": state,
@@ -7775,7 +7861,7 @@ class IsolationHub:
     def _sync_external_chrome_prefs(self, enabled: bool, target_locale: str = "en-US", only_when_closed: bool = False):
         if only_when_closed and not os.environ.get("PANEL_TEST_CHROME_UD") and list(self._iter_external_chrome_procs(main_only=False)):
             return
-        _active_prof, _ext_ok, prof_dirs = self._inspect_chrome_profiles_ext()
+        _active_prof, _ext_state, prof_dirs = self._inspect_chrome_profiles_ext()
         if not prof_dirs:
             return
         bkp_path = (self._chrome_user_data_dir() / ".gl_chrome_prefs_backup.json") if os.environ.get("PANEL_TEST_CHROME_UD") else (ISOLATION_DIR / "chrome_prefs_backup.json")
@@ -7935,7 +8021,7 @@ class IsolationHub:
             if was_running:
                 self._quit_external_chrome()
             self._sync_external_chrome_prefs(True, loc, only_when_closed=False)
-            active_prof, ext_ok, _pdirs = self._inspect_chrome_profiles_ext()
+            active_prof, ext_state, _pdirs = self._inspect_chrome_profiles_ext()
 
             # 非用户手动点击运行，对齐 Chrome 配置与快捷方式时绝不自动拉起 Google Chrome
             should_launch = False
@@ -7949,7 +8035,7 @@ class IsolationHub:
                     "--proxy-bypass-list=127.0.0.1;localhost;[::1];<local>",
                     f"--accept-lang={accept}",
                 ]
-                if not ext_ok and ext_dir:
+                if ext_state == "missing" and ext_dir:
                     self._ensure_companion_server()
                     guide_url = f"http://127.0.0.1:{self._browser_port}/kr-guide-{self._kr_guide_token}/?b=chrome"
                     chrome_args.append(guide_url)
@@ -7975,7 +8061,11 @@ class IsolationHub:
                     f"Chrome 已完成设置（{payload['country']} · {payload['tz']}）。"
                     "首次使用需安装插件：已打开插件文件夹，请按提示完成安装。"
                 )
-            elif not ext_ok:
+            elif ext_state == "unknown":
+                msg = "无法确认插件状态。请打开 Chrome，在扩展程序中确认已启用插件后刷新。"
+            elif ext_state == "disabled":
+                msg = "插件已安装，请在 Chrome 的扩展程序中启用它。"
+            elif ext_state == "missing":
                 msg = f"Chrome 设置已同步，还需安装插件：点“打开 {(chrome_item or {}).get('name') or 'Google Chrome'} 安装”，按提示完成。"
             elif was_running:
                 msg = f"Chrome 已关闭并同步至「{payload['label']}」，重新打开后生效。退出面板后自动恢复。"
@@ -8004,7 +8094,7 @@ class IsolationHub:
             reg, ex = self._resolve_target_region(rid, force_probe=True)
             # 同步将系统上的 Google Chrome 一起配置对齐（清理冲突策略、接管快捷方式、对齐配置，若已打开则保留标签页重开生效）
             chrome_res = self.browser_align_chrome(rid, also_from_rotate=True)
-            chrome_ext_ok = bool((chrome_res.get("external_chrome") or {}).get("ext_installed"))
+            chrome_status = chrome_res.get("external_chrome") or {}
             self._quit_browser_internal()
             slot, _, row = self._active_browser_slot()
             cfg = self._load_slot_cfg(slot)
@@ -8023,7 +8113,7 @@ class IsolationHub:
                     con.execute("UPDATE identities SET browser_seed=? WHERE id=?", (new_seed, row["id"]))
             self._invalidate_browser_session()
             # 非用户手动点击启动浏览器，刷新指纹种子时仅更新配置，绝不自动弹窗启动浏览器
-            gc_tip = "Chrome 已同步" + ("" if chrome_ext_ok else "（首次使用需安装插件）")
+            gc_tip = chrome_status.get("badge") or "Chrome 状态待确认"
             if ex:
                 cn_tip = "当前为国内网络，访问海外网站前请先连接代理。" if reg.get("country") == "CN" else ""
                 msg = f"独立浏览器已按「{reg['label']}」更新，{gc_tip}。{cn_tip}"
@@ -9174,6 +9264,8 @@ Set-ItemProperty -LiteralPath 'HKCU:\Software\RegisteredApplications' -Name 'Gua
                     pass
 
     def network_diagnose_domains(self) -> dict:
+        if self._closing.is_set():
+            return {"ok": False, "results": [], "passed": 0, "total": 0}
         with ThreadPoolExecutor(max_workers=4) as pool:
             futs = [pool.submit(self._probe_one_claude_domain, lbl, d, u) for lbl, d, u in CLAUDE_TARGETS]
             results = [f.result() for f in futs]
