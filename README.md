@@ -4,7 +4,7 @@
 
 <br>
 
-[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.10-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
+[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.4.11-2563eb?style=flat-square&labelColor=1f2a3d)](https://github.com/2014-y/Guardline-Status/releases/latest) [![Windows](https://img.shields.io/badge/Windows-10%20/%2011%20%C2%B7%20x64-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![macOS](https://img.shields.io/badge/macOS-10.15%2B%20%C2%B7%20Universal-2563eb?style=flat-square&labelColor=1f2a3d)](#下载) [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-2563eb?style=flat-square&labelColor=1f2a3d)](LICENSE)
 
 [**下载**](#下载)　·　[功能](#功能)　·　[工作原理](#工作原理)　·　[核心技术](#核心技术)　·　[系统架构](#系统架构)　·　[快速开始](#快速开始)　·　[使用指南](#使用指南)　·　[常见问题](#常见问题)　·　[更新日志](#更新日志)　·　[源码](#源码)
 
@@ -667,15 +667,15 @@ v3.4.8 的安装包在发布前完成以下检查：
 | 系统 | 安装包 | 大小 |
 | :--- | :--- | ---: |
 | **Windows** 10 / 11（64 位） | [`Guardline-Status-v3.4.9-Setup.exe`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.9/Guardline-Status-v3.4.9-Setup.exe) | 884 MB |
-| **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.10-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.10/Guardline-Status-macOS-v3.4.10-Universal2.dmg) | 804 MB |
+| **macOS** 10.15 或更高版本（Apple 芯片与 Intel 芯片通用） | [`Guardline-Status-macOS-v3.4.11-Universal2.dmg`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.11/Guardline-Status-macOS-v3.4.11-Universal2.dmg) | 约 804 MB |
 | **浏览器插件**（可选，适用于 Chrome / Edge） | [`Claude-Region-Plugin-v2.2.2.zip`](https://github.com/2014-y/Guardline-Status/releases/download/v3.4.9/Claude-Region-Plugin-v2.2.2.zip) | 80 KB |
 
-> **升级提示** 如果原安装包带有设备管理员密钥或部署方专用组件，请使用原部署方的升级包，以保留原有登录方式。
+> **Mac 升级提示** 普通用户无需迁移。若仍在使用内置专用组件的 macOS v3.4.8 或保留其原件的定制版，请在**首次覆盖前**按[迁移说明](docs/BUILD.md#macos-专用组件迁移)保留组件。迁移失败时请保留旧版。
 
-Windows v3.4.9 和 macOS v3.4.10 均已内置**浏览器插件 v2.2.2**，修复了部分网页的脚本兼容性和插件开关问题。使用 Chrome 或 Edge 的用户可下载上方 ZIP，解压后在扩展管理页加载或更新，再刷新已打开的网页。
+Windows v3.4.9 和 macOS v3.4.11 均已内置**浏览器插件 v2.2.2**，修复了部分网页的脚本兼容性和插件开关问题。使用 Chrome 或 Edge 的用户可下载上方 ZIP，解压后在扩展管理页加载或更新，再刷新已打开的网页。
 
 > [!NOTE]
-> SHA‑256 校验值见 [Windows 与插件版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.9) 和 [macOS 版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.10)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
+> SHA‑256 校验值见 [Windows 与插件版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.9) 和 [macOS 版本说明](https://github.com/2014-y/Guardline-Status/releases/tag/v3.4.11)。页面中的 `Source code` 由 GitHub 自动生成，并非安装程序。
 
 <details>
 <summary><b>系统要求</b></summary>
@@ -704,17 +704,19 @@ Windows v3.4.9 和 macOS v3.4.10 均已内置**浏览器插件 v2.2.2**，修复
 
 **Windows**
 
+如原安装包带有设备管理员密钥或部署方专用组件，请使用原部署方的升级包。
+
 1. 双击安装包。首次运行需等待系统安全检查，约 1～3 分钟，请勿重复双击。
 2. 如出现“Windows 已保护你的电脑”，点“更多信息”→“仍要运行”。
 3. 按提示完成安装。覆盖安装会保留原有登录信息与设置。
 
 **macOS**
 
-1. 打开 `.dmg` 文件，将 Guardline Status 拖入“应用程序”。
-2. 此包采用本地签名，未经 Apple 公证。首次打开如提示“无法验证开发者”，请先核对发布来源与 SHA-256。确认可信后，按系统版本操作。
+1. 从 GitHub 手动下载新版 DMG。升级时先按 <kbd>⌘</kbd> + <kbd>Q</kbd> 退出面板。如需[首次迁移专用组件](docs/BUILD.md#macos-专用组件迁移)，请在下一步之前完成。
+2. 打开 DMG，将 Guardline Status 拖入“应用程序”，升级时选择“替换”。在同一台 Mac 上使用原 macOS 账户打开，新版会沿用已保存的登录信息和已迁移的兼容组件。应用不会在后台自动更新。
+3. 此包采用本地签名，未经 Apple 公证。首次打开如提示“无法验证开发者”，请先核对发布来源与 SHA-256。确认可信后，按系统版本操作。
    - macOS 14 及更早版本：按住 <kbd>Control</kbd> 点击图标 →“打开”→ 再次点“打开”。
    - macOS 15 及更高版本：前往“系统设置 → 隐私与安全性”，在页面底部点“仍要打开”。
-3. 升级时先按 <kbd>⌘</kbd> + <kbd>Q</kbd> 退出面板，再将新版拖入“应用程序”并选择“替换”。
 
 </details>
 
@@ -898,7 +900,7 @@ Windows v3.4.9 和 macOS v3.4.10 均已内置**浏览器插件 v2.2.2**，修复
 <summary><b>升级会丢失设置或虚拟机数据吗？</b></summary>
 <br>
 
-不会。直接运行新版安装包即可，登录信息、设置、流量记录与虚拟机数据均会保留。虚拟机正在运行时，安装程序会先将其正常关机，请提前保存进行中的任务。
+使用原系统账户覆盖安装会沿用已保存的登录信息、设置、流量记录与虚拟机数据。升级前请保存任务并关闭虚拟机。Mac 专用版首次覆盖前还需[迁移专用组件](docs/BUILD.md#macos-专用组件迁移)。
 
 </details>
 
@@ -1045,9 +1047,17 @@ Windows v3.4.9 和 macOS v3.4.10 均已内置**浏览器插件 v2.2.2**，修复
 
 ## 更新日志
 
-Windows 最新版为 **v3.4.9**，macOS 最新版为 **v3.4.10**。
+Windows 最新版为 **v3.4.9**，macOS 最新版为 **v3.4.11**。
 
 <details open>
+<summary><b>v3.4.11 更新内容（macOS）</b></summary>
+<br>
+
+支持将兼容的专用组件一次性迁移到本机用户目录。此后通过 GitHub 下载并覆盖安装兼容版本时，面板会自动校验并复用这些组件，沿用原有登录信息。
+
+</details>
+
+<details>
 <summary><b>v3.4.10 更新内容（macOS）</b></summary>
 <br>
 

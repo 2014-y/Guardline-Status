@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from net_portal_dev import INSTALL, VER
+import net_portal_dev
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
@@ -128,7 +128,8 @@ def win_portal_hint() -> bool:
 
 
 class PortalCenter:
-    def __init__(self, bridge, api, app_dir: Path, here: Path, icon: Path):
+    def __init__(self, bridge, api, app_dir: Path, here: Path, icon: Path, portal_dev=None):
+        self._portal_dev = portal_dev if portal_dev is not None else net_portal_dev
         self.b, self.api = bridge, api
         self.here = here
         self.lock = threading.RLock()
@@ -217,7 +218,7 @@ class PortalCenter:
             except Exception:
                 return None
             k, u = probe((self._host, PROXY_PORT), self._dial)
-            return {"app": "gl-portal", "v": VER, "state": "done" if k == "online" else k, "url": u, "left": 0,
+            return {"app": "gl-portal", "v": self._portal_dev.VER, "state": "done" if k == "online" else k, "url": u, "left": 0,
                     "seq": -1 if self._seq is None else self._seq}
         return None
 
@@ -225,7 +226,7 @@ class PortalCenter:
         """把认证通道组件装到设备上：管理员模式直接执行；普通模式用签名组件包，由设备校验后执行。"""
         rt, host = self.b._router, self._host
         self._installed[host] = -time.monotonic()
-        if not INSTALL and not self.b._use_glrpc:
+        if not self._portal_dev.INSTALL and not self.b._use_glrpc:
             self.note = "源码版未附带设备端认证组件"
             return False
         try:
@@ -237,7 +238,7 @@ class PortalCenter:
                 rc, out, err = rt.run("GLRPC upgrade", timeout=45, stdin_data=cap.read_bytes())
             else:
                 rc, out, err = rt.run("cat > /tmp/gl-portal-setup.sh && sh /tmp/gl-portal-setup.sh; r=$?; rm -f /tmp/gl-portal-setup.sh; exit $r",
-                                      timeout=45, stdin_data=INSTALL.encode("utf-8"))
+                                      timeout=45, stdin_data=self._portal_dev.INSTALL.encode("utf-8"))
         except Exception as e:
             print("[portal] 组件安装中断：", repr(e)[:200])
             return False
@@ -257,7 +258,7 @@ class PortalCenter:
     def _ready(self, force=False) -> dict | None:
         """拿到设备端状态；没有组件或版本较旧时先安装。自动安装失败后 10 分钟内不再重试，用户点击时立即重试。"""
         d = self._status()
-        if d and int(d.get("v") or 0) >= VER:
+        if d and int(d.get("v") or 0) >= self._portal_dev.VER:
             return d
         at = self._installed.get(self._host, 0)
         if not force and at and time.monotonic() - abs(at) < 600:

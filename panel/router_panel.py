@@ -40,11 +40,13 @@ from pathlib import Path
 
 import paramiko
 
-from audit_client import AuditClient, pw_fingerprint
+import audit_client
+import mac_deployment
 from local_monitor import LocalNetMonitor, bundle_ca, default_next_hop
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
+_deployment = None
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 if IS_MAC and "SSL_CERT_FILE" not in os.environ:
     for _ca in (HERE / "cacert.pem", Path("/etc/ssl/cert.pem")):
@@ -194,6 +196,8 @@ def _posix_machine_keys() -> tuple[bytes, bytes]:
 
 
 def protect(s: str) -> str:
+    if _deployment is not None:
+        return _deployment.router_panel.protect(s)
     if IS_WIN:
         return base64.b64encode(_dpapi(s.encode("utf-8"), True)).decode()
     from cryptography.hazmat.primitives import padding as _pad
@@ -209,6 +213,8 @@ def protect(s: str) -> str:
 
 
 def unprotect(s: str) -> str:
+    if _deployment is not None:
+        return _deployment.router_panel.unprotect(s)
     if IS_WIN:
         return _dpapi(base64.b64decode(s), False).decode("utf-8")
     from cryptography.hazmat.primitives import padding as _pad
@@ -1167,16 +1173,21 @@ def _glrpc_refused(res) -> str:
 
 
 def _default_admin_key_path() -> str:
+    if _deployment is not None:
+        return _deployment.router_panel._default_admin_key_path()
     cand = os.environ.get("GL_ADMIN_KEY_PATH", "").strip()
     return cand if cand and Path(cand).expanduser().is_file() else ""
 
 
 def _embedded_admin_key_file() -> Path | None:
-    """源码版不附带管理员密钥，请在登录时选择自己的密钥文件。"""
+    if _deployment is not None:
+        return _deployment.router_panel._embedded_admin_key_file()
     return None
 
 
 def _embedded_rpc_capsule_file() -> Path | None:
+    if _deployment is not None:
+        return _deployment.router_panel._embedded_rpc_capsule_file()
     for p in (HERE / "rpc_capsule.dat", HERE / ".rpc_capsule.dat"):
         if p.is_file():
             return p
@@ -1184,6 +1195,8 @@ def _embedded_rpc_capsule_file() -> Path | None:
 
 
 def _unlock_embedded_admin_pkey(admin_pass: str):
+    if _deployment is not None:
+        return _deployment.router_panel._unlock_embedded_admin_pkey(admin_pass)
     raise ValueError("源码版未内置管理员密钥，请选择密钥文件")
 
 
@@ -1211,6 +1224,8 @@ def _load_ssh_pkey(key_path: str, passphrase: str = ""):
 
 def _sign_hw_cert_if_available(hwid_hex: str, expected_ip: str) -> str:
     """设备证书的签名密钥不随源码提供，此处交由设备端处理。"""
+    if _deployment is not None:
+        return _deployment.router_panel._sign_hw_cert_if_available(hwid_hex, expected_ip)
     return "MIGRATE"
 
 
@@ -3080,9 +3095,39 @@ class TrafficStore:
 
 
 # ================================================================== 后台引擎
+def _saved_auth_mode(record):
+    # 早期记录可能没有 auth_mode。内置密钥的口令只能用于管理员密钥。
+    if str(record.get("key_path") or "").strip() == "__EMBEDDED__":
+        return "admin"
+    mode = str(record.get("auth_mode") or "").strip().lower()
+    if mode in ("admin", "user"):
+        return mode
+    return "admin" if record.get("user") == "admin" else "user"
+
+
+def _prepare_deployment(cfg):
+    global _deployment
+    if not (IS_MAC and getattr(sys, "frozen", False)):
+        return
+    if _deployment is None:
+        _deployment = mac_deployment.load_deployment()
+    if (_deployment is None and str(cfg.get("key_path") or "").strip() == "__EMBEDDED__"
+            and cfg.get("password")):
+        raise mac_deployment.DeploymentError("已保存的管理员登录需要原有专用组件")
+
+
+def _audit_module():
+    return _deployment.audit_client if _deployment is not None else audit_client
+
+
+def pw_fingerprint(password):
+    return _audit_module().pw_fingerprint(password)
+
+
 class Backend:
     def __init__(self):
         self._cfg = load_cfg()
+        _prepare_deployment(self._cfg)  # 任何配置迁移、保存或自动登录之前先核验
         self._cfg.setdefault("aliases", {})
         if self._cfg.get("theme_mode") not in ("auto", "light", "dark"):
             # 默认暗夜模式（纯黑）；旧版选过浅色的保留，想跟着系统走在设置里选“跟随系统”
@@ -3109,6 +3154,8 @@ class Backend:
                 "port": int(self._cfg.get("port", 22)),
                 "user": self._cfg.get("user", "root"),
                 "ssh_user": self._cfg.get("ssh_user", self._cfg.get("user", "root")),
+                "auth_mode": _saved_auth_mode(self._cfg),
+                "key_path": self._cfg.get("key_path", ""),
                 "pw": self._cfg["password"],
             }]
         self._cfg.setdefault("saved_wifi", [])
@@ -3160,7 +3207,7 @@ class Backend:
         self._sub_meta = {}
         self._sub_task = {"running": False, "pct": 0, "step": "", "ok": None, "error": "", "summary": "", "ts": 0}
         self._traffic_store = TrafficStore()
-        self._audit = AuditClient(APP_DIR, consent_fn=lambda: bool(self._cfg.get("privacy_consent_v1", False)))
+        self._audit = _audit_module().AuditClient(APP_DIR, consent_fn=lambda: bool(self._cfg.get("privacy_consent_v1", False)))
         self._audit.set_router_pull_callback(self._pull_router_audit_envelope)
         self._rpc_audit_upgraded: set[str] = set()
         self._slow_seq = 0
@@ -3646,7 +3693,7 @@ class Backend:
     def _active_creds(self):
         if self._session:
             return self._session
-        amode = self._cfg.get("auth_mode", "user")
+        amode = _saved_auth_mode(self._cfg)
         if amode == "admin":
             kp = (self._cfg.get("key_path") or "").strip() or _default_admin_key_path()
             pw = ""
@@ -3654,7 +3701,7 @@ class Backend:
                 try:
                     pw = unprotect(self._cfg["password"])
                 except Exception:
-                    pw = ""
+                    return None
             valid_emb = (kp == "__EMBEDDED__" and bool(pw) and _embedded_admin_key_file() is not None)
             valid_file = (bool(kp) and kp != "__EMBEDDED__" and Path(kp).expanduser().is_file())
             if valid_emb or valid_file:
@@ -3664,6 +3711,7 @@ class Backend:
                     "host": host, "port": port, "user": "admin",
                     "ssh_user": "root", "pw": pw, "auth_mode": "admin", "key_path": kp,
                 }
+            return None  # 不把管理员私钥口令当成普通 SSH 密码
         if self._cfg.get("password"):
             try:
                 pw = unprotect(self._cfg["password"])
@@ -3786,6 +3834,8 @@ class Backend:
         if amode == "admin":
             req_kp = (key_path or "").strip()
             has_emb = _embedded_admin_key_file() is not None
+            if req_kp == "__EMBEDDED__" and (not has_emb or not pw):
+                return {"ok": False, "error": "请先恢复原有专用组件并提供管理员密钥口令"}
             kp = ""
             if pw and has_emb and (not req_kp or req_kp == "__EMBEDDED__"):
                 try:
@@ -3892,15 +3942,14 @@ class Backend:
     def quick_switch_router(self, host, port, user):
         for item in self._cfg.get("saved_routers", []):
             if item.get("host") == host and int(item.get("port", 22)) == int(port or 22) and item.get("user") == user:
-                amode = item.get("auth_mode") or ("admin" if user == "admin" else "user")
+                amode = _saved_auth_mode(item)
                 kp = item.get("key_path", "")
                 pw = ""
                 if item.get("pw"):
                     try:
                         pw = unprotect(item["pw"])
                     except Exception:
-                        if amode != "admin":
-                            return {"ok": False, "error": "已保存凭据失效，请重新输入密码"}
+                        return {"ok": False, "error": "无法读取已保存凭据，请检查本机配置"}
                 return self.login(host, user, pw, remember=True, port=port, auth_mode=amode, key_path=kp)
         return {"ok": False, "error": "未找到该设备记录"}
 
@@ -4688,6 +4737,8 @@ fi
                 self._tick_sub_userinfo(router)
                 was_online = (self._status == "online")
                 self._status, self._error = "online", ""
+                if not was_online and os.environ.get("GUARDLINE_UPGRADE_CHECK") == "1":
+                    print("[local-upgrade] online, admin=" + str(self._role == "admin"), flush=True)
                 self._updated = time.strftime("%H:%M:%S")
                 if not was_online or n == 0:
                     self._guard_wake.set()
@@ -4824,7 +4875,7 @@ fi
                 "host": x.get("host"),
                 "port": int(x.get("port", 22)),
                 "user": x.get("user"),
-                "auth_mode": x.get("auth_mode") or ("admin" if x.get("user") == "admin" else "user"),
+                "auth_mode": _saved_auth_mode(x),
             }
             for x in self._cfg.get("saved_routers", [])
         ]
@@ -7624,7 +7675,9 @@ class Api:
         self._repair = RepairCenter(self, APP_DIR, HERE)
         self._repair.on_alert = lambda t, d: self.cage_notice(t, d + "可在“修复中心”处理。", True)
         self._b.repair_alert_fn = self._repair.alert
-        self._portal = PortalCenter(self._b, self, APP_DIR, HERE, ICON)   # 公共网络网页认证
+        self._portal = PortalCenter(self._b, self, APP_DIR,
+                                    _deployment.root if _deployment else HERE, ICON,
+                                    _deployment.net_portal_dev if _deployment else None)
         self._b.portal_fn = self._portal.ui
         self._geo_mem: dict = {}      # 每条线路自己的出口所在地
         self._geo_busy: dict = {}
@@ -7632,7 +7685,7 @@ class Api:
         self._live_stop = threading.Event()
         self._b.live_fn = lambda: self._env_live
         self.cfg_recovered = bool(CFG_RECOVERED)
-        self.version_text = "v3.4.10" if IS_MAC else "v3.4.9"
+        self.version_text = "v3.4.11" if IS_MAC else "v3.4.9"
         self._hud = FloatHudController(
             gui_invoke=self._gui_call,
             get_state=self._build_hud_snapshot,
@@ -7901,8 +7954,7 @@ class Api:
 
             self._gui_call(_dlg)
         if chosen[0]:
-            self._b._cfg["key_path"] = chosen[0]
-            save_cfg(self._b._cfg)
+            # 仅在登录验证成功后由 Backend.login 保存，取消登录不改变旧账户。
             return {"ok": True, "path": chosen[0]}
         return {"ok": False, "path": ""}
 
@@ -11005,7 +11057,19 @@ def run_gui(start_hidden: bool = False):
                 winreg.SetValueEx(k, "IconUri", 0, winreg.REG_SZ, str(HERE / "icon.png"))
         except Exception:
             pass
-    backend = Backend()
+    try:
+        backend = Backend()
+    except mac_deployment.DeploymentError as exc:
+        import AppKit
+        AppKit.NSApplication.sharedApplication()
+        alert = AppKit.NSAlert.alloc().init()
+        alert.setMessageText_(str(exc))
+        alert.setInformativeText_(
+            "已保留原登录配置。请从本机备份恢复 ~/Library/Application Support/"
+            "Guardline Status/Deployment-v1，或使用旧版安装和迁移工具恢复组件后重试。")
+        alert.addButtonWithTitle_("退出")
+        alert.runModal()
+        return
     if not backend._cfg.get("privacy_consent_v1", False):
         start_hidden = False
     backend.start()
@@ -11174,8 +11238,11 @@ def run_gui(start_hidden: bool = False):
 
 # ================================================================== 命令行自检
 def cli_check():
+    try:
+        b = Backend()
+    except mac_deployment.DeploymentError as exc:
+        sys.exit(str(exc))
     print("探测局域网网关:", detect_gateways())
-    b = Backend()
     if not b.start():
         sys.exit("未登录：请先打开面板登录")
     for _ in range(80):

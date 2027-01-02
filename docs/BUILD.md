@@ -80,6 +80,23 @@ python router_panel.py
 
    完成后，`Guardline Status-安装包.exe` 位于 `panel` 目录。
 
+## macOS 专用组件迁移
+
+**普通用户无需迁移。** 仅使用兼容的 macOS v3.4.8 原版或保留了整套原始专用组件的定制版时，才需在首次覆盖前迁移一次。
+
+1. 使用原 macOS 账户，按 <kbd>⌘</kbd> + <kbd>Q</kbd> 退出面板。保留旧版 `/Applications/Guardline Status.app`。
+2. 下载并解压 [v3.4.11 源码](https://github.com/2014-y/Guardline-Status/archive/refs/tags/v3.4.11.zip)，在仓库根目录运行 `python3 panel/mac_deployment.py`。
+3. 确认脚本提示“本机专用组件已核验并保留”后再替换旧版。校验失败时请保留原安装，联系部署方。
+
+请勿删除或上传以下两个目录，也不要将它们打进公开安装包。
+
+| 目录 | 用途 |
+| :--- | :--- |
+| `~/Library/Application Support/Guardline Status/Deployment-v1` | 已核验的本机专用组件 |
+| `~/Library/Application Support/RouterPanel` | 登录配置、设置与本机数据 |
+
+此后在同一台 Mac 的同一账户下，从 GitHub 下载新版 DMG，退出面板后将新版拖入“应用程序”并选择“替换”。兼容版本会在启动时自动校验并复用组件和原有登录配置。应用不会在后台自动更新。
+
 ## 编译 macOS 安装包
 
 请使用完整仓库、Xcode 命令行工具和 python.org 提供的 Universal 2 版 Python 3.12。在仓库根目录运行
@@ -90,9 +107,10 @@ PYTHON_BIN=python3.12 bash panel/build_macos_dmg.sh
 
 通用版会生成 `panel/Guardline-Status-macOS-v<版本>-Universal2.dmg`。如果依赖缺少另一种架构，脚本可能只生成带当前架构名称的安装包。发布前请检查文件名和构建日志，确认主程序及扩展均包含 arm64 和 x86_64。
 
-在 `panel/` 目录可以单独运行下列回归测试。前两项使用临时资料或模拟请求，界面测试需要 Playwright 和已安装的 Google Chrome。
+后续版本需保持专用组件接口、目录和 CPython 3.12 扩展兼容性。在 `panel/` 目录可以单独运行下列回归测试。前三项使用临时资料或模拟请求，界面测试需要 Playwright 和已安装的 Google Chrome。
 
 ```bash
+.venv-mac/bin/python tests/mac_deployment_storage.py
 .venv-mac/bin/python tests/chrome_extension_status.py
 .venv-mac/bin/python tests/local_monitor_shutdown.py
 .venv-mac/bin/python -m pip install playwright

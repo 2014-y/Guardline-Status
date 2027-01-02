@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 HERE = Path(__file__).resolve().parent
-APP_VERSION = "3.4.10"
+APP_VERSION = "3.4.11"
 APP_NAME = "Guardline Status"
 
 if sys.platform == "darwin" and "SSL_CERT_FILE" not in os.environ:
